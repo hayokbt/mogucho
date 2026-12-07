@@ -1,0 +1,123 @@
+# 環境構築と起動
+
+原本の[環境構築ガイドv1.1](references/food_app_environment_setup_v1.1.pdf)を、今回のパスと実装状況に合わせた手順です。コマンドは各節の開始時点でリポジトリ直下にいる想定です。
+
+## A / C: Android
+
+Android Studioで`device-side/`を開き、SDK Managerでプロジェクトが指定するSDK・Build Toolsを用意します。既存設定はAGP 9.5.3、Gradle 9.6.0、compile/target SDK 37、min SDK 24です。バージョンの正は`device-side/gradle/libs.versions.toml`・Wrapper・`app/build.gradle.kts`です。
+
+Gradle DaemonのJVM条件は既存の`gradle/gradle-daemon-jvm.properties`でJava 25を指定しています。`compileOptions`のJava 11は生成するコードの互換性で、Gradle実行用JDKとは別です。Android StudioのGradle JDK・ツールチェーンとSDKを設定し、Gradle Syncを実行してください。SDKのローカルパスは`local.properties`に置き、共有しません。
+
+```bash
+cd device-side
+./gradlew --version
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
+
+Windows PowerShellは`.\gradlew.bat`を使います。APKの出力先は`app/build/outputs/apk/debug/app-debug.apk`です。実機のUSBデバッグを有効にするか、minSdk以上のAVDを用意し、Android StudioのRunで起動します。
+
+```bash
+adb devices -l
+```
+
+端末で「もぐちょ / 開発用ひな形」と表示されるのが現段階の動作です。撮影・API通信・Roomはこれから実装します。
+
+### Linux / Bashでエミュレーターをコマンドから使う
+
+SDKを`$HOME/Android/Sdk`へ入れた場合、次の設定で`emulator`と`adb`を名前だけで実行できます。SDKの場所が違う人は`ANDROID_HOME`を自分のパスに変えてください。
+
+```bash
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$PATH:$ANDROID_HOME/emulator"
+export PATH="$PATH:$ANDROID_HOME/platform-tools"
+export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
+```
+
+`export`を実行した設定はそのターミナルで有効です。新しいターミナルでも使いたい場合は、自分のシェル設定ファイル（Bashなら通常`~/.bashrc`）へ一度だけ追記し、ターミナルを開き直します。
+
+```bash
+command -v emulator
+command -v adb
+emulator -list-avds
+emulator -accel-check
+```
+
+`emulator -list-avds`で表示された名前を指定して起動します。以下の`Medium_Phone`は今回の環境の例です。AVDがない場合はAndroid StudioのDevice Managerで作成してください。
+
+```bash
+emulator -avd Medium_Phone
+```
+
+起動したターミナルはそのままにし、別のターミナルでリポジトリ直下からビルド・インストール・起動を行います。別のターミナルにも上記PATH設定が必要です。
+
+```bash
+cd device-side
+./gradlew :app:assembleDebug
+adb devices -l
+adb -e install -r app/build/outputs/apk/debug/app-debug.apk
+adb -e shell am start -W -n com.example.device_side/.MainActivity
+```
+
+これはエミュレーターが1台のときの例です。複数起動している場合は`adb devices -l`に出た端末名を使い、`adb -e`を`adb -s emulator-5554`などに置き換えます。`device`と表示され、起動が完了してからインストールしてください。終了はエミュレーターのウィンドウを閉じます。
+
+今回の確認では、このPATH設定で`emulator`・`adb`、既存AVD一覧、KVMの利用可否を確認できました。前回は同じ`Medium_Phone`を一時モードで実際に起動し、APKのインストールと初期画面を確認済みです。[検証結果](testing.md)を参照してください。
+
+`cmdline-tools/latest/bin`をPATHへ追加するだけでは、`sdkmanager`自体はインストールされません。今回の環境にはそのディレクトリがなく、`sdkmanager`は見つかりませんでした。エミュレーターの起動・APK確認には支障ありません。CLIでSDKを管理する場合は、Android StudioのSDK Manager → SDK Toolsから「Android SDK Command-line Tools (latest)」を追加してください。
+
+## 全員: uv / Python
+
+[uvの公式インストール手順](https://docs.astral.sh/uv/getting-started/installation/)でOSに合ったuvを導入します。Pythonは初期指定の3.12系を使用します。
+
+```bash
+uv --version
+uv python install 3.12
+```
+
+今回の検証環境にはuvがなかったため、検証用uvは`/tmp/mogucho-tools/uv`にのみ配置しました。システム全体へインストールはしていません。各メンバーのPCでは上記の導入を行ってください。
+
+## A / C: FastAPI
+
+```bash
+cd server-side
+uv sync --locked
+uv run --locked pytest
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+PCのブラウザで<http://127.0.0.1:8000/docs>と<http://127.0.0.1:8000/api/v1/health>を開きます。停止はCtrl+C。モデル・DB不要で起動します。`scaffold`・`model_loaded: false`・`database_ready: false`が正しい初期状態です。
+
+`uv sync --locked`は共有ロックの整合性を確認して復元します。依存変更時は担当が`uv add`等で`pyproject.toml`と`uv.lock`を一緒に更新します。[uv公式: ロックと同期](https://docs.astral.sh/uv/concepts/projects/sync/)
+
+## B: 機械学習の作業環境
+
+```bash
+cd ml
+uv sync --locked
+uv run --locked python --version
+```
+
+まだtorch等を含まない環境です。BがPyTorch/TorchVisionの対応、CPU/CUDA、必要パッケージを決めてから依存とロックを更新してください。CのCPU復元用環境も合わせます。モデル定義・コードと依存環境が揃ってから[モデル受け渡し](contracts/ml.md)を進めます。
+
+Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。食品成分・摂取基準・価格・料理データはCがp.5を参照して準備します。今回データ取得・学習・DB生成は行っていません。
+
+## 同じPCのAVD / 自宅LANの実機
+
+| アクセス元 | サーバー起動のhost | 接続先 |
+| --- | --- | --- |
+| PCのブラウザ | `127.0.0.1` | `http://127.0.0.1:8000/` |
+| 同じPCのAndroid AVD | `127.0.0.1` | `http://10.0.2.2:8000/` |
+| 同一自宅LANのAndroid実機 | `0.0.0.0` | `http://<PCのLAN IPv4>:8000/` |
+
+実機で試す場合はサーバーを停止し、`server-side/`から次で起動し直します。
+
+```bash
+uv run --locked uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+```
+
+PCと実機を同一LANに接続し、必要な場合は自宅LANからのTCP 8000だけをファイアウォールで許可します。ルーターのポート開放や一般公開は行いません。VPN・共有サーバーは必須ではありません。
+
+`0.0.0.0`は待受用です。Androidの接続先にはPCのIPv4を使います。実機の`localhost`は実機自身です。APIクライアント実装時にCのDataStoreへ末尾`/`付きURLを保存します。
+
+`INTERNET`と`ACCESS_LOCAL_NETWORK`は宣言済み、HTTP許可はdebugビルド専用です。target SDK 37以上のAndroid 17では、AがLAN接続前の実行時許可処理を実装する必要があります。[Android公式: LAN権限](https://developer.android.com/privacy-and-security/local-network-permission)
+
+現段階の確認順序はPCブラウザ→実機/AVDのブラウザの`/docs`までです。アプリからのAPI通信は未実装です。実機/AVD接続とLAN通信の検証状況は[テスト記録](testing.md)へ。

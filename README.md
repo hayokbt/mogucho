@@ -1,0 +1,68 @@
+# もぐちょ — 食生活支援Androidアプリ
+
+要件定義v0.1・基本設計v1.1・役割分担v1.1・環境構築v1.1に基づく初期ひな形です。撮影・解析・記録・栄養計算・予算・推薦・育成の機能コードは未実装です。
+
+**このREADMEと`docs/`のコマンド例は、基本的にLinux／Bash向けです。Windows（PowerShell・コマンドプロンプト）向けのコマンドや手順には、現時点では対応していません。**
+
+現時点で用意した動作はAndroidの起動確認用表示とFastAPIのhealth APIです。DB・モデル・外部データがなくてもサーバーを起動できます。healthの`status: scaffold`はひな形の稼働を示し、モデル・DBの準備完了を意味しません。
+
+```text
+mogucho/
+├── device-side/      Android Studioプロジェクト（既存設定を継承）
+│   └── app/src/main/java/com/example/device_side/
+│       ├── a_android/   A: UI・撮影・通信・育成
+│       ├── c_internal/  C: Room・DataStore・個人別基準・端末内集計
+│       ├── ui/theme/    A: 既存Composeテーマ
+│       └── MainActivity.kt
+├── server-side/      C: FastAPI・SQLite・栄養/価格計算・推薦・モデル統合
+│   ├── app/{api,schemas,services,database}/
+│   ├── scripts/      DB生成・食品取込・料理再計算の実装場所
+│   ├── seed/         共有可能なマスターCSVの配置場所
+│   ├── data/         生成DB・取込元（Git対象外）
+│   ├── models/       同一版のモデル一式（Git対象外）
+│   └── tests/        起動確認テスト
+├── ml/               B: 前処理・モデル・学習・推論・評価
+│   ├── src/food_ml/  コメント付きPythonファイル
+│   ├── data/         学習・外部評価データ（Git対象外）
+│   └── artifacts/    学習出力（Git対象外）
+└── docs/             原本PDF・開発手順・担当別メモ・共通契約・検証記録
+```
+
+PDFの`android/`は`device-side/`、`server/`は`server-side/`に読み替えます。Bの学習コードは`ml/`に分け、サーバーへの統合はCが担当します。実名は資料にないため、担当A/B/Cを使っています。
+
+## 最初に読むもの
+
+**開発資料の目次は[docs/README.md](docs/README.md)にあります。** Gitの使い方、環境構築、担当別メモ、共通仕様、テスト結果は、ここから探せます。
+
+初めて参加する場合は、[Git入門](docs/git-guide.md) → [環境構築・起動](docs/setup.md) → [担当と作業場所](docs/roles.md)の順に読んでください。
+
+## FastAPIを起動する
+
+Python 3.12とuvが必要です。以下はリポジトリ直下から実行します。
+
+```bash
+cd server-side
+uv sync --locked
+uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+- 起動確認: <http://127.0.0.1:8000/api/v1/health>
+- APIドキュメント: <http://127.0.0.1:8000/docs>
+- テスト: `server-side/`で`uv run --locked pytest`
+
+```json
+{"status":"scaffold","model_loaded":false,"database_ready":false,"model_version":null}
+```
+
+解析・推薦・料理詳細は作業ファイルだけを用意しており、HTTPルートは未登録です。現段階でアクセスすると404になります。ダミーの解析結果や推薦結果は返しません。
+
+## Androidをビルドする
+
+Android Studioで`device-side/`を開き、SDKとGradle JDKを設定します。Gradle・SDKの版は既存のプロジェクト設定に従います。
+
+```bash
+cd device-side
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
+
+詳細は[環境構築](docs/setup.md)を参照してください。アプリのAPIクライアントは未実装のため、アプリからの通信確認は今後行います。

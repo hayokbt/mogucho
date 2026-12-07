@@ -1,0 +1,8 @@
+-- 担当C: 基本設計v1.1 pp.10–11をもとに9テーブルのDDLを実装する。
+-- foods / food_nutrition / ingredients / ingredient_food_mappings /
+-- ingredient_prices / recipes / recipe_ingredients / recipe_nutrition /
+-- dataset_metadata
+-- 接続ごとにPRAGMA foreign_keys=ON。食品番号はTEXTで先頭0を保持する。
+-- 金額・重量・成分値・各種係数の制約、FK・索引・削除方針を定義する。
+-- 未知値はNULL。料理の価格・栄養の再生成はscripts/で実装する。
+-- このファイルはコメントのみで、まだDBやテーブルを作成しない。

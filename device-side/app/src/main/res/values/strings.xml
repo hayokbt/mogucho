@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">もぐちょ</string>
+    <string name="scaffold_message">もぐちょ\n開発用ひな形\n食事解析・記録・推薦・育成は未実装です。</string>
+</resources>

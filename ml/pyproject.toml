@@ -1,0 +1,8 @@
+[project]
+name = "mogucho-ml"
+version = "0.1.0"
+description = "もぐちょ 機械学習の作業用ひな形（担当B）"
+requires-python = ">=3.12,<3.13"
+# TODO(B): CPU/CUDA環境とtorch/torchvisionの対応を決め、uv addで依存を追加する。
+# 現段階はコメントのみ。学習用の大容量パッケージを自動取得しない。
+dependencies = []
