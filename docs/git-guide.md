@@ -36,12 +36,12 @@ git config --global user.email "自分のメールアドレス"
 
 名前とメールはコミットに記録されます。GitHubのメール非公開用アドレスを使う場合は、自分のGitHub設定に表示される値を使ってください。`--global`はこのPCの他のリポジトリにも適用されます。もぐちょだけに設定したい場合は、clone後に`mogucho/`内で`--global`を外して設定します。
 
-チーム管理者からリポジトリURLと招待を受け取り、GitHubで招待を承認します。URLの例の`OWNER`は実際の所有者名に置き換えます。
+チーム管理者からリポジトリURLと招待を受け取り、GitHubで招待を承認します。リポジトリの所有者名は`hayokbt`です。
 
 **まだローカルにcloneしていない人だけ**、保存先の親フォルダから実行します。
 
 ```bash
-git clone https://github.com/OWNER/mogucho.git
+git clone https://github.com/hayokbt/mogucho.git
 cd mogucho
 git status
 git remote -v
