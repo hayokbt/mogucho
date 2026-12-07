@@ -3,6 +3,47 @@ name = "mogucho-ml"
 version = "0.1.0"
 description = "もぐちょ 機械学習の作業用ひな形（担当B）"
 requires-python = ">=3.12,<3.13"
-# TODO(B): CPU/CUDA環境とtorch/torchvisionの対応を決め、uv addで依存を追加する。
-# 現段階はコメントのみ。学習用の大容量パッケージを自動取得しない。
-dependencies = []
+# B決定（2026-12-07）: 学習はWindows + RTX 3060 で CUDA 13.0 版の torch/torchvision を使う。
+# A・CのCPU推論PCではOSごとにCPU版を使う（下の tool.uv.sources）。C側サーバーの依存は server-side/ で別管理。
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "scikit-learn>=1.9.1",
+    "torch==2.14.1",  # 全OSで同じ版にそろえる（同じモデルを復元するため）
+    "torchvision==0.29.1",
+    "tqdm>=4.70.1",
+]
+
+# src/food_ml を `import food_ml` で使えるようにする設定
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "food_ml"
+
+# torch / torchvision の配布元をOSで切り替える（環境構築ガイド: BはGPU学習、A・CはCPU推論）
+#   Windows（Bの学習PC fatman）: CUDA 13.0版
+#   Linux: CPU版（GPUなしで軽い）
+#   macOS: 通常のPyPI版（CPU / MPS）
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

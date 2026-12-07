@@ -8,13 +8,13 @@
 
 ## 詳細設計の記入欄
 
-- Nutrition5kの取得版・RGB有効件数・分割照合: 未実施
+- Nutrition5kの取得版・RGB有効件数・分割照合: 済（2026-12-07）。真上RGB 3490皿（欠損0）、公式分割 train 2755 / test 507 / 分割外228（Cafe2）。詳細は[出典台帳](../data-sources.md)
 - 対象材料一覧・安定ID・出現頻度・教師ベクトル: 未決
 - CNN・事前学習重み・画像サイズ・正規化・拡張: 未決
 - 損失・重量変換・学習率・バッチ・エポック: 未決
 - 材料別閾値・低信頼・未知画像の扱い: 未決
 - 料理名分類の追加データ・範囲・null条件: 未決
-- CPU/CUDA・torch/torchvision・依存固定: 未決
+- CPU/CUDA・torch/torchvision・依存固定: torch 2.14.1 / torchvision 0.29.1 を全OSで固定（ml/uv.lock）。WindowsはCUDA 13.0版（学習PC: RTX 3060 12GB）、LinuxはCPU版、MacはPyPI版
 - GT_Mensa_2025対応・除外・指標・ベースライン・合格値: 未決
 
 ## C / Aへの成果物

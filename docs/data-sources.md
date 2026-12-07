@@ -4,7 +4,7 @@
 
 | 対象 | 用途 / 担当 | 資料が指定する出典・条件 | 取得状況 |
 | --- | --- | --- | --- |
-| Nutrition5k | 学習・内部評価 / B | [公式](https://github.com/google-research-datasets/Nutrition5k)、資料記載CC BY 4.0 | 未取得 |
+| Nutrition5k | 学習・内部評価 / B | [公式](https://github.com/google-research-datasets/Nutrition5k)、資料記載CC BY 4.0 | 取得済み（2026-12-07、真上RGB 3490枚・メタデータ・公式分割。下記記録） |
 | GT_Mensa_2025 | 最終外部評価専用 / B | [公式](https://github.com/Metabolic-Intelligence-Lab/vlm-food-benchmark)、資料記載データCC BY 4.0・コードMIT | 未取得 |
 | 日本食品標準成分表（八訂）増補2023年 | 栄養計算 / C | [文科省](https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html)、2026-03-27付正誤表を反映 | 未取得 |
 | 日本人の食事摂取基準2025年版 | 個人別目標 / C | [厚労省](https://www.mhlw.go.jp/stf/newpage_44138.html) | 未取得 |
@@ -28,3 +28,22 @@
 ```
 
 学習データ・重み・生成DBは通常Gitに含めません。公開可能なseed・取得/生成スクリプト・出典記録を共有します。
+
+## 取得記録: Nutrition5k（B）
+
+```text
+担当: B
+データ名・版・元URL: Nutrition5k（Google Research）。公開GCSバケット gs://nutrition5k_dataset/nutrition5k_dataset/
+  （HTTPS: https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/ ）。認証不要
+取得日・保存場所: 2026-12-07、Bの学習PC（Windows）の ml/data/nutrition5k/（Git対象外）
+取得範囲: metadata/（dish_metadata_cafe1/2.csv、ingredients_metadata.csv）、dish_ids/（splits含む）、README、
+  imagery/realsense_overhead/*/rgb.png のみ（3490枚・約1.45GB）。深度画像・側面動画（side_angles）は取得しない
+ライセンスと利用条件の現物: 公式リポジトリのREADMEでCC BY 4.0を確認すること（資料記載どおり）
+出典表示文: Thames et al., "Nutrition5k: Towards Automatic Nutritional Understanding of Generic Food", CVPR 2021. CC BY 4.0
+加工内容: 取得時点では加工なし（②データ整理で記録予定）
+対象件数・除外理由: 画像とメタデータが揃う皿 3490（欠損・破損画像 0）。
+  公式rgb分割との照合: train 2755 / test 507 / 分割外 228（Cafe2。論文でも未使用）。
+  材料241種類（10皿以上163、50皿以上100、100皿以上72）。総重量 1〜3051g（5g未満2皿、1500g超1皿）
+再取得・再生成手順: ml/ で `uv run scripts/download_nutrition5k.py`（中断しても再実行で再開）、
+  点検は `uv run scripts/check_nutrition5k.py`（ml/data/nutrition5k/ingredient_counts.csv を出力）
+```
