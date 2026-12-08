@@ -40,10 +40,16 @@
   imagery/realsense_overhead/*/rgb.png のみ（3490枚・約1.45GB）。深度画像・側面動画（side_angles）は取得しない
 ライセンスと利用条件の現物: 公式リポジトリのREADMEでCC BY 4.0を確認すること（資料記載どおり）
 出典表示文: Thames et al., "Nutrition5k: Towards Automatic Nutritional Understanding of Generic Food", CVPR 2021. CC BY 4.0
-加工内容: 取得時点では加工なし（②データ整理で記録予定）
+加工内容: ②データ整理（2026-12-08、ml/scripts/prepare_nutrition5k.py、seed=42で何度実行しても同じ結果）。
+  増分スキャン（撮影間隔10分以内で材料が包含関係）をグループにまとめた（1198グループ）。公式分割でも49グループがtrain/testにまたがるため、testと同じグループのtrain 179皿を除外。valはtrainからグループ単位で約1割を分離。
+  対象材料 = valを除いたtrainで50皿以上に出て、1皿あたり重さの中央値5g以上の55種（train総重量の81%）。
+  材料IDは英語名を小文字・アンダースコアにした文字列（例: spinach_raw）。一覧は ml/labels/ingredients_v1.csv。
+  正解表 ml/data/processed/nutrition5k_v1/dishes.csv（1行=1皿: 材料55種の重さg・その他の重さg・総重量g）。
+  整理後: train 2316 / val 259 / test 507（公式のまま）/ 除外180（testと同じグループ179、総重量3051g 1）/ 未使用228（Cafe2）
 対象件数・除外理由: 画像とメタデータが揃う皿 3490（欠損・破損画像 0）。
   公式rgb分割との照合: train 2755 / test 507 / 分割外 228（Cafe2。論文でも未使用）。
   材料241種類（10皿以上163、50皿以上100、100皿以上72）。総重量 1〜3051g（5g未満2皿、1500g超1皿）
 再取得・再生成手順: ml/ で `uv run scripts/download_nutrition5k.py`（中断しても再実行で再開）、
   点検は `uv run scripts/check_nutrition5k.py`（ml/data/nutrition5k/ingredient_counts.csv を出力）
+  整理は `uv run scripts/prepare_nutrition5k.py`
 ```
