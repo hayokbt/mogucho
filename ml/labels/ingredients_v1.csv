@@ -1,0 +1,56 @@
+index,ingredient_id,name_en,source_dataset,source_ingredient_id,train_dishes,median_g
+0,egg_whites,egg whites,nutrition5k,ingr_0000000128,125,217.0
+1,chicken,chicken,nutrition5k,ingr_0000000028,202,103.0
+2,scrambled_eggs,scrambled eggs,nutrition5k,ingr_0000000008,139,123.0
+3,broccoli,broccoli,nutrition5k,ingr_0000000027,282,54.0
+4,cauliflower,cauliflower,nutrition5k,ingr_0000000007,170,78.0
+5,fish,fish,nutrition5k,ingr_0000000049,130,89.2
+6,cheese_pizza,cheese pizza,nutrition5k,ingr_0000000011,182,55.0
+7,berries,berries,nutrition5k,ingr_0000000013,121,86.0
+8,carrot,carrot,nutrition5k,ingr_0000000045,304,34.0
+9,salmon,salmon,nutrition5k,ingr_0000000332,102,101.4
+10,sweet_potato,sweet potato,nutrition5k,ingr_0000000437,144,74.1
+11,caesar_salad,caesar salad,nutrition5k,ingr_0000000006,123,90.0
+12,cherry_tomatoes,cherry tomatoes,nutrition5k,ingr_0000000471,336,9.3
+13,beef,beef,nutrition5k,ingr_0000000025,137,58.0
+14,pork,pork,nutrition5k,ingr_0000000462,112,83.4
+15,squash,squash,nutrition5k,ingr_0000000021,168,51.3
+16,pineapple,pineapple,nutrition5k,ingr_0000000038,133,68.0
+17,apple,apple,nutrition5k,ingr_0000000054,123,12.5
+18,watermelon,watermelon,nutrition5k,ingr_0000000121,93,80.0
+19,mixed_greens,mixed greens,nutrition5k,ingr_0000000029,207,29.7
+20,roasted_potatoes,roasted potatoes,nutrition5k,ingr_0000000433,112,63.0
+21,brussels_sprouts,brussels sprouts,nutrition5k,ingr_0000000016,110,54.1
+22,cantaloupe,cantaloupe,nutrition5k,ingr_0000000037,96,73.0
+23,arugula,arugula,nutrition5k,ingr_0000000515,372,8.0
+24,grapes,grapes,nutrition5k,ingr_0000000440,91,62.0
+25,spinach_raw,spinach (raw),nutrition5k,ingr_0000000036,298,8.9
+26,sausage,sausage,nutrition5k,ingr_0000000039,78,72.0
+27,chicken_thighs,chicken thighs,nutrition5k,ingr_0000000155,72,75.1
+28,corn_on_the_cob,corn on the cob,nutrition5k,ingr_0000000205,77,73.0
+29,olives,olives,nutrition5k,ingr_0000000012,130,36.0
+30,steak,steak,nutrition5k,ingr_0000000010,54,101.1
+31,pizza,pizza,nutrition5k,ingr_0000000380,69,74.0
+32,wheat_berry,wheat berry,nutrition5k,ingr_0000000514,209,12.6
+33,white_rice,white rice,nutrition5k,ingr_0000000026,169,14.1
+34,almonds,almonds,nutrition5k,ingr_0000000077,100,36.5
+35,cucumbers,cucumbers,nutrition5k,ingr_0000000031,232,11.7
+36,green_beans,green beans,nutrition5k,ingr_0000000043,96,41.5
+37,yam,yam,nutrition5k,ingr_0000000192,68,58.0
+38,tofu,tofu,nutrition5k,ingr_0000000050,56,65.0
+39,eggplant,eggplant,nutrition5k,ingr_0000000335,70,57.8
+40,quinoa,quinoa,nutrition5k,ingr_0000000377,96,23.3
+41,bacon,bacon,nutrition5k,ingr_0000000004,132,25.0
+42,bell_peppers,bell peppers,nutrition5k,ingr_0000000033,170,10.2
+43,mushroom,mushroom,nutrition5k,ingr_0000000046,114,11.4
+44,lettuce,lettuce,nutrition5k,ingr_0000000030,105,18.3
+45,brown_rice,brown rice,nutrition5k,ingr_0000000023,157,18.2
+46,zucchini,zucchini,nutrition5k,ingr_0000000485,101,22.0
+47,kale,kale,nutrition5k,ingr_0000000072,138,6.4
+48,chard,chard,nutrition5k,ingr_0000000517,144,8.3
+49,tomatoes,tomatoes,nutrition5k,ingr_0000000032,102,9.1
+50,mustard_greens,mustard greens,nutrition5k,ingr_0000000526,81,19.6
+51,millet,millet,nutrition5k,ingr_0000000513,133,9.0
+52,radishes,radishes,nutrition5k,ingr_0000000073,95,7.1
+53,cabbage,cabbage,nutrition5k,ingr_0000000152,57,13.0
+54,vinaigrette,vinaigrette,nutrition5k,ingr_0000000338,54,5.0

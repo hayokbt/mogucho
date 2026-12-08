@@ -1,6 +1,6 @@
 # 機械学習（B）
 
-`src/food_ml/`には、推論結果の型（`contracts.py`）と**ダミーの`predict`**（`inference.py`、写真を見ずに固定値を返す）があります。`from food_ml import predict`で使えます。学習済みモデル・実行可能な学習コマンドはまだありません。
+学習・評価・推論のコードを置く場所です。`src/food_ml/`には、推論結果の型（`contracts.py`）と**ダミーの`predict`**（`inference.py`、写真を見ずに固定値を返す）があります。`from food_ml import predict`で使えます。学習済みモデル・実行可能な学習コマンドはまだありません。
 
 | ファイル | 実装予定 |
 | --- | --- |
