@@ -1,17 +1,18 @@
 # もぐちょ — 食生活支援Androidアプリ
 
-要件定義v0.1・基本設計v1.1・役割分担v1.1・環境構築v1.1に基づく初期ひな形です。撮影・解析・記録・栄養計算・予算・推薦・育成の機能コードは未実装です。
+要件定義v0.2・基本設計v1.2・役割分担v1.2・環境構築v1.2に基づく開発用プロジェクトです。AはAndroid全般、Bは機械学習、CはPythonサーバー全般を担当します。
 
 **このREADMEと`docs/`のコマンド例は、基本的にLinux／Bash向けです。Windows（PowerShell・コマンドプロンプト）向けのコマンドや手順には、現時点では対応していません。**
 
-現時点で用意した動作はAndroidの起動確認用表示とFastAPIのhealth APIです。DB・モデル・外部データがなくてもサーバーを起動できます。healthの`status: scaffold`はひな形の稼働を示し、モデル・DBの準備完了を意味しません。
+現時点ではAndroidにホーム・撮影・写真確認・解析中・結果・失敗の6画面のUIデモ、FastAPIにhealth APIがあります。UIデモは固定サンプルを使い、実際の撮影・API通信・DB保存・計算・育成は未接続です。[Androidのデザイン進捗](docs/android-design.md)に範囲を記録しています。DB・モデル・外部データがなくてもサーバーを起動できます。healthの`status: scaffold`はひな形の稼働を示し、モデル・DBの準備完了を意味しません。
 
 ```text
 mogucho/
 ├── device-side/      Android Studioプロジェクト（既存設定を継承）
 │   └── app/src/main/java/com/example/device_side/
-│       ├── a_android/   A: UI・撮影・通信・育成
-│       ├── c_internal/  C: Room・DataStore・個人別基準・端末内集計
+│       ├── a_android/   A: UI・撮影・通信・育成・端末内処理
+│       │   ├── data/    A: Room・DataStore・Repository
+│       │   └── domain/  A: 個人別基準・栄養/予算集計・経験値保存
 │       ├── ui/theme/    A: 既存Composeテーマ
 │       └── MainActivity.kt
 ├── server-side/      C: FastAPI・SQLite・栄養/価格計算・推薦・モデル統合
@@ -28,7 +29,7 @@ mogucho/
 └── docs/             原本PDF・開発手順・担当別メモ・共通契約・検証記録
 ```
 
-PDFの`android/`は`device-side/`、`server/`は`server-side/`に読み替えます。Bの学習コードは`ml/`に分け、サーバーへの統合はCが担当します。実名は資料にないため、担当A/B/Cを使っています。
+PDFの`android/`は`device-side/`、`server/`は`server-side/`に読み替えます。旧`c_internal/`の未実装ファイルはA担当の`a_android/data/`・`domain/`へ移しています。Bの学習コードは`ml/`に分け、サーバーへの統合はCが担当します。実名は資料にないため、担当A/B/Cを使っています。
 
 ## 最初に読むもの
 

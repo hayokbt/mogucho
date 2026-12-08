@@ -1,8 +1,8 @@
 # 環境構築と起動
 
-原本の[環境構築ガイドv1.1](references/food_app_environment_setup_v1.1.pdf)を、今回のパスと実装状況に合わせた手順です。コマンドは各節の開始時点でリポジトリ直下にいる想定です。
+原本の[環境構築ガイドv1.2](references/v1.2/food_app_environment_setup_v1.2_fixed.pdf)を、今回のパスと実装状況に合わせた手順です。コマンドは各節の開始時点でリポジトリ直下にいる想定です。
 
-## A / C: Android
+## A: Android（B/Cは結合確認時に必要に応じて準備）
 
 Android Studioで`device-side/`を開き、SDK Managerでプロジェクトが指定するSDK・Build Toolsを用意します。既存設定はAGP 9.5.3、Gradle 9.6.0、compile/target SDK 37、min SDK 24です。バージョンの正は`device-side/gradle/libs.versions.toml`・Wrapper・`app/build.gradle.kts`です。
 
@@ -20,7 +20,7 @@ Windows PowerShellは`.\gradlew.bat`を使います。APKの出力先は`app/bui
 adb devices -l
 ```
 
-端末で「もぐちょ / 開発用ひな形」と表示されるのが現段階の動作です。撮影・API通信・Roomはこれから実装します。
+現在はホームから6画面を確認できるUIデモが起動します。画面内の「デモ」で画面を切り替えられます。実際の撮影・API通信・Room保存はこれから実装します。[デザイン進捗](android-design.md)を参照してください。
 
 ### Linux / Bashでエミュレーターをコマンドから使う
 
@@ -96,9 +96,9 @@ uv sync --locked
 uv run --locked python --version
 ```
 
-まだtorch等を含まない環境です。BがPyTorch/TorchVisionの対応、CPU/CUDA、必要パッケージを決めてから依存とロックを更新してください。CのCPU復元用環境も合わせます。モデル定義・コードと依存環境が揃ってから[モデル受け渡し](contracts/ml.md)を進めます。
+MLの現在の依存・CPU/CUDA設定は[MLのREADME](../ml/README.md)と`ml/pyproject.toml`・`ml/uv.lock`に従います。CのCPU復元用環境もBと合わせます。モデル定義・コードと依存環境が揃ってから[モデル受け渡し](contracts/ml.md)を進めます。
 
-Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。食品成分・摂取基準・価格・料理データはCがp.5を参照して準備します。今回データ取得・学習・DB生成は行っていません。
+Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。p.5のうち、食事摂取基準2025の取得・Android同梱用の加工はA、食品成分・価格・料理マスターはCが担当します。既存のデータ取得状況は[出典台帳](data-sources.md)を参照してください。今回の資料更新に伴うデータ取得・学習・DB生成は行っていません。
 
 ## 同じPCのAVD / 自宅LANの実機
 
@@ -116,7 +116,7 @@ uv run --locked uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 
 PCと実機を同一LANに接続し、必要な場合は自宅LANからのTCP 8000だけをファイアウォールで許可します。ルーターのポート開放や一般公開は行いません。VPN・共有サーバーは必須ではありません。
 
-`0.0.0.0`は待受用です。Androidの接続先にはPCのIPv4を使います。実機の`localhost`は実機自身です。APIクライアント実装時にCのDataStoreへ末尾`/`付きURLを保存します。
+`0.0.0.0`は待受用です。Androidの接続先にはPCのIPv4を使います。実機の`localhost`は実機自身です。APIクライアント実装時にAが実装するDataStoreへ末尾`/`付きURLを保存します。
 
 `INTERNET`と`ACCESS_LOCAL_NETWORK`は宣言済み、HTTP許可はdebugビルド専用です。target SDK 37以上のAndroid 17では、AがLAN接続前の実行時許可処理を実装する必要があります。[Android公式: LAN権限](https://developer.android.com/privacy-and-security/local-network-permission)
 

@@ -1,6 +1,6 @@
 # A ↔ C: API契約の作業メモ
 
-基本設計v1.1 pp.4–5が根拠です。以下は実装予定の契約で、現在のOpenAPIに公開されているのはhealthだけです。
+基本設計v1.2 pp.4–5が根拠です。以下は実装予定の契約で、現在のOpenAPIに公開されているのはhealthだけです。
 
 | メソッド | パス | 担当 | 現在 |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ JPEG/PNGを`multipart/form-data`の`image`に入れ、初期上限10MBで受け�
 
 ## 推薦: 実装予定
 
-入力は`budget_yen`・`max_dishes`・`limit`・`current_nutrition`・`target_nutrition`・`nutrition_limits`です。プロフィールや全履歴ではなく、端末で算出した予算・栄養状況を渡します。
+入力は`budget_yen`・`max_dishes`・`limit`・`current_nutrition`・`target_nutrition`・`nutrition_limits`です。Aが端末で算出した予算・摂取量・個人別目標を渡し、Cが推薦処理に使用します。プロフィールや全履歴は送りません。
 
 応答は`recommendations[]`で、各候補に`rank`・`score`・`total_price_yen`・`remaining_budget_yen`・`recipes[]`・`total_nutrition`を含めます。各料理は`recipe_id`・`name`・`serving_weight_g`・`price_yen`を含みます。
 

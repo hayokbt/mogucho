@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import com.example.device_side.a_android.ui.ScaffoldScreen
 import com.example.device_side.ui.theme.DevicesideTheme
 
-// 担当A: アプリの入口。画面はa_android、保存・集計処理はc_internalに配置する。
+// 担当A: アプリの入口。画面・保存・集計処理はa_android内で役割ごとに分離する。
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

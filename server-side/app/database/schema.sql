@@ -1,4 +1,4 @@
--- 担当C: 基本設計v1.1 pp.10–11をもとに9テーブルのDDLを実装する。
+-- 担当C: 基本設計v1.2 pp.10–11をもとに9テーブルのDDLを実装する。
 -- foods / food_nutrition / ingredients / ingredient_food_mappings /
 -- ingredient_prices / recipes / recipe_ingredients / recipe_nutrition /
 -- dataset_metadata
