@@ -1,19 +1,5 @@
 """担当B: 材料認識・重量推定のモデル（基本設計 p.6）。
 
-構成: 共通のCNN特徴抽出部（ResNet18）→ 512個の特徴 → 3つの出力層
-  - 材料分類   [B, N] : 材料ごとのlogit。Sigmoidで0〜1の存在スコアにする（学習はBCEWithLogitsLoss）
-  - 材料別重量 [B, N] : 材料ごとの重さ（100g単位）。Softplusで0以上にする
-  - その他重量 [B, 1] : 対象55種に入らない材料の重さの合計（100g単位）。Softplusで0以上にする
-N は対象材料数（v1は55）、B は一度に入れる写真の枚数（バッチサイズ）。
-総重量は別に予測しない。predictで「閾値を超えた材料の重さ＋その他の重さ」として計算する。
-"""
-import torch
-from torch import nn
-from torch.nn import functional as F
-from torchvision.models import ResNet18_Weights, resnet18
-
-"""担当B: 材料認識・重量推定のモデル（基本設計 p.6）。
-
 構成: 共通のCNN特徴抽出部（ResNet18 / 34 / 50）→ 特徴（ResNet18・34は512個、50は2048個）→ 3つの出力層
   - 材料分類   [B, N] : 材料ごとのlogit。Sigmoidで0〜1の存在スコアにする（学習はBCEWithLogitsLoss）
   - 材料別重量 [B, N] : 材料ごとの重さ（100g単位）。Softplusで0以上にする
