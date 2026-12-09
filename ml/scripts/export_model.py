@@ -16,7 +16,6 @@ from pathlib import Path
 
 import torch
 
-from food_ml.models import ARCHITECTURE
 from food_ml.preprocessing import IMAGE_SIZE, IMAGENET_MEAN, IMAGENET_STD, WEIGHT_SCALE_G
 
 
@@ -57,7 +56,7 @@ def main():
             reports[split] = {k: round(v, 4) for k, v in r.items()}
     config = {
         "model_version": args.version,
-        "architecture": ARCHITECTURE,
+        "architecture": cfg["architecture"],
         "num_ingredients": cfg["num_ingredients"],
         "label_version": labels_src["label_version"],
         "input": {

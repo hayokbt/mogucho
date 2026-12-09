@@ -41,7 +41,7 @@ def main():
 
     ds = Nutrition5kDataset(cfg["processed"], cfg["images"], args.split)
     train_ds = Nutrition5kDataset(cfg["processed"], cfg["images"], "train")
-    model = IngredientModel(cfg["num_ingredients"], pretrained=False)
+    model = IngredientModel(cfg["num_ingredients"], architecture=cfg["architecture"], pretrained=False)
     model.load_state_dict(torch.load(run / "best.pth", map_location="cpu", weights_only=True))
     model.to(device)
     pred = collect_predictions(model, DataLoader(ds, batch_size=64, num_workers=4), device)

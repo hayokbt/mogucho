@@ -48,11 +48,9 @@ class IngredientPredictor:
         n = self.config["num_ingredients"]
         if len(self.ingredient_ids) != n:
             raise ValueError(f"ラベル数 {len(self.ingredient_ids)} と出力数 {n} が一致しません")
-        if self.config["architecture"] != "resnet18":
-            raise ValueError(f"未対応のモデル構造です: {self.config['architecture']}")
 
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        self.model = IngredientModel(n, pretrained=False)
+        self.model = IngredientModel(n, architecture=self.config["architecture"], pretrained=False)
         state = torch.load(model_dir / "model_weights.pth", map_location="cpu", weights_only=True)
         self.model.load_state_dict(state)
         self.model.to(self.device).eval()

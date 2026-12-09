@@ -7,6 +7,8 @@
     uv run scripts/train.py --name r18_v1
   改善を試す（例: 総重量の採点＋強いデータ拡張＋unused皿の追加）:
     uv run scripts/train.py --name r18_v2 --total-loss 1 --aug strong --add-unused
+  モデル構造を変える（resnet18 / resnet34 / resnet50）:
+    uv run scripts/train.py --name r50_v1 --arch resnet50 --total-loss 1 --aug strong --add-unused
 
 流れ:
   1. 出力層だけを学習（--head-epochs 回）。ResNet18の部分は固定
@@ -25,7 +27,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from food_ml.models import ARCHITECTURE, IngredientModel
+from food_ml.models import ARCHITECTURES, IngredientModel
 from food_ml.preprocessing import IMAGE_SIZE, WEIGHT_SCALE_G, Nutrition5kDataset
 from food_ml.training import evaluate, train_one_epoch
 
@@ -56,6 +58,7 @@ def main():
     ap.add_argument("--aug", default="basic", choices=["basic", "strong"], help="データ拡張の強さ")
     ap.add_argument("--add-unused", action="store_true",
                     help="②で unused にした公式分割外の皿（Cafe2）も練習に使う（testとは無関係）")
+    ap.add_argument("--arch", default="resnet18", choices=list(ARCHITECTURES), help="モデル構造")
     ap.add_argument("--dropout", type=float, default=0.2, help="出力層の前のDropoutの割合")
     ap.add_argument("--no-pretrained", action="store_true", help="学習済み重みを使わない（ネットにつながらないとき用）")
     ap.add_argument("--seed", type=int, default=42)
@@ -80,10 +83,11 @@ def main():
     train_loader = DataLoader(train_ds, shuffle=True, drop_last=args.limit == 0, **loader_args)
     val_loader = DataLoader(val_ds, shuffle=False, **loader_args)
 
-    model = IngredientModel(num_ingredients, pretrained=not args.no_pretrained, dropout=args.dropout).to(device)
+    model = IngredientModel(num_ingredients, architecture=args.arch, pretrained=not args.no_pretrained,
+                            dropout=args.dropout).to(device)
     scaler = torch.amp.GradScaler("cuda") if device.type == "cuda" else None
 
-    run_config = {"architecture": ARCHITECTURE, "image_size": IMAGE_SIZE,
+    run_config = {"architecture": args.arch, "image_size": IMAGE_SIZE,
                   "weight_scale_g": WEIGHT_SCALE_G, "num_ingredients": num_ingredients,
                   "train_dishes": len(train_ds), "val_dishes": len(val_ds), "device": str(device),
                   **vars(args)}
