@@ -1,16 +1,16 @@
 # 機械学習（B）
 
-学習・評価・推論のコードを置く場所です。`src/food_ml/`には、推論結果の型（`contracts.py`）と**ダミーの`predict`**（`inference.py`、写真を見ずに固定値を返す）があります。`from food_ml import predict`で使えます。学習済みモデル・実行可能な学習コマンドはまだありません。
+学習・評価・推論のコードを置く場所です。`from food_ml import load_model, predict`で使えます（使い方は[モデル契約](../docs/contracts/ml.md)）。
 
-| ファイル | 実装予定 |
+| ファイル | 内容 |
 | --- | --- |
-| `preprocessing.py` | RGB・ラベル・材料ID・公式分割の照合と前処理 |
-| `models.py` | 共通CNN・分類/重量/その他重量の出力 |
-| `training.py` | 学習・検証・重み保存 |
+| `preprocessing.py` | 画像の前処理（学習・推論で共通）、dishes.csvと写真を組にするDataset |
+| `models.py` | ResNet（18/34/50）＋材料分類・材料別重量・その他重量の出力 |
+| `training.py` | 損失（存在・重量・その他・総重量）、1エポックの学習、valでの採点 |
 | `contracts.py` | Cに渡す推論結果の型 |
-| `inference.py` | `predict(PIL.Image.Image) -> PredictionResult` |
-| `evaluation.py` | 内部評価・外部評価・対応率と除外理由 |
-| `tests/test_inference.py` | 実モデル受領後の復元・整合性テストの作業場所 |
+| `inference.py` | `load_model`・`predict(PIL.Image.Image) -> PredictionResult`（ダミーは`predict_dummy`） |
+| `evaluation.py` | 材料別閾値の決定、Precision/Recall/F1・重量MAE・総重量MAE、ベースライン |
+| `tests/test_inference.py` | 復元・整合性テストの作業場所（未実装） |
 
 Python 3.12を指定しています。torch 2.14.1 / torchvision 0.29.1を全OSで固定し、WindowsはCUDA 13.0版、LinuxはCPU版、MacはPyPI版を使います（`pyproject.toml`の`tool.uv.sources`）。
 
@@ -25,11 +25,23 @@ uv run --locked python --version
 | コマンド | 内容 |
 | --- | --- |
 | `uv run --locked scripts/check_env.py` | torch・CUDA・GPUの確認 |
-| `uv run --locked scripts/try_predict.py` | ダミー`predict`の出力形式の確認 |
+| `uv run --locked scripts/try_predict.py --model-dir <モデル一式> --image <画像> --cpu` | モデル一式からCPUで復元して1枚推論（`--dummy`でダミー） |
 | `uv run --locked scripts/download_nutrition5k.py` | Nutrition5kの必要部分（真上RGB・メタデータ・分割、約1.45GB）を`data/nutrition5k/`へ取得。再実行で再開 |
 | `uv run --locked scripts/check_nutrition5k.py` | 取得データの件数・欠損・材料頻度の点検 |
+| `uv run --locked scripts/prepare_nutrition5k.py` | 学習用の正解表（`data/processed/nutrition5k_v1/`）と材料一覧の作成 |
+| `uv run --locked scripts/check_dataset.py` / `check_model.py` | Dataset・モデルの動作確認 |
+| `uv run --locked scripts/train.py --name <名前> [オプション]` | 学習。結果は`artifacts/runs/<名前>/` |
+| `uv run --locked scripts/evaluate.py --run artifacts/runs/<名前>` | valで材料別閾値を決めて評価（testは`--split test --final`で最後に1回だけ） |
+| `uv run --locked scripts/export_model.py --run artifacts/runs/<名前> --version <版>` | C・Aに渡す3ファイルを`artifacts/export/ingredient_model/v<版>/`に書き出す |
 
-サーバーからのインポート方法（パッケージ化）はB/Cで決めます。
+v1.0.0の作り方（学習PC、`ml/`で）:
+
+```bash
+uv run --locked scripts/train.py --name r50_v1 --arch resnet50 --total-loss 1 --aug strong --add-unused
+uv run --locked scripts/evaluate.py --run artifacts/runs/r50_v1
+uv run --locked scripts/evaluate.py --run artifacts/runs/r50_v1 --split test --final
+uv run --locked scripts/export_model.py --run artifacts/runs/r50_v1 --version 1.0.0
+```
 
 `data/`と`artifacts/`の中身はREADMEを除きGit対象外です。学習データは上のスクリプトを実行したときだけダウンロードします。
 
