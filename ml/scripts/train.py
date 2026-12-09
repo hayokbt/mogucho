@@ -5,6 +5,8 @@
     uv run scripts/train.py --name smoke --limit 32 --head-epochs 0 --epochs 30
   本番:
     uv run scripts/train.py --name r18_v1
+  改善を試す（例: 総重量の採点＋強いデータ拡張＋unused皿の追加）:
+    uv run scripts/train.py --name r18_v2 --total-loss 1 --aug strong --add-unused
 
 流れ:
   1. 出力層だけを学習（--head-epochs 回）。ResNet18の部分は固定
@@ -49,6 +51,12 @@ def main():
     ap.add_argument("--patience", type=int, default=5, help="早期終了: 何回続けて良くならなければ止めるか")
     ap.add_argument("--limit", type=int, default=0, help="0より大きいと、trainの先頭からこの皿数だけ使う（試運転用）")
     ap.add_argument("--workers", type=int, default=4, help="写真を読む並列数")
+    ap.add_argument("--total-loss", type=float, default=0.0,
+                    help="総重量のずれを採点に入れる強さ（0なら入れない。1くらいから試す）")
+    ap.add_argument("--aug", default="basic", choices=["basic", "strong"], help="データ拡張の強さ")
+    ap.add_argument("--add-unused", action="store_true",
+                    help="②で unused にした公式分割外の皿（Cafe2）も練習に使う（testとは無関係）")
+    ap.add_argument("--dropout", type=float, default=0.2, help="出力層の前のDropoutの割合")
     ap.add_argument("--no-pretrained", action="store_true", help="学習済み重みを使わない（ネットにつながらないとき用）")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -58,7 +66,9 @@ def main():
     out = Path(args.out) / args.name
     out.mkdir(parents=True, exist_ok=True)
 
-    train_ds = Nutrition5kDataset(args.processed, args.images, "train", train=True)
+    train_splits = ("train", "unused") if args.add_unused else "train"
+    train_ds = Nutrition5kDataset(args.processed, args.images, train_splits, train=True, aug=args.aug,
+                                  min_total_g=5.0)
     val_ds = Nutrition5kDataset(args.processed, args.images, "val")
     num_ingredients = len(train_ds.ingredient_ids)
     if args.limit > 0:
@@ -70,7 +80,7 @@ def main():
     train_loader = DataLoader(train_ds, shuffle=True, drop_last=args.limit == 0, **loader_args)
     val_loader = DataLoader(val_ds, shuffle=False, **loader_args)
 
-    model = IngredientModel(num_ingredients, pretrained=not args.no_pretrained).to(device)
+    model = IngredientModel(num_ingredients, pretrained=not args.no_pretrained, dropout=args.dropout).to(device)
     scaler = torch.amp.GradScaler("cuda") if device.type == "cuda" else None
 
     run_config = {"architecture": ARCHITECTURE, "image_size": IMAGE_SIZE,
@@ -86,10 +96,10 @@ def main():
     def run_epoch(stage, epoch, optimizer, scheduler=None):
         nonlocal best_loss, best_epoch, bad
         t = time.perf_counter()
-        tr = train_one_epoch(model, train_loader, optimizer, device, scaler)
+        tr = train_one_epoch(model, train_loader, optimizer, device, scaler, args.total_loss)
         if scheduler is not None:
             scheduler.step()
-        va = evaluate(model, val_loader, device)
+        va = evaluate(model, val_loader, device, total_weight=args.total_loss)
         improved = va["loss"] < best_loss
         if improved:
             best_loss, best_epoch, bad = va["loss"], epoch, 0
@@ -100,10 +110,13 @@ def main():
                "train_loss": round(tr["loss"], 4), "val_loss": round(va["loss"], 4),
                "val_presence": round(va["presence"], 4), "val_weight": round(va["weight"], 4),
                "val_other": round(va["other"], 4), "val_f1@0.5": round(va["f1"], 3),
-               "val_total_mae_g": round(va["total_mae_g"], 1), "sec": round(time.perf_counter() - t)}
+               "val_total_mae_g": round(va["total_mae_g"], 1),
+               "val_total_mae_g_keep_all": round(va["total_mae_g_keep_all"], 1),
+               "sec": round(time.perf_counter() - t)}
         history.append(row)
         print(f"[{stage}] {epoch:3d}  train {row['train_loss']:.3f}  val {row['val_loss']:.3f}  "
-              f"F1 {row['val_f1@0.5']:.3f}  総重量誤差 {row['val_total_mae_g']:.0f}g  "
+              f"F1 {row['val_f1@0.5']:.3f}  総重量誤差 {row['val_total_mae_g']:.0f}g"
+              f"（keep_all {row['val_total_mae_g_keep_all']:.0f}g）  "
               f"{row['sec']}秒{'  ← 保存' if improved else ''}")
 
     # 1. 出力層だけを学習

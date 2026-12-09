@@ -14,25 +14,30 @@ from food_ml.preprocessing import WEIGHT_SCALE_G
 HUBER_BETA = 0.1
 
 
-def compute_loss(outputs, present, weight, other):
-    """1バッチ分の損失。3つとも「1皿あたりの合計」を皿の数で平均する。
+def compute_loss(outputs, present, weight, other, total_weight: float = 0.0):
+    """1バッチ分の損失。どれも「1皿あたりの合計」を皿の数で平均する。
 
-    戻り値: (合計の損失, {"presence": .., "weight": .., "other": ..})
+    total_weight > 0 のとき、総重量（全材料の重さ＋その他）のずれも採点に入れる。
+    predictの総重量（keep_all: 全材料の重さ＋その他）と同じ足し方。
+    戻り値: (合計の損失, {"presence": .., "weight": .., "other": .., "total": ..})
     """
     logits, pred_weight, pred_other = outputs
     loss_presence = F.binary_cross_entropy_with_logits(logits, present, reduction="none").sum(1).mean()
     # のっていない材料は正解0gなので、「0gと答える」ことも学習される
     loss_weight = F.smooth_l1_loss(pred_weight, weight, beta=HUBER_BETA, reduction="none").sum(1).mean()
     loss_other = F.smooth_l1_loss(pred_other, other, beta=HUBER_BETA, reduction="none").sum(1).mean()
-    total = loss_presence + loss_weight + loss_other
-    return total, {"presence": loss_presence.item(), "weight": loss_weight.item(),
-                   "other": loss_other.item()}
+    pred_total = pred_weight.sum(1) + pred_other.squeeze(1)
+    true_total = weight.sum(1) + other.squeeze(1)
+    loss_total = F.smooth_l1_loss(pred_total, true_total, beta=HUBER_BETA)
+    loss = loss_presence + loss_weight + loss_other + total_weight * loss_total
+    return loss, {"presence": loss_presence.item(), "weight": loss_weight.item(),
+                  "other": loss_other.item(), "total": loss_total.item()}
 
 
-def train_one_epoch(model, loader, optimizer, device, scaler=None):
+def train_one_epoch(model, loader, optimizer, device, scaler=None, total_weight: float = 0.0):
     """trainの皿を1周する（1エポック）。採点して、重みを少し直す、をバッチごとにくり返す。"""
     model.train()
-    sums, n = {"loss": 0.0, "presence": 0.0, "weight": 0.0, "other": 0.0}, 0
+    sums, n = {"loss": 0.0, "presence": 0.0, "weight": 0.0, "other": 0.0, "total": 0.0}, 0
     for images, present, weight, other in loader:
         images, present = images.to(device, non_blocking=True), present.to(device)
         weight, other = weight.to(device), other.to(device)
@@ -41,7 +46,7 @@ def train_one_epoch(model, loader, optimizer, device, scaler=None):
         # GPUでは半精度(float16)で計算して速くする（autocast）。CPUではふつうに計算する。
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=scaler is not None):
             outputs = model(images)
-        loss, parts = compute_loss([o.float() for o in outputs], present, weight, other)
+        loss, parts = compute_loss([o.float() for o in outputs], present, weight, other, total_weight)
         if scaler is not None:
             scaler.scale(loss).backward()
             scaler.step(optimizer)
@@ -59,23 +64,24 @@ def train_one_epoch(model, loader, optimizer, device, scaler=None):
 
 
 @torch.inference_mode()
-def evaluate(model, loader, device, threshold: float = 0.5):
+def evaluate(model, loader, device, threshold: float = 0.5, total_weight: float = 0.0):
     """valの皿で採点だけする（重みは直さない）。
 
     返す値: 損失と、仮の判定ライン(threshold)での目安の成績
       f1           : 材料があるかの当たり具合（0〜1、1が満点）。全材料まとめて計算
       total_mae_g  : 総重量の平均誤差(g)。総重量 = 判定ラインを超えた材料の重さ + その他
+      total_mae_g_keep_all : 総重量 = 全材料の重さ + その他 のときの平均誤差(g)
     材料ごとの判定ラインは、学習が終わったあと evaluation で決める。
     """
     model.eval()
-    sums, n = {"loss": 0.0, "presence": 0.0, "weight": 0.0, "other": 0.0}, 0
+    sums, n = {"loss": 0.0, "presence": 0.0, "weight": 0.0, "other": 0.0, "total": 0.0}, 0
     tp = fp = fn = 0.0
-    total_abs_err = 0.0
+    total_abs_err = keep_all_abs_err = 0.0
     for images, present, weight, other in loader:
         images, present = images.to(device, non_blocking=True), present.to(device)
         weight, other = weight.to(device), other.to(device)
         outputs = model(images)
-        loss, parts = compute_loss(outputs, present, weight, other)
+        loss, parts = compute_loss(outputs, present, weight, other, total_weight)
 
         logits, pred_weight, pred_other = outputs
         pred_present = (torch.sigmoid(logits) >= threshold).float()
@@ -85,6 +91,8 @@ def evaluate(model, loader, device, threshold: float = 0.5):
         pred_total = (pred_weight * pred_present).sum(1) + pred_other.squeeze(1)
         true_total = weight.sum(1) + other.squeeze(1)
         total_abs_err += (pred_total - true_total).abs().sum().item() * WEIGHT_SCALE_G
+        keep_all_total = pred_weight.sum(1) + pred_other.squeeze(1)
+        keep_all_abs_err += (keep_all_total - true_total).abs().sum().item() * WEIGHT_SCALE_G
 
         b = images.size(0)
         sums["loss"] += loss.item() * b
@@ -94,5 +102,5 @@ def evaluate(model, loader, device, threshold: float = 0.5):
     result = {k: v / n for k, v in sums.items()}
     result["f1"] = 2 * tp / max(2 * tp + fp + fn, 1.0)
     result["total_mae_g"] = total_abs_err / n
+    result["total_mae_g_keep_all"] = keep_all_abs_err / n
     return result
-
