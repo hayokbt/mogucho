@@ -1,6 +1,7 @@
 """担当B: 材料認識・重量推定のモデル（基本設計 p.6）。
 
-構成: 共通のCNN特徴抽出部（ResNet18 / 34 / 50）→ 特徴（ResNet18・34は512個、50は2048個）→ 3つの出力層
+構成: 共通のCNN特徴抽出部（ResNet18 / 34 / 50、ConvNeXt-Tiny、EfficientNetV2-S）
+      → 特徴（ResNet18・34は512個、50は2048個、ConvNeXt-Tinyは768個、EfficientNetV2-Sは1280個）→ 3つの出力層
   - 材料分類   [B, N] : 材料ごとのlogit。Sigmoidで0〜1の存在スコアにする（学習はBCEWithLogitsLoss）
   - 材料別重量 [B, N] : 材料ごとの重さ（100g単位）。Softplusで0以上にする
   - その他重量 [B, 1] : 対象55種に入らない材料の重さの合計（100g単位）。Softplusで0以上にする
@@ -13,15 +14,38 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.nn import functional as F
-from torchvision.models import (ResNet18_Weights, ResNet34_Weights, ResNet50_Weights, resnet18, resnet34,
-                                resnet50)
+from torchvision.models import (ConvNeXt_Tiny_Weights, EfficientNet_V2_S_Weights, ResNet18_Weights, ResNet34_Weights,
+                                ResNet50_Weights, convnext_tiny, efficientnet_v2_s, resnet18, resnet34, resnet50)
 
-# 使えるモデル構造と、ImageNetの学習済み重み
+# 使えるモデル構造と、ImageNetの学習済み重み（すべて TorchVision に入っているもの）
 ARCHITECTURES = {
     "resnet18": (resnet18, ResNet18_Weights.IMAGENET1K_V1),
     "resnet34": (resnet34, ResNet34_Weights.IMAGENET1K_V1),
     "resnet50": (resnet50, ResNet50_Weights.IMAGENET1K_V2),
+    # ResNet より新しい構造。ImageNet の正解率は ResNet50 80.9% に対して 82.5% / 84.2%
+    "convnext_tiny": (convnext_tiny, ConvNeXt_Tiny_Weights.IMAGENET1K_V1),
+    "efficientnet_v2_s": (efficientnet_v2_s, EfficientNet_V2_S_Weights.IMAGENET1K_V1),
 }
+
+
+def _remove_imagenet_classifier(backbone: nn.Module) -> int:
+    """ImageNetの1000分類の出力層を外して、特徴をそのまま出すようにする。戻り値は特徴の数。
+
+    出力層の場所はモデル構造によって違う:
+      ResNet         : fc（Linear）
+      ConvNeXt       : classifier = [LayerNorm2d, Flatten, Linear] の最後の Linear だけ外す
+      EfficientNetV2 : classifier = [Dropout, Linear] をまるごと外す（Dropout はこちらで別に持つ）
+    """
+    if hasattr(backbone, "fc"):
+        num_features = backbone.fc.in_features
+        backbone.fc = nn.Identity()
+    elif isinstance(backbone.classifier[-1], nn.Linear) and isinstance(backbone.classifier[0], nn.Dropout):
+        num_features = backbone.classifier[-1].in_features
+        backbone.classifier = nn.Identity()
+    else:
+        num_features = backbone.classifier[-1].in_features
+        backbone.classifier[-1] = nn.Identity()
+    return num_features
 
 
 class IngredientModel(nn.Module):
@@ -35,8 +59,7 @@ class IngredientModel(nn.Module):
             raise ValueError(f"未対応のモデル構造です: {architecture}（使えるもの: {list(ARCHITECTURES)}）")
         build, weights = ARCHITECTURES[architecture]
         backbone = build(weights=weights if pretrained else None)
-        num_features = backbone.fc.in_features  # ResNet18・34 は 512、ResNet50 は 2048
-        backbone.fc = nn.Identity()  # ImageNetの1000分類の出力層を外し、特徴をそのまま出す
+        num_features = _remove_imagenet_classifier(backbone)
         self.backbone = backbone
 
         self.dropout = nn.Dropout(dropout)  # 学習中だけ特徴の一部をランダムに0にして、丸暗記を防ぐ
