@@ -6,6 +6,7 @@ requires-python = ">=3.12,<3.13"
 # B決定（2026-12-07）: 学習はWindows + RTX 3060 で CUDA 13.0 版の torch/torchvision を使う。
 # A・CのCPU推論PCではOSごとにCPU版を使う（下の tool.uv.sources）。C側サーバーの依存は server-side/ で別管理。
 dependencies = [
+    "imageio-ffmpeg>=0.8.2",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "pandas>=3.1.2",

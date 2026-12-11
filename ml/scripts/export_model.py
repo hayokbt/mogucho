@@ -1,7 +1,7 @@
 """学習したモデルを、C・Aに渡すモデル一式（同じ版の3ファイル）に書き出す。
 
 使い方（ml フォルダで。先に evaluate.py で val の閾値を決めておく）:
-  uv run scripts/export_model.py --run artifacts/runs/r18_v4 --version 1.0.0
+  uv run scripts/export_model.py --run artifacts/runs/r50_v1 --version 1.1.0
 
 出力（Git対象外）: artifacts/export/ingredient_model/v<版>/
   model_weights.pth      … best.pth の重み（state_dict）
@@ -16,6 +16,7 @@ from pathlib import Path
 
 import torch
 
+from food_ml.models import ensemble_architectures, load_run_model
 from food_ml.preprocessing import IMAGE_SIZE, IMAGENET_MEAN, IMAGENET_STD, WEIGHT_SCALE_G
 
 
@@ -34,7 +35,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     # 1. 重み（CPUの float32 にそろえて保存）
-    state = torch.load(run / "best.pth", map_location="cpu", weights_only=True)
+    #    アンサンブルなら、中のモデルの重みをまとめて1ファイルに入れる（キーが members.0. … になる）
+    state = load_run_model(run)[0].state_dict()
     torch.save({k: v.float() if v.is_floating_point() else v for k, v in state.items()},
                out / "model_weights.pth")
 
@@ -57,6 +59,7 @@ def main():
     config = {
         "model_version": args.version,
         "architecture": cfg["architecture"],
+        "ensemble_architectures": ensemble_architectures(cfg),  # アンサンブルでなければ null
         "num_ingredients": cfg["num_ingredients"],
         "label_version": labels_src["label_version"],
         "input": {
@@ -68,15 +71,25 @@ def main():
         },
         "outputs": {
             "presence": "logit → Sigmoid で存在スコア(0〜1)",
-            "weights": "材料別重量。Softplus 済み。× weight_scale_g で g",
+            "weights": "材料別重量。Softplus 済み。× weight_scale_g で g。weight_mode が conditional なら"
+                       "「その材料がのっていたら何gか」、marginal なら「この皿でのその材料の重さ」",
             "other": "対象外材料の重量。Softplus 済み。× weight_scale_g で g",
         },
         "weight_scale_g": WEIGHT_SCALE_G,
+        "weight_mode": cfg.get("weight_mode", "marginal"),
         "thresholds": th["thresholds"],
         "thresholds_decided_on": th["decided_on"],
-        "total_weight_rule": "keep_all: unidentified = その他 + 閾値未満の材料の重さ。総重量 = 出力材料の重さ + unidentified",
+        "postprocess": th.get("postprocess", {"tta": "none", "threshold_method": "per_ing", "weight_blend": None}),
+        "postprocess_note": {
+            "tta": "none: そのまま1回 / flip4: そのまま・左右・上下・上下左右の4枚の答え（Sigmoid後のスコア・重さ）を平均",
+            "weight_blend": "出力する材料の重さ = alpha × モデルの重さ + (1 - alpha) × median_g × (keep_allの総重量 / total_mean_g)",
+        },
+        "total_weight_rule": "keep_all: 総重量 = 全材料の重さ(補正前。conditional では 存在スコア×重さ) + その他。unidentified = 総重量 - 出力材料の重さ(補正後)"
+                             "。マイナスなら0にして、総重量 = 出力材料の重さ",
         "training": {"run": run.name, "train_dishes": cfg["train_dishes"], "val_dishes": cfg["val_dishes"],
-                     "options": {k: cfg.get(k) for k in ["total_loss", "aug", "add_unused", "dropout", "seed"]}},
+                     "options": {k: cfg.get(k) for k in ["total_loss", "aug", "add_unused", "dropout", "seed",
+                                                         "weight_mode", "side_frames", "side_prob"]},
+                     "ensemble_members": cfg.get("members")},  # アンサンブルの中の run とその設定
         "metrics": reports,
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }

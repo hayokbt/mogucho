@@ -9,6 +9,10 @@
     uv run scripts/train.py --name r18_v2 --total-loss 1 --aug strong --add-unused
   モデル構造を変える（resnet18 / resnet34 / resnet50）:
     uv run scripts/train.py --name r50_v1 --arch resnet50 --total-loss 1 --aug strong --add-unused
+  横から撮った写真も使う（先に scripts/download_side_frames.py）:
+    uv run scripts/train.py --name r50_v3 --arch resnet50 --total-loss 1 --aug strong --add-unused --weight-mode conditional --side-frames data/nutrition5k/side_frames
+  重さを「のっている材料だけ」で採点する（v1.1.0〜）:
+    uv run scripts/train.py --name r50_v2 --arch resnet50 --total-loss 1 --aug strong --add-unused --weight-mode conditional
 
 流れ:
   1. 出力層だけを学習（--head-epochs 回）。ResNet18の部分は固定
@@ -27,7 +31,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from food_ml.models import ARCHITECTURES, IngredientModel
+from food_ml.models import ARCHITECTURES, WEIGHT_MODES, IngredientModel
 from food_ml.preprocessing import IMAGE_SIZE, WEIGHT_SCALE_G, Nutrition5kDataset
 from food_ml.training import evaluate, train_one_epoch
 
@@ -59,6 +63,12 @@ def main():
     ap.add_argument("--add-unused", action="store_true",
                     help="②で unused にした公式分割外の皿（Cafe2）も練習に使う（testとは無関係）")
     ap.add_argument("--arch", default="resnet18", choices=list(ARCHITECTURES), help="モデル構造")
+    ap.add_argument("--weight-mode", default="marginal", choices=WEIGHT_MODES,
+                    help="材料別重量の学び方。conditional: のっている材料の重さだけ採点（重さが軽めに出るのを防ぐ）")
+    ap.add_argument("--side-frames", default=None,
+                    help="横からの写真のフォルダ（例: data/nutrition5k/side_frames）。trainだけに使う")
+    ap.add_argument("--side-prob", type=float, default=0.5,
+                    help="--side-frames のとき、真上の写真の代わりに横からの写真を使う確率")
     ap.add_argument("--dropout", type=float, default=0.2, help="出力層の前のDropoutの割合")
     ap.add_argument("--no-pretrained", action="store_true", help="学習済み重みを使わない（ネットにつながらないとき用）")
     ap.add_argument("--seed", type=int, default=42)
@@ -71,7 +81,8 @@ def main():
 
     train_splits = ("train", "unused") if args.add_unused else "train"
     train_ds = Nutrition5kDataset(args.processed, args.images, train_splits, train=True, aug=args.aug,
-                                  min_total_g=5.0)
+                                  min_total_g=5.0, side_frames_dir=args.side_frames,
+                                  side_prob=args.side_prob if args.side_frames else 0.0)
     val_ds = Nutrition5kDataset(args.processed, args.images, "val")
     num_ingredients = len(train_ds.ingredient_ids)
     if args.limit > 0:
@@ -100,10 +111,10 @@ def main():
     def run_epoch(stage, epoch, optimizer, scheduler=None):
         nonlocal best_loss, best_epoch, bad
         t = time.perf_counter()
-        tr = train_one_epoch(model, train_loader, optimizer, device, scaler, args.total_loss)
+        tr = train_one_epoch(model, train_loader, optimizer, device, scaler, args.total_loss, args.weight_mode)
         if scheduler is not None:
             scheduler.step()
-        va = evaluate(model, val_loader, device, total_weight=args.total_loss)
+        va = evaluate(model, val_loader, device, total_weight=args.total_loss, weight_mode=args.weight_mode)
         improved = va["loss"] < best_loss
         if improved:
             best_loss, best_epoch, bad = va["loss"], epoch, 0

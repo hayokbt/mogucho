@@ -7,6 +7,7 @@
 """
 import csv
 import json
+import random
 from pathlib import Path
 
 import torch
@@ -67,9 +68,12 @@ class Nutrition5kDataset(Dataset):
     """
 
     def __init__(self, processed_dir, image_dir, split, train: bool = False, aug: str = "basic",
-                 min_total_g: float = 0.0):
+                 min_total_g: float = 0.0, side_frames_dir=None, side_prob: float = 0.0):
         """split: "train" などの1つ、または ("train", "unused") のように複数。
         min_total_g: 総重量がこれ未満の皿は使わない（unused には5g未満の皿が1つあるため）。
+        side_frames_dir, side_prob: 横から撮った動画のコマ（scripts/download_side_frames.py で作る）を使うとき。
+            1皿を読むたびに、side_prob の確率で真上の写真の代わりに、その皿の横からの写真を1枚ランダムに使う。
+            正解（材料・重さ）は同じ皿なので同じ。1周（エポック）の皿数と時間は変わらない。学習用だけに使う。
         """
         self.image_dir = Path(image_dir)
         self.ingredient_ids = load_ingredient_ids(processed_dir)
@@ -91,6 +95,14 @@ class Nutrition5kDataset(Dataset):
         self.weight = grams / WEIGHT_SCALE_G
         self.other = torch.tensor([[float(r["other_g"])] for r in rows]) / WEIGHT_SCALE_G
 
+        self.side_prob = side_prob
+        self.side_paths: dict[str, list[Path]] = {}
+        if side_frames_dir and side_prob > 0:
+            side_dir = Path(side_frames_dir)
+            with open(side_dir / "index.csv", encoding="utf-8", newline="") as f:
+                for r in csv.DictReader(f):
+                    self.side_paths.setdefault(r["dish_id"], []).append(side_dir / r["path"])
+
     def __len__(self) -> int:
         return len(self.dish_ids)
 
@@ -98,7 +110,10 @@ class Nutrition5kDataset(Dataset):
         return self.image_dir / self.dish_ids[idx] / "rgb.png"
 
     def __getitem__(self, idx: int):
-        with Image.open(self.image_path(idx)) as img:
+        path = self.image_path(idx)
+        side = self.side_paths.get(self.dish_ids[idx])
+        if side and random.random() < self.side_prob:
+            path = random.choice(side)
+        with Image.open(path) as img:
             image = self.transform(img.convert("RGB"))
         return image, self.present[idx], self.weight[idx], self.other[idx]
-

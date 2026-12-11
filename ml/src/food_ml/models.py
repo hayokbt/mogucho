@@ -7,6 +7,9 @@
 N は対象材料数（v1は55）、B は一度に入れる写真の枚数（バッチサイズ）。
 総重量は別に予測しない。predictで「閾値を超えた材料の重さ＋その他の重さ」として計算する。
 """
+import json
+from pathlib import Path
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -53,3 +56,96 @@ class IngredientModel(nn.Module):
         """3つの出力層の重み。学習の最初は、ここだけを動かす。"""
         return [*self.presence_head.parameters(), *self.weight_head.parameters(),
                 *self.other_head.parameters()]
+
+
+# 推論するときに写真を反転させて、答えを平均する（TTA: Test Time Augmentation）。
+# 学習でも上下左右の反転を見せているので、どの向きでも同じ料理・同じ重さとして答えられる。
+# 画像テンソルは [B, 3, 縦, 横] なので、次元 -1 が左右、-2 が上下の反転。
+TTA_FLIPS = {
+    "none": [()],                               # そのまま1回だけ
+    "flip4": [(), (-1,), (-2,), (-2, -1)],     # そのまま・左右・上下・上下左右 の4回
+}
+
+
+@torch.inference_mode()
+def predict_with_tta(model: nn.Module, images: torch.Tensor, tta: str = "none"):
+    """反転した写真それぞれの答えを平均する。model は eval() にしておくこと。
+
+    戻り値: (存在スコア [B, N] 0〜1, 材料別重量 [B, N], その他重量 [B, 1])  ※重さは100g単位
+    存在スコアは Sigmoid のあとで平均する（logit ではなく確率を平均する）。
+    """
+    if tta not in TTA_FLIPS:
+        raise ValueError(f"未対応のTTAです: {tta}（使えるもの: {list(TTA_FLIPS)}）")
+    flips = TTA_FLIPS[tta]
+    score = weights = other = 0
+    for dims in flips:
+        logits, w, o = model(torch.flip(images, dims) if dims else images)
+        score = score + torch.sigmoid(logits)
+        weights = weights + w
+        other = other + o
+    return score / len(flips), weights / len(flips), other / len(flips)
+
+
+# 材料別重量の意味（学習のしかた）。run_config・model_config の weight_mode に記録する。
+#   marginal    : v1.0.0。「この皿でのその材料の重さ」。のっていない材料は 0 と学習する
+#   conditional : v1.1.0〜。「もしのっていたら何gか」。のっている材料だけで重さを採点する
+#                 皿全体への寄与（総重量の計算に使う）は 存在スコア × 重さ
+WEIGHT_MODES = ["marginal", "conditional"]
+
+
+def expected_weights(score: torch.Tensor, weights: torch.Tensor, weight_mode: str) -> torch.Tensor:
+    """総重量の計算に使う、材料ごとの重さの見込み [B, N]。score は 0〜1 の存在スコア。"""
+    if weight_mode == "marginal":
+        return weights
+    if weight_mode == "conditional":
+        return score * weights
+    raise ValueError(f"未対応の weight_mode です: {weight_mode}（使えるもの: {WEIGHT_MODES}）")
+
+
+class EnsembleModel(nn.Module):
+    """いくつかの学習済みモデルの答えを平均する（アンサンブル）。
+
+    1つのモデルだけだと、学習のたびの「たまたま」で成績が揺れる。平均すると、その揺れが打ち消し合う。
+    存在スコアは確率（Sigmoid のあと）で平均し、IngredientModel と同じ形（logit）に戻して返すので、
+    評価・predict の残りの処理はそのまま使える。重さ・その他の重さはそのまま平均する。
+    """
+
+    def __init__(self, members: list[nn.Module]):
+        super().__init__()
+        self.members = nn.ModuleList(members)
+
+    def forward(self, images: torch.Tensor):
+        outs = [m(images) for m in self.members]
+        prob = torch.stack([torch.sigmoid(o[0]) for o in outs]).mean(0)
+        logits = torch.logit(prob.clamp(1e-6, 1 - 1e-6))
+        weights = torch.stack([o[1] for o in outs]).mean(0)
+        other = torch.stack([o[2] for o in outs]).mean(0)
+        return logits, weights, other
+
+
+def build_model(num_ingredients: int, architecture: str, ensemble_architectures: list[str] | None = None) -> nn.Module:
+    """形だけ作る（重みは読み込まない）。ensemble_architectures があればアンサンブル。"""
+    if ensemble_architectures:
+        return EnsembleModel([IngredientModel(num_ingredients, architecture=a) for a in ensemble_architectures])
+    return IngredientModel(num_ingredients, architecture=architecture)
+
+
+def load_run_model(run_dir: str | Path) -> tuple[nn.Module, dict]:
+    """artifacts/runs/<name> から学習済みモデルを読み込む。アンサンブルの run なら、中の run をそれぞれ読む。
+    戻り値: (モデル, run_config)
+    """
+    run_dir = Path(run_dir)
+    cfg = json.loads((run_dir / "run_config.json").read_text(encoding="utf-8"))
+    if cfg.get("ensemble"):
+        return EnsembleModel([load_run_model(p)[0] for p in cfg["ensemble"]]), cfg
+    model = IngredientModel(cfg["num_ingredients"], architecture=cfg["architecture"], pretrained=False)
+    model.load_state_dict(torch.load(run_dir / "best.pth", map_location="cpu", weights_only=True))
+    return model, cfg
+
+
+def ensemble_architectures(cfg: dict) -> list[str] | None:
+    """run_config から、アンサンブルの中のモデル構造の並び（アンサンブルでなければ None）"""
+    if not cfg.get("ensemble"):
+        return None
+    return [json.loads((Path(p) / "run_config.json").read_text(encoding="utf-8"))["architecture"]
+            for p in cfg["ensemble"]]
