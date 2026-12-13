@@ -7,7 +7,7 @@
 | Nutrition5k | 学習・内部評価 / B | [公式](https://github.com/google-research-datasets/Nutrition5k)、資料記載CC BY 4.0 | 取得済み（2026-12-07、真上RGB 3490枚・メタデータ・公式分割。下記記録） |
 | GT_Mensa_2025 | 最終外部評価専用 / B | [公式](https://github.com/Metabolic-Intelligence-Lab/vlm-food-benchmark)、資料記載データCC BY 4.0・コードMIT | 未取得 |
 | 日本食品標準成分表（八訂）増補2023年 | 栄養計算 / C | [文科省](https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html)、2026-03-27付正誤表を反映 | 未取得 |
-| 日本人の食事摂取基準2025年版 | 個人別目標・Android同梱 / A | [厚労省](https://www.mhlw.go.jp/stf/newpage_44138.html) | 未取得 |
+| 日本人の食事摂取基準2025年版 | 個人別目標・Android同梱 / A | [厚労省](https://www.mhlw.go.jp/stf/newpage_44138.html) | 成人のエネルギー・たんぱく質を同梱済み。範囲・原資料は[assetsの記録](../device-side/app/src/main/assets/README.md)、保存先は`device-side/app/src/main/assets/dietary_reference_2025.json` |
 | 材料価格 | 材料費・推薦 / C | 小売物価統計等は候補。地域・時期・税込条件等は未決 | 未収集 |
 | 料理・外部レシピURL | 推薦・ブラウザ遷移 / C、表示A | 採用料理・URL・1人前構成は未決。本文・画像を無断転載しない | 未整備 |
 | 育成素材 | Androidの卵キャラクター / A | 卵料理10段階のPNG。出典・利用条件は未記録 | `device-side/app/src/main/res/drawable-nodpi/egg_level_*.png`に10枚を配置済み。レベル対応は`a_android/growth/EggCharacters.kt` |

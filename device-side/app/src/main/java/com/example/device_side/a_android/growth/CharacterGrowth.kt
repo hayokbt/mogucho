@@ -1,8 +1,7 @@
 package com.example.device_side.a_android.growth
 
-/**
- * 担当A: 実装予定。
- * 素材・経験値・レベル・成長条件・演出を設計する。
- * 履歴保存・編集・削除時の重複付与防止と取消はAが実装するRoomのトランザクションに接続する。
- * 機能コードはまだ実装しない。
- */
+data class GrowthProgress(val totalXp: Long = 0) {
+    val level: Int get() = (totalXp.coerceAtLeast(0) / 100 + 1).coerceAtMost(10).toInt()
+    val currentXp: Int get() = if (level == 10) 100 else (totalXp.coerceAtLeast(0) % 100).toInt()
+    val nextXp: Int get() = if (level == 10) 0 else 100 - currentXp
+}

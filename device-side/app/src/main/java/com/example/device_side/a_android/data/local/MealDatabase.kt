@@ -1,8 +1,22 @@
 package com.example.device_side.a_android.data.local
 
-/**
- * 担当A: 実装予定。
- * Roomの7テーブルをまとめるDB定義とマイグレーションを実装する。
- * user_profiles / meals / meal_ingredients / meal_nutrition / budget_settings / characters / experience_logs。
- * 機能コードはまだ実装しない。
- */
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.example.device_side.a_android.data.local.dao.LocalDao
+import com.example.device_side.a_android.data.local.entity.*
+
+@Database(entities = [ProfileEntity::class, MealEntity::class, IngredientEntity::class,
+    NutritionEntity::class, BudgetEntity::class, CharacterEntity::class, ExperienceEntity::class],
+    version = 1, exportSchema = true)
+abstract class MealDatabase : RoomDatabase() {
+    abstract fun localDao(): LocalDao
+    companion object {
+        @Volatile private var instance: MealDatabase? = null
+        fun get(context: Context): MealDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(context.applicationContext, MealDatabase::class.java, "meals.db")
+                .build().also { instance = it }
+        }
+    }
+}

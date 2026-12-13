@@ -55,7 +55,7 @@ private fun RecommendationCard(
     rank: Int, title: String, total: Int, energy: String, protein: String,
     recipes: List<DemoRecipe>, onRecipe: (String) -> Unit,
 ) {
-    DesignCard(color = if (rank == 1) Color(0xFFF0F7E9) else Color.White, compact = true) {
+    DesignCard(color = if (rank == 1) Mint else MaterialTheme.colorScheme.surface, compact = true) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Surface(color = Mint, shape = RoundedCornerShape(8.dp)) {
                 Text("候補 $rank", Modifier.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 10.sp, color = Green)

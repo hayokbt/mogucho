@@ -4,7 +4,7 @@
 
 **このREADMEと`docs/`のコマンド例は、基本的にLinux／Bash向けです。Windows（PowerShell・コマンドプロンプト）向けのコマンドや手順には、現時点では対応していません。**
 
-現時点ではAndroidにホーム・撮影・写真確認・解析中・結果・失敗の6画面のUIデモ、FastAPIにhealth APIがあります。UIデモは固定サンプルを使い、実際の撮影・API通信・DB保存・計算・育成は未接続です。[Androidのデザイン進捗](docs/android-design.md)に範囲を記録しています。DB・モデル・外部データがなくてもサーバーを起動できます。healthの`status: scaffold`はひな形の稼働を示し、モデル・DBの準備完了を意味しません。
+Androidは19画面とRoom・DataStoreによる端末内保存を実装済みです。プロフィール・予算・食事の保存/編集/削除、実費・栄養集計、経験値・育成、設定の再起動後の復元に対応しています。撮影・解析・推薦はサンプル表示または未接続で、サンプル食事の保存も実費・栄養・経験値へ反映されます。[Androidの画面・保存の進捗](docs/android-design.md)に範囲を記録しています。FastAPIにはhealth APIがあります。DB・モデル・外部データがなくてもサーバーを起動できます。healthの`status: scaffold`はひな形の稼働を示し、モデル・DBの準備完了を意味しません。
 
 ```text
 mogucho/

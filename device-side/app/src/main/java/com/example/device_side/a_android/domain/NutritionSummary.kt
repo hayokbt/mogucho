@@ -1,8 +1,18 @@
 package com.example.device_side.a_android.domain
 
-/**
- * 担当A: 実装予定。
- * 日本時間の食事履歴から日別栄養集計と目標差を計算しUIへ返す。
- * 欠損・部分値と既知合計を区別。サーバーの材料別栄養計算とは役割を分ける。
- * 機能コードはまだ実装しない。
- */
+import com.example.device_side.a_android.data.local.entity.*
+
+data class NutrientTotal(val knownTotal: Double?, val missingMeals: Int, val partial: Boolean) {
+    val complete get() = missingMeals == 0 && !partial
+}
+
+fun nutritionSummary(meals: List<StoredMeal>): Map<String, NutrientTotal> =
+    NutritionValues().asMap().keys.associateWith { key ->
+        val values = meals.map { it.nutrition?.values?.asMap()?.get(key) }
+        val known = values.filterNotNull()
+        NutrientTotal(
+            if (known.isEmpty()) null else known.sum(),
+            values.count { it == null },
+            meals.any { it.meal.nutritionStatus != "estimated" },
+        )
+    }

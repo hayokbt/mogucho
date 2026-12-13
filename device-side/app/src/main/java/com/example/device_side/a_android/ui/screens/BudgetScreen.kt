@@ -19,12 +19,13 @@ import com.example.device_side.a_android.ui.*
 internal fun BudgetScreen(
     onNavigate: (MealPage) -> Unit, onGrowth: () -> Unit, onRecommend: () -> Unit,
     onSettings: () -> Unit,
+    state: com.example.device_side.a_android.state.LocalUiState = com.example.device_side.a_android.state.LocalUiState(loading = false),
 ) {
     var monthly by rememberSaveable { mutableStateOf(false) }
-    // UIデモの固定集計。正式な集計はdomain/BudgetSummaryから受け取る。
-    val spent = if (monthly) "¥12,600" else "¥3,020"
-    val budget = if (monthly) "¥30,000" else "¥7,000"
-    val remaining = if (monthly) "¥17,400" else "¥3,980"
+    val period = com.example.device_side.a_android.domain.periodBudget(state.meals, state.budget, state.today, monthly)
+    val spent = money(period.spent)
+    val budget = money(period.budget?.toLong())
+    val remaining = money(period.remaining)
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -34,15 +35,15 @@ internal fun BudgetScreen(
                 FilterChip(selected = !monthly, onClick = { monthly = false }, label = { Text("今週", fontSize = 12.sp) })
                 FilterChip(selected = monthly, onClick = { monthly = true }, label = { Text("今月", fontSize = 12.sp) })
             }
-            Surface(color = Forest, contentColor = androidx.compose.ui.graphics.Color.White,
+            Surface(color = DeepForest, contentColor = androidx.compose.ui.graphics.Color.White,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(if (monthly) "今月の食費" else "今週の食費", Modifier.weight(1f), fontSize = 12.sp)
-                        Text(if (monthly) "6/1 – 6/30" else "6/8 – 6/14", fontSize = 11.sp)
+                        Text("${period.start} – ${period.end}", fontSize = 11.sp)
                     }
                     Text(spent, fontSize = 38.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp)
-                    LinearProgressIndicator(progress = { if (monthly) .42f else 3020f / 7000f },
+                    LinearProgressIndicator(progress = { if ((period.budget ?: 0) > 0) (period.spent.toFloat() / period.budget!!).coerceIn(0f, 1f) else 0f },
                         modifier = Modifier.fillMaxWidth().height(6.dp),
                         color = Mint, trackColor = Green)
                     Text("予算 $budget  ·  入力した実費のみ集計", fontSize = 11.sp)
@@ -51,9 +52,9 @@ internal fun BudgetScreen(
             DesignCard {
                 Text("予算の状況", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 DataRow(if (monthly) "今月の残り" else "今週の残り", remaining)
-                DataRow("残り日数", if (monthly) "23日" else "7日")
-                DataRow("1日あたりの目安", if (monthly) "約 ¥756" else "約 ¥568")
-                DataRow("1食の予算", "¥600")
+                DataRow("残り日数", "${period.daysLeft}日")
+                DataRow("1日あたりの目安", money(period.dailyAllowance))
+                DataRow("1食の予算", money(state.budget?.perMeal?.toLong()))
             }
             Button(onClick = onRecommend, modifier = Modifier.fillMaxWidth(), shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Green)) {
@@ -62,7 +63,7 @@ internal fun BudgetScreen(
             OutlinedButton(onClick = onSettings, shape = CircleShape, modifier = Modifier.fillMaxWidth()) {
                 Text("予算を確認・編集", fontSize = 13.sp)
             }
-            DesignNotice("推定材料費・推薦価格は、実際の支出には含めません。\n金額と期間はデザイン確認用のサンプルです。")
+            DesignNotice("推定材料費・推薦価格は、実際の支出には含めません。\n週は月曜始まり、月は暦月、日本時間で集計します。")
         }
         MealBottomBar(MealPage.Budget, onNavigate, onGrowth)
     }

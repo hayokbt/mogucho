@@ -1,32 +1,56 @@
 # Android（A）
 
-既存のGradle・Composeプロジェクトを継承しています。現在はホーム・撮影・写真確認・解析中・結果・失敗に加え、食事履歴・食事詳細・食費/予算・メニュー推薦・料理詳細・育成・プロフィール・今日の栄養・予算設定・予算未設定・推薦候補なしの計17画面のUIデモがあります。ホームの「デモ」から全画面を選択でき、下部ナビから履歴・食費・推薦・育成へ移動できます。ホーム右上のAアイコンからプロフィール、エネルギーカードから今日の栄養を開けます。履歴の記録や推薦の料理をタップすると詳細を表示します。プロフィール・予算設定は入力デザインの確認のみで、記録編集・外部レシピは案内表示です。固定データとイラストを使い、実際の撮影・API通信・DB保存は行いません。[デザイン進捗](../docs/android-design.md)を参照してください。
+Room・Preferences DataStoreによる端末内保存を実装しています。API通信とCameraX撮影は未接続です。撮影・解析・推薦のサンプル表示は実機能と区別しています。
 
-育成キャラクター10枚は`app/src/main/res/drawable-nodpi/egg_level_*.png`に配置しています。番号とレベルの対応は`a_android/growth/EggCharacters.kt`で管理し、育成画面のプレビュー操作でLv.1〜10を切り替えられます。ホームの相棒はLv.3（ゆで卵）の表示例です。素材の原本はDownloadsに保持しています。
+## 操作
 
-作業ルートは`app/src/main/java/com/example/device_side/`です。
+1. ホーム右上のAアイコンからプロフィールを登録します。初回は履歴・予算なし、キャラクターはLv.1です。
+2. 食費 → 予算を設定し、1食・週・月の任意予算を保存します。空欄は未設定、0は0円です。
+3. ホームの「サンプル解析結果を記録」で保存画面を開き、実費・食事区分・日時を入力して保存します。実際の解析結果ではないことを履歴に残します。
+4. 履歴から詳細を開き、料理名・実費・区分・日時を編集、または削除できます。未来日の保存記録も前後移動や日付メニューから開けます。身長・体重はプロフィールを未変更で再保存しても小数精度を保ちます。
+5. プロフィール → アプリ設定からテーマ・任意のAPI接続先を保存できます。URL保存で通信は行いません。
 
-画面は`a_android/ui/screens/`に1画面1ファイルでまとめ、各画面のPreviewも同じファイルに置いています。画面を編集するときは、`HomeScreen.kt`、`GrowthScreen.kt`など対象画面のファイルを開いてください。
+保存したプロフィール・予算・食事・XP・設定は再起動後も復元します。保存確認用サンプルも実費・栄養集計に含むため、不要なら履歴から削除してください。初期サンプルの自動投入はありません。
 
-- `a_android/ui/MealDesignApp.kt`：画面切り替えとデモの状態管理
-- `a_android/ui/MealComponents.kt`：ヘッダー・ボタン・下部ナビなどの共通部品
-- `a_android/ui/MealDemoData.kt`：サンプルの食事・料理データ
-- `a_android/ui/EggCharacter.kt`：キャラクター画像の表示と全レベルのPreview
-- `a_android/ui/MealDesignTheme.kt`・`MealIllustration.kt`：共通テーマ・食事イラスト
+## 保存・計算のルール
 
-| 担当 | 場所 | 内容 |
-| --- | --- | --- |
-| A | `a_android/ui/`、`navigation/`、`state/` | 画面・遷移・ViewModel |
-| A | `a_android/camera/`、`network/`、`links/` | 撮影・通信・外部ブラウザ |
-| A | `a_android/growth/`、既存`ui/theme/`、`res/` | 育成ロジック・演出・素材・テーマ |
-| A | `a_android/data/local/` | Room DB・Entity・DAO |
-| A | `a_android/data/settings/`、`a_android/data/repository/` | DataStore・履歴保存・編集・削除 |
-| A | `a_android/domain/`、`app/src/main/assets/` | 栄養基準・予算/栄養集計・経験値イベント保存 |
+- Roomの7テーブル: `user_profiles`、`meals`、`meal_ingredients`、`meal_nutrition`、`budget_settings`、`characters`、`experience_logs`。
+- 食事・材料・19栄養値・経験値を同一トランザクションで保存します。解析IDと経験値イベントキーの一意性により二重記録・付与を防ぎます。
+- 食事1件で10XP、100XPごとに1段階成長し、Lv.10で最終段階です。編集ではXPを再付与せず、削除時はその食事のXPを取り消します。
+- 経験値はログ合計から計算し、レベルを別保存しません。画像との対応は`growth/EggCharacters.kt`です。
+- 食費は入力した実費のみを集計し、推定材料費を加算しません。超過した残額は負値を表示、1日あたりの利用可能額は0を下限とします。
+- 日付は日本時間、週は月曜〜日曜、月は暦月。残日数は当日を含みます。複数予算の1食目安は、1食上限・週の残額/残日数・月の残額/残日数の最小値です。
+- 栄養欠損はnull、既知の0は0として保持します。集計は既知分の合計と欠損・部分計算を区別します。
+- エネルギー参考値・たんぱく質推奨量は同梱の2025年版成人表を参照します。未対応年齢・妊娠授乳中は参考値を表示しません。範囲・出典は[assets/README](app/src/main/assets/README.md)を参照してください。
+- DataStoreは`api_base_url`・`onboarding_completed`・`theme_mode`を保存します。通知は未実装です。
+- DBは初版のversion 1で、スキーマを`app/schemas/`へ出力します。将来変更時にはMigrationを追加し、破壊的再生成はしません。
 
-役割分担v1.2に合わせ、旧`c_internal/`の未実装ファイルは`a_android/data/`・`domain/`へ移し、package宣言と担当コメントを更新しました。画面の動作・機能は変更していません。Cとの連携はREST APIで行います。
+## ファイル構成
 
-UIデモ以外の各Kotlinファイルには実装予定を記載しています。CameraX・Navigation・Retrofit・Room・DataStore等は、Aが実装を始めるときに互換性を確認して追加してください。
+作業ルートは`app/src/main/java/com/example/device_side/a_android/`です。画面は`ui/screens/`に1画面1ファイルで配置します。
 
-`INTERNET`・`ACCESS_LOCAL_NETWORK`を宣言し、HTTP許可はdebug用Manifestに置いています。Android 17以降のLAN実行時許可とカメラ権限処理はAが通信・撮影機能の実装時に追加します。
+| 場所 | 内容 |
+| --- | --- |
+| `data/local/` | Room DB・Entity・DAO・関連データの一括監視 |
+| `data/repository/MealRepository.kt` | 保存・編集・削除・重複防止・トランザクション |
+| `data/settings/AppSettings.kt` | Preferences DataStoreとURL検証 |
+| `domain/` | 日本時間、実費/予算集計、栄養集計、同梱基準 |
+| `state/FeatureViewModels.kt` | ViewModel・StateFlow・保存中/読込/エラー状態 |
+| `ui/MealDesignApp.kt` | 画面切り替えと保存データへの接続 |
+| `ui/MealComponents.kt`・`LocalPresentation.kt` | 共通UI、表示変換、明示した保存確認用サンプル |
+| `growth/` | ログ合計からのレベル算出・キャラクター画像対応 |
+| `res/drawable-nodpi/egg_level_*.png` | Lv.1生卵〜Lv.10スフレオムレツの10枚 |
 
-[全体README](../README.md) / [起動手順](../docs/setup.md) / [担当一覧](../docs/roles.md)
+バックエンド、実撮影、レシピURLは後から接続します。`navigation/AppNavigation.kt`は本機能用ライブラリの導入予定メモのままで、現状の画面切り替えは`MealDesignApp.kt`が担当します。Cとの連携はREST APIです。
+
+## 検証
+
+2026-12-13、JDK21でDebugビルドと単体テスト、Android 17のMedium_Phoneエミュレーターで保存系6テストを実行し成功しました。アプリの初回ホーム表示（履歴なし・未登録・Lv.1）も確認済みです。
+
+- `./gradlew :app:assembleDebug :app:testDebugUnitTest`
+- 接続端末あり: `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.device_side.LocalStorageTest`
+- 単体テスト: 日本時間境界・週月集計・うるう日・予算未設定/0円・超過・Int超過合計・欠損/部分栄養・XP境界・URL検証・参考値対象外。
+- 端末テスト: 同時二重保存、編集/削除とXP、子データ削除、途中失敗の全体ロールバック、DB再オープン、DataStore再生成後の復元、同梱基準読込。実ユーザーデータとは分離したテストDB・設定ファイルを使います。
+- この環境ではIDEのJDK設定がjlinkを含まないJREを指していたため、検証時はJDK21を指定しています。例: `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64 :app:assembleDebug`。
+
+[全体README](../README.md) / [API契約](../docs/contracts/api.md) / [データ契約](../docs/contracts/data.md)
