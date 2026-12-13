@@ -23,6 +23,7 @@ internal fun MealDesignTheme(content: @Composable () -> Unit) {
             secondary = Forest, background = Cream, surface = Cream,
             onBackground = Forest, onSurface = Forest,
             surfaceVariant = Mint, outline = Line,
+            secondaryContainer = Mint, onSecondaryContainer = Forest,
         ),
         typography = androidx.compose.material3.Typography(
             bodyLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
