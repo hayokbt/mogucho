@@ -4,8 +4,9 @@
 
 | 対象 | 用途 / 担当 | 資料が指定する出典・条件 | 取得状況 |
 | --- | --- | --- | --- |
-| Nutrition5k | 学習・内部評価 / B | [公式](https://github.com/google-research-datasets/Nutrition5k)、資料記載CC BY 4.0 | 取得済み（2026-12-07、真上RGB 3490枚・メタデータ・公式分割。下記記録） |
-| GT_Mensa_2025 | 最終外部評価専用 / B | [公式](https://github.com/Metabolic-Intelligence-Lab/vlm-food-benchmark)、資料記載データCC BY 4.0・コードMIT | 未取得 |
+| Nutrition5k | 学習・内部評価 / B | [公式](https://github.com/google-research-datasets/Nutrition5k)、資料記載CC BY 4.0 | 取得済み（2026-12-07、真上RGB 3490枚・メタデータ・公式分割。2026-12-10、train・unusedの皿の側面動画から写真を切り出し。下記記録） |
+| GT_Mensa_2025 | 最終外部評価専用 / B | [公式](https://github.com/Metabolic-Intelligence-Lab/vlm-food-benchmark)、資料記載データCC BY 4.0・コードMIT | 取得済み（2026-12-10、正解表と写真200枚。下記記録） |
+| 確認用の料理写真（Wikimedia Commons） | 撮り方の違う写真での確認だけ（学習・閾値調整に使わない） / B | 写真ごとの自由ライセンス（CC BY・CC BY-SA・CC0 など。`ml/data/web_photos/sources.csv`） | 取得済み（2026-12-11、42枚。下記記録） |
 | 日本食品標準成分表（八訂）増補2023年 | 栄養計算 / C | [文科省](https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html)、2026-03-27付正誤表を反映 | 未取得 |
 | 日本人の食事摂取基準2025年版 | 個人別目標・Android同梱 / A | [厚労省](https://www.mhlw.go.jp/stf/newpage_44138.html) | 未取得 |
 | 材料価格 | 材料費・推薦 / C | 小売物価統計等は候補。地域・時期・税込条件等は未決 | 未収集 |
@@ -37,7 +38,7 @@
   （HTTPS: https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/ ）。認証不要
 取得日・保存場所: 2026-12-07、Bの学習PC（Windows）の ml/data/nutrition5k/（Git対象外）
 取得範囲: metadata/（dish_metadata_cafe1/2.csv、ingredients_metadata.csv）、dish_ids/（splits含む）、README、
-  imagery/realsense_overhead/*/rgb.png のみ（3490枚・約1.45GB）。深度画像・側面動画（side_angles）は取得しない
+  imagery/realsense_overhead/*/rgb.png のみ（3490枚・約1.45GB）。深度画像は取得しない。側面動画は下の「側面動画のコマ」の記録
 ライセンスと利用条件の現物: 公式リポジトリのREADMEでCC BY 4.0を確認すること（資料記載どおり）
 出典表示文: Thames et al., "Nutrition5k: Towards Automatic Nutritional Understanding of Generic Food", CVPR 2021. CC BY 4.0
 加工内容: ②データ整理（2026-12-08、ml/scripts/prepare_nutrition5k.py、seed=42で何度実行しても同じ結果）。
@@ -52,4 +53,49 @@
 再取得・再生成手順: ml/ で `uv run scripts/download_nutrition5k.py`（中断しても再実行で再開）、
   点検は `uv run scripts/check_nutrition5k.py`（ml/data/nutrition5k/ingredient_counts.csv を出力）
   整理は `uv run scripts/prepare_nutrition5k.py`
+```
+
+## 取得記録: Nutrition5k 側面動画のコマ（B）
+
+```text
+担当: B
+データ名・版・元URL: Nutrition5k の imagery/side_angles/<dish_id>/camera_[A-D].h264（上と同じ公開GCSバケット）
+取得日・保存場所: 2026-12-10、Bの学習PCの ml/data/nutrition5k/side_frames/（Git対象外）
+取得範囲: ②で train・unused にした皿だけ（val・test・除外の皿は使わない）。1皿につきカメラ4本 × 2コマ
+ライセンスと利用条件・出典表示文: Nutrition5k と同じ（CC BY 4.0、Thames et al., CVPR 2021）
+加工内容: 動画からコマを切り出し、横長(16:9)の中央を 4:3 に切って 640x480 の jpg で保存。動画は保存しない（DL 約70GB、残すのは写真だけ）
+対象件数・除外理由: 2418皿・18370枚（126皿は動画なし）。index.csv に dish_id と写真の場所
+再取得・再生成手順: ml/ で `uv run scripts/download_side_frames.py`（imageio-ffmpeg を使う。再実行で再開）
+用途: v1.1.0 の学習で、50%の確率で真上の写真の代わりに使う（正解は同じ皿の材料・重さ）
+```
+
+## 取得記録: GT_Mensa_2025（B）
+
+```text
+担当: B
+データ名・版・元URL: GT_Mensa_2025（https://github.com/Metabolic-Intelligence-Lab/vlm-food-benchmark の main）
+取得日・保存場所: 2026-12-10、Bの学習PCの ml/data/gt_mensa/（Git対象外）
+取得範囲: 正解表 labels_flat.csv と写真200枚（resized_images、約20MB）とデータのライセンス。
+  元のリポジトリは名前に「:」の入ったファイルがあり Windows で git clone できないため、必要なファイルだけを取る
+ライセンスと利用条件の現物: データ CC BY 4.0・コード MIT（リポジトリの LICENSE）
+出典表示文: Marchetti et al., Nutrients 2026（GT_Mensa_2025）. CC BY 4.0
+加工内容: 料理単位の正解を、55材料に1対1で対応づけられるものだけ対応表 ml/labels/gt_mensa_mapping.csv で材料IDにする
+対象件数・除外理由: 写真200枚・料理870品。対応づけたのは135品（重さを比べるのは115品）。
+  パスタ・スープ・パン・ヨーグルト・飲み物など、55材料に対応しない料理は比べない
+再取得・再生成手順: ml/ で `uv run scripts/download_gt_mensa.py`、評価は `uv run scripts/evaluate_gt_mensa.py --model-dir <モデル一式> --cpu`
+用途: 最終外部評価専用。学習・閾値調整・版の選択には使わない（v1.1.0 は版を決めた後に1回だけ評価）
+```
+
+## 取得記録: 確認用の料理写真（Wikimedia Commons）（B）
+
+```text
+担当: B
+データ名・版・元URL: Wikimedia Commons の料理写真42枚（写真ごとの URL・ライセンス・元のページは ml/data/web_photos/sources.csv）
+取得日・保存場所: 2026-12-11、Bの学習PCの ml/data/web_photos/（Git対象外）。幅960pxの縮小画像
+ライセンスと利用条件の現物: 写真ごとに CC BY・CC BY-SA・CC0 など（各写真の Commons のページ）
+出典表示文: 発表などで写真を見せるときは、元のページにある作者名とライセンスを写真ごとに表示する
+加工内容: なし。正解（写っている55材料）は40枚に目で付けた（ml/data/web_photos/labels.csv、重さの正解はない）
+対象件数・除外理由: 42枚（正解を付けられなかった2枚は採点に使わない）
+再取得・再生成手順: ml/ で `uv run scripts/download_web_photos.py`
+用途: Nutrition5k と撮り方の違うふつうの食事写真で、モデルを比べるだけ。学習・閾値調整には使わない
 ```
