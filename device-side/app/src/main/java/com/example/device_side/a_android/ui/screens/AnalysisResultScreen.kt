@@ -20,10 +20,13 @@ import androidx.compose.ui.unit.sp
 import com.example.device_side.a_android.ui.*
 
 @Composable
-internal fun AnalysisResultScreen(onBack: () -> Unit, onSave: () -> Unit) {
+internal fun AnalysisResultScreen(onBack: () -> Unit, onSave: (Int, String, Long) -> Unit) {
     var price by rememberSaveable { mutableStateOf("600") }
     var mealType by rememberSaveable { mutableStateOf("昼食") }
     var mealMenu by remember { mutableStateOf(false) }
+    var date by rememberSaveable { mutableStateOf(com.example.device_side.a_android.domain.JapaneseTime.today().toString()) }
+    var time by rememberSaveable { mutableStateOf(java.time.LocalTime.now(com.example.device_side.a_android.domain.JapaneseTime.zone).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))) }
+    val eatenAt = runCatching { com.example.device_side.a_android.domain.JapaneseTime.timestamp(date, time) }.getOrNull()
     val priceValid = price.toIntOrNull()?.let { it >= 0 } == true
     Column(Modifier.fillMaxSize()) {
         PageHeader("解析結果", onBack)
@@ -38,7 +41,7 @@ internal fun AnalysisResultScreen(onBack: () -> Unit, onSave: () -> Unit) {
                     Label("UIデモ・サンプル結果  /  料理名は未推定", color = Green)
                 }
             }
-            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Line)) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Line)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("推定材料", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     DataRow("ごはん", "180 g / ¥64")
@@ -46,7 +49,7 @@ internal fun AnalysisResultScreen(onBack: () -> Unit, onSave: () -> Unit) {
                     DataRow("ブロッコリー", "50 g / ¥60")
                 }
             }
-            Surface(color = Color.White, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Line)) {
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Line)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("栄養の目安", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     DataRow("エネルギー", "520 kcal")
@@ -69,8 +72,9 @@ internal fun AnalysisResultScreen(onBack: () -> Unit, onSave: () -> Unit) {
                         }
                     }
                 }
-                Column(Modifier.weight(1f)) { Label("食事の日時"); Text("6/8  12:30", fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                Column(Modifier.weight(1f)) { Label("食事の日時"); Text("$date $time", fontSize = 12.sp) }
             }
+            MealDateTimeFields(date, time, { date = it }, { time = it })
             OutlinedTextField(
                 value = price, onValueChange = { value -> if (value.length <= 8 && value.all { it.isDigit() }) price = value },
                 modifier = Modifier.fillMaxWidth(), label = { Text("実際に使った金額（円）") },
@@ -80,13 +84,13 @@ internal fun AnalysisResultScreen(onBack: () -> Unit, onSave: () -> Unit) {
             )
         }
         Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Label("デモ表示です。記録は保存されません。")
+            Label("保存確認用のサンプルです。保存すると履歴・実費・XPに反映されます。")
             Spacer(Modifier.height(6.dp))
-            PrimaryAction("✓  食事を記録", onSave, enabled = priceValid)
+            PrimaryAction("✓  サンプル食事を記録", { onSave(price.toInt(), mealType, eatenAt!!) }, enabled = priceValid && eatenAt != null)
         }
     }
 }
 
 @Preview(name = "04 解析結果", showBackground = true, widthDp = 360, heightDp = 800)
 @Composable
-private fun ResultPreview() { MealDesignTheme { AnalysisResultScreen({}, {}) } }
+private fun ResultPreview() { MealDesignTheme { AnalysisResultScreen({}, { _, _, _ -> }) } }

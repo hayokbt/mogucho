@@ -1,8 +1,81 @@
 package com.example.device_side.a_android.data.repository
 
-/**
- * 担当A: 実装予定。
- * 食事履歴の保存・編集・削除、重複経験値防止、プロフィール・予算の操作を実装する。
- * API取得・UI状態と保存層を分離する。保存・集計ルールを画面へ重複実装しない。
- * 機能コードはまだ実装しない。
- */
+import androidx.room.withTransaction
+import com.example.device_side.a_android.data.local.MealDatabase
+import com.example.device_side.a_android.data.local.entity.*
+import com.example.device_side.a_android.domain.*
+
+data class MealDraft(val meal: MealEntity, val ingredients: List<IngredientEntity>, val nutrition: NutritionValues)
+data class SaveMealResult(val id: Long, val inserted: Boolean)
+
+/** 書込みと履歴・経験値の整合性をここで一元管理する。 */
+class MealRepository(private val db: MealDatabase) {
+    private val dao = db.localDao()
+    val snapshot = dao.observe()
+
+    suspend fun saveProfile(profile: ProfileEntity) = db.withTransaction {
+        require(profile.userId == 1L && profile.age in 1..120 && profile.sex in listOf("男性", "女性"))
+        require(profile.heightCm.isFinite() && profile.heightCm > 0 && profile.weightKg.isFinite() && profile.weightKg > 0)
+        require(profile.activityLevel in 1..3)
+        val existing = dao.profile()
+        dao.saveProfile(profile.copy(createdAt = existing?.createdAt ?: profile.createdAt, updatedAt = System.currentTimeMillis()))
+        if (dao.character() == null) dao.insertCharacter(CharacterEntity())
+    }
+
+    suspend fun saveBudget(budget: BudgetEntity) = db.withTransaction {
+        check(dao.profile() != null) { "先にプロフィールを登録してください。" }
+        require(budget.userId == 1L && listOfNotNull(budget.perMeal, budget.weekly, budget.monthly).all { it >= 0 })
+        dao.saveBudget(budget.copy(updatedAt = System.currentTimeMillis()))
+    }
+
+    suspend fun saveMeal(draft: MealDraft): SaveMealResult = db.withTransaction {
+        check(dao.profile() != null) { "先にプロフィールを登録してください。" }
+        validate(draft)
+        draft.meal.analysisId?.let { key ->
+            dao.byAnalysisId(key)?.let { return@withTransaction SaveMealResult(it.mealId, false) }
+        }
+        val id = dao.insertMeal(draft.meal.copy(mealId = 0))
+        dao.insertIngredients(draft.ingredients.map { it.copy(mealId = id) })
+        dao.insertNutrition(NutritionEntity(id, draft.nutrition))
+        val character = checkNotNull(dao.character())
+        dao.insertExperience(ExperienceEntity(characterId = character.characterId, mealId = id,
+            eventKey = ExperienceEvents.mealKey(id), delta = ExperienceEvents.MEAL_XP))
+        SaveMealResult(id, true)
+    }
+
+    suspend fun editMeal(id: Long, name: String?, type: String, price: Int, eatenAt: Long) = db.withTransaction {
+        val meal = checkNotNull(dao.meal(id)) { "記録が見つかりません。" }
+        require(price >= 0 && type in mealTypes)
+        val storedType = mealTypeCode(type)
+        dao.updateMeal(meal.copy(dishName = name?.trim()?.takeIf { it.isNotEmpty() }, mealType = storedType,
+            priceYen = price, eatenAt = eatenAt, mealDate = JapaneseTime.date(eatenAt).toString(),
+            updatedAt = System.currentTimeMillis()))
+        // 編集では解析値や経験値を再生成しない。
+    }
+
+    suspend fun deleteMeal(id: Long) = db.withTransaction {
+        dao.deleteMealExperience(id)
+        dao.deleteMeal(id) // 材料・栄養はFKのCASCADEで削除。
+    }
+
+    private fun validate(draft: MealDraft) {
+        val m = draft.meal
+        require(m.userId == 1L && m.priceYen >= 0 && (m.estimatedPriceYen == null || m.estimatedPriceYen >= 0))
+        require(m.mealType in listOf("breakfast", "lunch", "dinner", "snack") && m.mealDate == JapaneseTime.date(m.eatenAt).toString())
+        require(m.nutritionStatus in statuses && m.priceStatus in statuses)
+        require(listOf(m.totalWeightG, m.unidentifiedWeightG).all { it.isFinite() && it >= 0 })
+        require(m.dishConfidence == null || (m.dishConfidence.isFinite() && m.dishConfidence in 0.0..1.0))
+        require(draft.ingredients.map { it.ingredientId }.distinct().size == draft.ingredients.size)
+        require(draft.ingredients.all { it.ingredientId.isNotBlank() && it.name.isNotBlank() &&
+            it.weightG.isFinite() && it.weightG >= 0 && it.confidence.isFinite() && it.confidence in 0.0..1.0 &&
+            (it.estimatedPriceYen == null || it.estimatedPriceYen >= 0) })
+        require(kotlin.math.abs(m.totalWeightG - m.unidentifiedWeightG - draft.ingredients.sumOf { it.weightG }) < .2)
+        require(draft.nutrition.asMap().values.filterNotNull().all { it.isFinite() && it >= 0 })
+    }
+
+    companion object {
+        val mealTypes = listOf("朝食", "昼食", "夕食", "間食")
+        fun mealTypeCode(label: String): String = listOf("breakfast", "lunch", "dinner", "snack")[mealTypes.indexOf(label).also { require(it >= 0) }]
+        private val statuses = listOf("estimated", "partial", "unavailable")
+    }
+}

@@ -33,7 +33,7 @@ internal fun MealBottomBar(selected: MealPage, onNavigate: (MealPage) -> Unit, o
         MealPage.RecommendationsEmpty -> MealPage.Recommendations
         else -> selected
     }
-    Surface(color = Color(0xFFF0F5E9), contentColor = Forest) {
+    Surface(color = MaterialTheme.colorScheme.background, contentColor = Forest) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
             tabs.forEach { (symbol, title, page) ->
                 NavigationTab(symbol, title, active == page, Modifier.weight(1f)) { onNavigate(page) }
@@ -69,7 +69,7 @@ internal fun DesignHeading(eyebrow: String, title: String, description: String) 
 @Composable
 internal fun DesignCard(
     modifier: Modifier = Modifier,
-    color: Color = Color.White,
+    color: Color = MaterialTheme.colorScheme.surface,
     compact: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -82,7 +82,7 @@ internal fun DesignCard(
 }
 
 @Composable
-internal fun DesignMetric(label: String, value: String, note: String, modifier: Modifier, color: Color = Color.White) {
+internal fun DesignMetric(label: String, value: String, note: String, modifier: Modifier, color: Color = MaterialTheme.colorScheme.surface) {
     DesignCard(modifier, color) {
         Label(label)
         Text(value, fontSize = if (value.length > 6) 24.sp else 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
@@ -117,7 +117,7 @@ internal fun PageHeader(title: String, onBack: () -> Unit, dark: Boolean = false
 internal fun PrimaryAction(text: String, onClick: () -> Unit, enabled: Boolean = true) {
     Button(onClick = onClick, enabled = enabled, shape = CircleShape,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Green),
+        colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = MaterialTheme.colorScheme.onPrimary),
     ) { Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
 }
 

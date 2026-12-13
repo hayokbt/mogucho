@@ -1,6 +1,32 @@
 # テストと動作確認
 
-現在のAndroidには[17画面のUIデモと卵キャラクター10段階](android-design.md)があります。以下では、現在のコード確認と過去のビルド・初期画面の実行結果を区別します。
+現在のAndroidは[19画面と端末内保存・集計・育成](android-design.md)を実装済みです。以下では現在の検証と過去のUIデモ・初期画面の実行記録を区別します。
+
+## 2026-12-13: 保存処理・履歴・プロフィールの確認
+
+| 対象 | 確認 | 結果 |
+| --- | --- | --- |
+| Debugビルド | `:app:assembleDebug` | 成功 |
+| 単体テスト | `:app:testDebugUnitTest` | 10件成功（既存テンプレート1件・保存ルール9件） |
+| 保存系端末テスト | `LocalStorageTest` | 6件成功。重複保存・編集/削除とXP・子データ削除・ロールバック・DB再オープン・DataStore復元・同梱基準読込 |
+| UI回帰テスト | `LocalUiRegressionTest` | 3件成功。未来日の履歴から詳細を開く操作、10年先の保存日の直接選択、プロフィール未変更で再保存した身長/体重の精度 |
+
+検証はJDK21を明示し、既存のAndroid 17 / Medium_Phoneエミュレーターで実施しました。端末テストはテスト用DB・設定ファイルと画面内のテストデータを使用します。アプリの既存データは初期化していません。
+
+未来日の記録は今日から最終保存日まで前後移動でき、日付メニューから記録のある日へ直接移動できます。プロフィール編集では`170.25`cm・`60.25`kgをそのまま保存コールバックへ渡すことを検証しています。
+
+リポジトリ直下からの再実行例（接続済み端末が必要）:
+
+```bash
+cd device-side
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew \
+  -Dorg.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64 \
+  :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.example.device_side.LocalStorageTest,com.example.device_side.LocalUiRegressionTest \
+  --offline
+```
+
+JDKのパスはこの検証環境のものです。各自のフルJDKのパスに置き換えます。`--offline`は依存がキャッシュ済みの場合に使います。全19画面の操作網羅・実撮影・実APIとの連携・全項目の正確性を証明するテストではありません。
 
 ## 2026-12-08: Android UI拡張後の資料確認
 
@@ -64,13 +90,13 @@ cd device-side
 
 Windowsでは`.\gradlew.bat`を使用します。
 
-## 未確認の範囲
+## 未確認・今後の確認範囲（2026-12-13時点）
 
-- 実機での表示、撮影・権限・オフライン操作、アプリからのAPI通信。
+- USB実機での表示、全19画面の操作網羅、撮影・権限・オフライン操作、アプリからのAPI通信。
 - 自宅LANの実機とPCの接続。実機・AVDブラウザからのAPI確認。
 - 学習、モデル復元、実画像推論、精度・推論時間。
-- 食品・価格・基準の取得/取込、DB制約・マイグレーション。
-- 栄養/材料費/実費/予算計算、推薦、履歴保存・育成連携。
+- サーバーの食品/価格取込・DB制約、今後Androidスキーマを変更する際のマイグレーション。
+- サーバーの材料重量からの栄養/材料費計算・推薦。実画像/API結果を保存・集計・育成まで通す一連の動作。
 - Windows・macOSでの環境復元・ビルド。
 
 ## 機能実装後に追加する受入確認

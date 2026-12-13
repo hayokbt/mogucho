@@ -17,14 +17,24 @@ import androidx.compose.ui.unit.sp
 import com.example.device_side.a_android.ui.*
 
 @Composable
-internal fun ProfileScreen(onBack: () -> Unit, onSave: () -> Unit) {
-    var age by rememberSaveable { mutableStateOf("25") }
-    var sex by rememberSaveable { mutableStateOf("男性") }
-    var height by rememberSaveable { mutableStateOf("170") }
-    var weight by rememberSaveable { mutableStateOf("60") }
-    var activity by rememberSaveable { mutableStateOf("ふつう（レベル II）") }
+internal fun ProfileScreen(onBack: () -> Unit, onSave: (com.example.device_side.a_android.data.local.entity.ProfileEntity) -> Unit,
+    initial: com.example.device_side.a_android.data.local.entity.ProfileEntity? = null,
+    reference: com.example.device_side.a_android.domain.DietaryReference = com.example.device_side.a_android.domain.DietaryReference(),
+    onSettings: () -> Unit = {},
+) {
+    var age by rememberSaveable { mutableStateOf(initial?.age?.toString() ?: "") }
+    var sex by rememberSaveable { mutableStateOf(initial?.sex ?: "男性") }
+    var height by rememberSaveable { mutableStateOf(initial?.heightCm?.toString() ?: "") }
+    var weight by rememberSaveable { mutableStateOf(initial?.weightKg?.toString() ?: "") }
+    val activities = listOf("低い（レベル I）", "ふつう（レベル II）", "高い（レベル III）")
+    var activity by rememberSaveable { mutableStateOf(activities[(initial?.activityLevel ?: 2) - 1]) }
+    var special by rememberSaveable { mutableStateOf(initial?.referenceEligible == false) }
     val valid = age.toIntOrNull() in 1..120 &&
         (height.toFloatOrNull() ?: 0f) > 0f && (weight.toFloatOrNull() ?: 0f) > 0f
+    val draft = if (valid) com.example.device_side.a_android.data.local.entity.ProfileEntity(
+        age = age.toInt(), sex = sex, heightCm = height.toDouble(), weightKg = weight.toDouble(),
+        activityLevel = activities.indexOf(activity) + 1, referenceEligible = !special) else null
+    val targets = reference.targets(draft)
     Column(Modifier.fillMaxSize().imePadding()) {
         PageHeader("プロフィール", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
@@ -41,16 +51,21 @@ internal fun ProfileScreen(onBack: () -> Unit, onSave: () -> Unit) {
             FormChoice("身体活動レベル", activity,
                 listOf("低い（レベル I）", "ふつう（レベル II）", "高い（レベル III）"),
                 Modifier.fillMaxWidth()) { activity = it }
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Checkbox(checked = special, onCheckedChange = { special = it })
+                Text("妊娠中・授乳中（参考値を表示しない）", fontSize = 11.sp)
+            }
             DesignCard(color = Mint) {
-                Text("1日の参考値（表示例）", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                DataRow("エネルギー / たんぱく質", "2,200 kcal / 65 g")
+                Text("1日の参考値", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                DataRow("エネルギー / たんぱく質", "${number(targets.energy)} kcal / ${number(targets.protein)} g")
             }
             Label("日本人の食事摂取基準（2025年版）を参照する想定です。\n診断や治療を目的とするものではありません。")
-            Label("UIデモ · 参考値は固定のサンプルです。入力変更では再計算されません。")
+            Label("参考値は18歳以上の参照体位の表から選びます。身長・体重で補正した個人の必要量ではありません。")
+            TextButton(onClick = onSettings) { Text("アプリ設定（テーマ・接続先）") }
             if (!valid) Text("年齢は1〜120歳、身長・体重は0より大きい数値を入力してください。",
                 color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
         }
-        Box(Modifier.padding(20.dp)) { PrimaryAction("✓  プロフィールを保存", onSave, enabled = valid) }
+        Box(Modifier.padding(20.dp)) { PrimaryAction("✓  プロフィールを保存", { onSave(draft!!) }, enabled = valid) }
     }
 }
 

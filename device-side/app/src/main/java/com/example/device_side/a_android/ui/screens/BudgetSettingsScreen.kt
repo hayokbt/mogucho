@@ -16,10 +16,10 @@ import androidx.compose.ui.unit.sp
 import com.example.device_side.a_android.ui.*
 
 @Composable
-internal fun BudgetSettingsScreen(onBack: () -> Unit, onSave: () -> Unit) {
-    var perMeal by rememberSaveable { mutableStateOf("600") }
-    var weekly by rememberSaveable { mutableStateOf("6500") }
-    var monthly by rememberSaveable { mutableStateOf("26000") }
+internal fun BudgetSettingsScreen(onBack: () -> Unit, onSave: (com.example.device_side.a_android.data.local.entity.BudgetEntity) -> Unit, initial: com.example.device_side.a_android.data.local.entity.BudgetEntity? = null) {
+    var perMeal by rememberSaveable { mutableStateOf(initial?.perMeal?.toString() ?: "") }
+    var weekly by rememberSaveable { mutableStateOf(initial?.weekly?.toString() ?: "") }
+    var monthly by rememberSaveable { mutableStateOf(initial?.monthly?.toString() ?: "") }
     val valid = listOf(perMeal, weekly, monthly).all { it.isBlank() || (it.toIntOrNull() ?: -1) >= 0 }
     Column(Modifier.fillMaxSize().imePadding()) {
         PageHeader("予算設定", onBack)
@@ -35,10 +35,10 @@ internal fun BudgetSettingsScreen(onBack: () -> Unit, onSave: () -> Unit) {
                 Text("食費は入力した実費で集計", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Label("推定材料費を支出に含めることはありません。\n使う予定のない期間は、空欄のままで設定できます。")
             }
-            Label("UIデモ · 変更内容は保存されません。")
+            Label("空欄は未設定、0円は予算0円として保存します。")
             if (!valid) Text("0以上の整数を入力してください。", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
         }
-        Box(Modifier.padding(20.dp)) { PrimaryAction("✓  予算を保存", onSave, enabled = valid) }
+        Box(Modifier.padding(20.dp)) { PrimaryAction("✓  予算を保存", { onSave(com.example.device_side.a_android.data.local.entity.BudgetEntity(perMeal = perMeal.toIntOrNull(), weekly = weekly.toIntOrNull(), monthly = monthly.toIntOrNull())) }, enabled = valid) }
     }
 }
 

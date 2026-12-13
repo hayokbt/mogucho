@@ -20,9 +20,8 @@ import com.example.device_side.a_android.growth.eggStage
 import com.example.device_side.a_android.ui.*
 
 @Composable
-internal fun GrowthScreen(onNavigate: (MealPage) -> Unit) {
-    var level by rememberSaveable { mutableStateOf(3) }
-    var showLevels by remember { mutableStateOf(false) }
+internal fun GrowthScreen(onNavigate: (MealPage) -> Unit, progress: com.example.device_side.a_android.growth.GrowthProgress = com.example.device_side.a_android.growth.GrowthProgress()) {
+    val level = progress.level
     val stage = eggStage(level)
     Column(Modifier.fillMaxSize()) {
         Column(
@@ -38,16 +37,16 @@ internal fun GrowthScreen(onNavigate: (MealPage) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Lv. $level  ${stage.name}", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Surface(color = Mint, shape = CircleShape) {
-                        Text(if (level == 10) "MAX LEVEL" else "60 / 100 XP",
+                        Text(if (level == 10) "MAX LEVEL" else "${progress.currentXp} / 100 XP",
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Green, fontSize = 10.sp)
                     }
                 }
                 LinearProgressIndicator(
-                    progress = { if (level == 10) 1f else .6f },
+                    progress = { progress.currentXp / 100f },
                     modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
                     color = Green, trackColor = Mint,
                 )
-                Label(if (level == 10) "最後の成長段階です。" else "次のレベルまで 40 XP")
+                Label(if (level == 10) "最後の成長段階です。" else "次のレベルまで ${progress.nextXp} XP")
             }
             DesignCard {
                 Row {
@@ -56,27 +55,7 @@ internal fun GrowthScreen(onNavigate: (MealPage) -> Unit) {
                 }
                 Label("記録や継続利用で成長します。")
             }
-            Column {
-                Label("成長段階をプレビュー")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { level-- }, enabled = level > 1) { Text("‹", fontSize = 24.sp) }
-                    Box(Modifier.weight(1f)) {
-                        OutlinedButton(onClick = { showLevels = true }, modifier = Modifier.fillMaxWidth(), shape = CircleShape) {
-                            Text("Lv. $level  ${stage.name}  ⌄", fontSize = 12.sp)
-                        }
-                        DropdownMenu(expanded = showLevels, onDismissRequest = { showLevels = false }) {
-                            EggStages.forEach { entry ->
-                                DropdownMenuItem(
-                                    text = { Text("Lv. ${entry.level}  ${entry.name}") },
-                                    onClick = { level = entry.level; showLevels = false },
-                                )
-                            }
-                        }
-                    }
-                    TextButton(onClick = { level++ }, enabled = level < 10) { Text("›", fontSize = 24.sp) }
-                }
-                Label("UIデモ · 経験値・成長条件は仮の表示です。")
-            }
+            Label("累計 ${progress.totalXp} XP · 編集では再付与せず、食事削除時は取り消します。")
         }
         MealBottomBar(MealPage.Growth, onNavigate) { onNavigate(MealPage.Growth) }
     }
@@ -84,4 +63,4 @@ internal fun GrowthScreen(onNavigate: (MealPage) -> Unit) {
 
 @Preview(name = "10 育成", showBackground = true, widthDp = 360, heightDp = 800)
 @Composable
-private fun GrowthPreview() { MealDesignTheme { GrowthScreen {} } }
+private fun GrowthPreview() { MealDesignTheme { GrowthScreen({}) } }

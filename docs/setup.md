@@ -20,7 +20,7 @@ Windows PowerShellは`.\gradlew.bat`を使います。APKの出力先は`app/bui
 adb devices -l
 ```
 
-現在はホームから17画面を確認できるUIデモが起動します。画面内の「デモ」で全画面を選択できます。下部ナビでホーム・履歴・食費・推薦・育成へ、右上のAアイコンでプロフィール、エネルギーカードで今日の栄養へ移動できます。育成画面では卵キャラクターのLv.1〜10をプレビューできます。実際の撮影・API通信・Room保存はこれから実装します。[デザイン進捗](android-design.md)を参照してください。
+現在は19画面があり、Room・DataStoreによる端末内保存を実装済みです。初回は履歴・予算・プロフィールなし、キャラクターはLv.1です。Aアイコンからプロフィールを登録し、予算やサンプル食事を保存できます。サンプルの保存も実費・栄養・XPへ反映され、再起動後に復元します。撮影・API・推薦は未接続です。操作・画面選択・ファイル構成は[Androidの画面・保存の進捗](android-design.md)を参照してください。
 
 ### Linux / Bashでエミュレーターをコマンドから使う
 
@@ -116,7 +116,7 @@ uv run --locked uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 
 PCと実機を同一LANに接続し、必要な場合は自宅LANからのTCP 8000だけをファイアウォールで許可します。ルーターのポート開放や一般公開は行いません。VPN・共有サーバーは必須ではありません。
 
-`0.0.0.0`は待受用です。Androidの接続先にはPCのIPv4を使います。実機の`localhost`は実機自身です。APIクライアント実装時にAが実装するDataStoreへ末尾`/`付きURLを保存します。
+`0.0.0.0`は待受用です。Androidの接続先にはPCのIPv4を使います。実機の`localhost`は実機自身です。プロフィール→アプリ設定からDataStoreへ接続先を保存でき、末尾`/`へ正規化します。現段階ではURLを保存しても通信しません。
 
 `INTERNET`と`ACCESS_LOCAL_NETWORK`は宣言済み、HTTP許可はdebugビルド専用です。target SDK 37以上のAndroid 17では、AがLAN接続前の実行時許可処理を実装する必要があります。[Android公式: LAN権限](https://developer.android.com/privacy-and-security/local-network-permission)
 
