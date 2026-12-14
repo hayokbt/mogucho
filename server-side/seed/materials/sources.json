@@ -1,0 +1,62 @@
+{
+  "mext-foods": {
+    "filename": "mext-20260327.xlsx",
+    "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_02.xlsx",
+    "name": "日本食品標準成分表（八訂）増補2023年",
+    "version": "2023+2026-03-27訂正済",
+    "license": "日本食品標準成分表（八訂）増補2023年から出典。文科省の利用・引用条件 https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm",
+    "checked_on": "2026-12-15",
+    "sha256": "0d5a77077dd6cd91cbc2e6e317b8b218a38728c409eed452f1c10635a0d3099c",
+    "processing": "表全体2538食品、可食部100g当たり。19成分を選択、原表記と微量/推定/欠損フラグを保持。更新済み本表のため正誤表を再適用しない。"
+  },
+  "mext-errata": {
+    "filename": "mext-errata-20260327.xlsx",
+    "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_16.xlsx",
+    "name": "八訂増補2023正誤表",
+    "version": "2026-03-27",
+    "license": "文科省の利用・引用条件 https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm",
+    "checked_on": "2026-12-15",
+    "sha256": "fb61037c7f66af0db1fb0729977913a629bc17097bc3ff7bf75217f9110acabb",
+    "processing": "更新済み本表の訂正を照合する原資料として保持。"
+  },
+  "mext-guide": {
+    "filename": "mext-guide-20260327.pdf",
+    "url": "https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_0001.pdf",
+    "name": "八訂増補2023第1章等",
+    "version": "2026-03-27",
+    "license": "文科省の利用・引用条件 https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm",
+    "checked_on": "2026-12-15",
+    "sha256": "d1196cc8fc5ddab1faa5e4a2b4ef9ed2ccc2ea333c9994ee79d9a49f2628f116",
+    "processing": "第1章表12の重量変化率を価格換算用に転記。"
+  },
+  "retail-prices": {
+    "filename": "retail-cities-202610.xlsx",
+    "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=0&statInfId=000040527019",
+    "name": "総務省 小売物価統計調査（動向編）第1表",
+    "version": "2026-10/東京都区部",
+    "license": "政府統計の総合窓口利用規約 https://www.e-stat.go.jp/terms-of-use",
+    "checked_on": "2026-12-15",
+    "sha256": "ea444c07e9e92b0181818e75cdbdf56e6910cdd978a74e2056996b12bda455ee",
+    "processing": "地域コード13100、2026年10月、消費税込みの小売価格を抽出。地域の統計価格であり実際の支払額ではない。"
+  },
+  "household-prices": {
+    "filename": "household-202610.xlsx",
+    "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=0&statInfId=000040539058",
+    "name": "総務省 家計調査 二人以上の世帯 第4-1表",
+    "version": "2026-10/全国",
+    "license": "政府統計の総合窓口利用規約 https://www.e-stat.go.jp/terms-of-use",
+    "checked_on": "2026-12-15",
+    "sha256": "cb7a83141a8bdf33231e01894a2375fc9a7b51826c13dcaf8e6734814583ce37",
+    "processing": "全国・2026年10月の公表済み平均価格を使用。支出額をそのまま材料価格にはしない。数量と分類表の平均価格単位も記録。小売物価統計で欠損する、対応を確認できた品目だけを補完。"
+  },
+  "household-classification": {
+    "filename": "household-classification-2025.xlsx",
+    "url": "https://www.stat.go.jp/data/kakei/kou2025/zuhyou/kouh2025.xlsx",
+    "name": "家計調査 収支項目分類及びその内容例示 2025年1月改定",
+    "version": "2025-01",
+    "license": "政府統計の総合窓口利用規約 https://www.e-stat.go.jp/terms-of-use",
+    "checked_on": "2026-12-15",
+    "sha256": "54cc837eb6c26b81b8f205ac358a8670638840c684baa2e419b64a365d910817",
+    "processing": "家計調査の分類コード・数量単位・平均価格の単位を照合。容量を根拠なくgに換算しない。"
+  }
+}

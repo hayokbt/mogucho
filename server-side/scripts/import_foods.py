@@ -1,7 +1,9 @@
-"""担当C: 実装予定。
+"""文科省成分表取込の入口。"""
+from pathlib import Path
+import sys
 
-日本食品標準成分表（八訂）増補2023年のExcelを取り込む。
-2026-03-27付正誤表の適用状況を確認し、二重適用しない。
-食品番号の先頭0、微量・推定・欠損フラグ、出典と取得版を維持する。
-機能コードはまだ実装しない。
-"""
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.materials.cli import main
+
+if __name__ == "__main__":
+    raise SystemExit(main("foods"))

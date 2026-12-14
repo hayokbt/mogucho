@@ -1,0 +1,11 @@
+{
+  "model_version": "fixture-not-inference",
+  "dish_name": null,
+  "dish_confidence": null,
+  "estimated_total_weight_g": 320.0,
+  "unidentified_weight_g": 20.0,
+  "ingredients": [
+    {"ingredient_id": "white_rice", "confidence": 0.95, "estimated_weight_g": 210.0},
+    {"ingredient_id": "broccoli", "confidence": 0.8, "estimated_weight_g": 90.0}
+  ]
+}
