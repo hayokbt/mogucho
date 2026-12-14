@@ -1,0 +1,60 @@
+gt_food,ingredient_ids,use_weight,note
+boiled broccoli,broccoli,1,
+broccoli,broccoli,1,
+boiled cauliflower,cauliflower,1,
+boiled cauliflowers,cauliflower,1,
+cauliflower,cauliflower,1,
+roasted cauliflower,cauliflower,1,
+roasted cauliflowers,cauliflower,1,
+baked cauliflower,cauliflower,1,
+roasted cauliflowers with lemon,cauliflower,1,
+boiled carrots,carrot,1,
+carrots,carrot,1,
+roasted carrots,carrot,1,
+roasted potatoes,roasted_potatoes,1,
+baked potatoes,roasted_potatoes,1,イタリアの食堂の baked potatoes はオーブンで焼いた角切りのじゃがいも
+green beans,green_beans,1,
+boiled green beans,green_beans,1,
+baked green beans,green_beans,1,
+roasted green beans,green_beans,1,
+roasted gren beans,green_beans,1,正解ラベルの綴り違い
+boiled green beans with lemon,green_beans,1,
+brussel sprouts,brussels_sprouts,1,
+brussels sprouts,brussels_sprouts,1,
+roasted brussel sprouts,brussels_sprouts,1,
+boiled brussel sprouts,brussels_sprouts,1,
+baked brussel sprouts,brussels_sprouts,1,
+boiled pumpkin,squash,1,Nutrition5k の squash はかぼちゃ類
+roasted pumpkin,squash,1,
+zucchini,zucchini,1,
+baked courgettes,zucchini,1,courgette = zucchini
+cod,fish,1,
+baked fish,fish,1,
+baked fish fillet,fish,1,
+fish fillet,fish,1,
+fish filet,fish,1,
+mackerel,fish,1,
+roast pork loin,pork,1,
+white rice,white_rice,1,
+white rice with oil,white_rice,1,
+white rice with oil and parmesan,white_rice,1,
+white rice with curry,white_rice,0,カレーがかかっていて重さは比べられない
+watermelon,watermelon,1,
+grapes,grapes,1,
+caesar salad,caesar_salad,1,
+apple,apple,0,丸ごとのりんご（Nutrition5k は切ったりんご）なので重さは比べない
+mixed salad,mixed_greens|lettuce|arugula,0,葉物のサラダ。どの葉物かは決められない
+salad,mixed_greens|lettuce|arugula,0,
+white pizza with spinach,pizza|cheese_pizza,1,
+white pizza with broccoli,pizza|cheese_pizza,1,
+white pizza with potatoes,pizza|cheese_pizza,1,
+pizza with baked potatoes,pizza|cheese_pizza,1,
+spinach,,0,Nutrition5k は生のほうれん草（spinach (raw)）だけ。ゆでたものは見た目が違う
+boiled spinach,,0,Nutrition5k は生のほうれん草（spinach (raw)）だけ。ゆでたものは見た目が違う
+breaded fish,,0,衣つきのフライは Nutrition5k の fish と見た目が違う
+breaded cod,,0,衣つきのフライは Nutrition5k の fish と見た目が違う
+fish cutlet,,0,衣つきのフライは Nutrition5k の fish と見た目が違う
+omelette,,0,Nutrition5k の scrambled eggs とは形が違う
+water,,0,飲み物（総重量からも除く）
+coffee with milk,,0,飲み物（総重量からも除く）
+pear juice,,0,飲み物（総重量からも除く）
