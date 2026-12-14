@@ -86,6 +86,8 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 PCのブラウザで<http://127.0.0.1:8000/docs>と<http://127.0.0.1:8000/api/v1/health>を開きます。停止はCtrl+C。モデル・DB不要で起動します。`scaffold`・`model_loaded: false`・`database_ready: false`が正しい初期状態です。
 
+C01/C02の型・DB初期化は実装済みです。`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると、空の9テーブルを新規生成します。既存DBは上書きしません。生成後のhealthは`degraded`・`database_ready: true`・`model_loaded: false`です。空DBの構造確認であり、実データやモデルの準備完了ではありません。初期化・CSV形式・環境変数・JSON例は[サーバーREADME](../server-side/README.md)へ。
+
 `uv sync --locked`は共有ロックの整合性を確認して復元します。依存変更時は担当が`uv add`等で`pyproject.toml`と`uv.lock`を一緒に更新します。[uv公式: ロックと同期](https://docs.astral.sh/uv/concepts/projects/sync/)
 
 ## B: 機械学習の作業環境

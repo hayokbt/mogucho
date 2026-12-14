@@ -1,6 +1,16 @@
-"""担当C（Aと合意）: 実装予定。
+"""1人前の料理要約と料理詳細の契約。"""
+from pydantic import AnyHttpUrl
 
-recipe_id / name / serving_weight_g / price_yen / nutrition / recipe_urlを定義する。
-基本設計v1.2 p.5、栄養の共通19項目と単位はdocs/contracts/data.md参照。
-機能コードはまだ実装しない。
-"""
+from app.schemas.common import ContractModel, Grams, NonEmptyString, Nutrition, Yen
+
+
+class RecipeSummary(ContractModel):
+    recipe_id: NonEmptyString
+    name: NonEmptyString
+    serving_weight_g: Grams
+    price_yen: Yen
+
+
+class RecipeDetailResponse(RecipeSummary):
+    nutrition: Nutrition
+    recipe_url: AnyHttpUrl

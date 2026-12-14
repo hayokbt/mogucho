@@ -1,0 +1,95 @@
+{
+  "_note": "契約確認用の仮データです。実モデル出力・食品マスター・実費ではありません。seedに投入しません。",
+  "health": {
+    "status": "scaffold",
+    "model_loaded": false,
+    "database_ready": false,
+    "model_version": null
+  },
+  "analysis": {
+    "analysis_id": "example-analysis",
+    "model_version": "example-only",
+    "dish_name": null,
+    "dish_confidence": null,
+    "estimated_total_weight_g": 180,
+    "unidentified_weight_g": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "example_ingredient",
+        "name": "契約確認用材料",
+        "estimated_weight_g": 180,
+        "confidence": 0.95,
+        "estimated_price_yen": 250
+      }
+    ],
+    "nutrition": {
+      "energy_kcal": 280,
+      "protein_g": 4.5,
+      "salt_equivalent_g": 0
+    },
+    "nutrition_status": "estimated",
+    "estimated_price_yen": 250,
+    "price_status": "estimated",
+    "warnings": [
+      "契約確認用の仮データです。"
+    ]
+  },
+  "recommendation_request": {
+    "budget_yen": 600,
+    "max_dishes": 3,
+    "limit": 3,
+    "current_nutrition": {
+      "energy_kcal": 1200,
+      "protein_g": 35
+    },
+    "target_nutrition": {
+      "energy_kcal": 2200,
+      "protein_g": 65
+    },
+    "nutrition_limits": {
+      "salt_equivalent_g": 7.5
+    },
+    "partial_nutrients": [
+      "protein_g"
+    ]
+  },
+  "recommendation_response": {
+    "recommendations": [
+      {
+        "rank": 1,
+        "score": 0.85,
+        "total_price_yen": 250,
+        "remaining_budget_yen": 350,
+        "recipes": [
+          {
+            "recipe_id": "example_recipe",
+            "name": "契約確認用の架空料理",
+            "serving_weight_g": 180,
+            "price_yen": 250
+          }
+        ],
+        "total_nutrition": {
+          "energy_kcal": 280,
+          "protein_g": 4.5
+        }
+      }
+    ]
+  },
+  "recipe": {
+    "recipe_id": "example_recipe",
+    "name": "契約確認用の架空料理",
+    "serving_weight_g": 180,
+    "price_yen": 250,
+    "nutrition": {
+      "energy_kcal": 280,
+      "protein_g": 4.5
+    },
+    "recipe_url": "https://example.com/recipe/001"
+  },
+  "error": {
+    "error": {
+      "code": "INVALID_IMAGE",
+      "message": "画像を読み込めませんでした。"
+    }
+  }
+}

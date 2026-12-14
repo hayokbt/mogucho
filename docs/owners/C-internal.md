@@ -6,17 +6,17 @@
 
 `server-side/`全体を担当します。`app/api/`は4API、`schemas/`はPydanticと共通エラー、`services/`は推論アダプター・栄養・価格・推薦、`database/`はsqlite3・検索・9テーブルDDLです。
 
-`scripts/init_db.py`・`import_foods.py`・`rebuild_recipes.py`へ生成処理、`seed/`へ共有マスターを作ります。モデルは`models/`、生成DBは`data/food_master.db`へ配置する基本案です。現段階の実装はhealthのみです。
+`scripts/init_db.py`・`import_foods.py`・`rebuild_recipes.py`へ生成処理、`seed/`へ共有マスターを作ります。モデルは`models/`、生成DBは`data/food_master.db`へ配置する基本案です。C01の型・共通エラーとC02のDB生成/接続/検索を実装済みです。公開HTTPルートはhealthのみで、業務APIは後続タスクです。
 
 ## 現状と作業の前提（2026-12-14）
 
-コードを読んで作業を分割した記録です。この分割に伴う実装・依存追加・データ取得は行っていません。未決のAPI項目・計算方式は、下記の担当タスク内で合意してから決めます。
+当初はコードを読んで作業を分割しました。その後、`c/setup-api-db`ブランチでC01/C02を実装しました。依存追加・実データ取得・ML/Androidコードの変更は行っていません。APIの送信側接続・C03以降の計算方式は後続タスクです。
 
 | 領域 | 現在の状態 | Cが引き継ぐもの |
 | --- | --- | --- |
-| サーバー | healthのルート・応答型・起動テストを実装済み。他のAPI・DB・サービス・生成スクリプトはコメントのみ | healthを維持しながら業務処理を追加する |
+| サーバー | health、API型・共通エラー・JSON例、DB9テーブル・初期化/CSV取込・接続/検索を実装済み | 食品/価格の実データ・計算・ML統合・業務APIを追加する |
 | Android | Room7テーブル・DataStore・保存/編集/削除・栄養/実費/予算集計・XPを実装済み。API・実撮影・推薦は未接続 | 個人データの保存・再集計をサーバーに移さず、算出済みの値をAPIで受け取る |
-| ML | `load_model`・`predict`・`predict_dummy`・学習/評価/書出しコードを実装済み。Bの記録ではモデルv1.0.0・55材料を提供済み | モデルを再実装せず、同一版のコード・重み・設定・ラベルをサーバーへ接続する |
+| ML | `load_model`・`predict`・`predict_dummy`・学習/評価/書出しコードを実装済み。Bの記録ではモデルv1.0.0/v1.1.0・55材料を提供済み | モデルを再実装せず、同一版のコード・重み・設定・ラベルをサーバーへ接続する |
 | このPCのデータ | `server-side/data/`・`models/`、`ml/artifacts/`にはREADMEのみ | モデル一式の受領・配置とマスター生成を、コード実装とは別に確認する |
 
 ## サーバー実装を10タスクに分割
@@ -25,8 +25,8 @@
 
 | ID | 作業 | 前提 | 主な成果物 |
 | --- | --- | --- | --- |
-| C01 | API・共通データ契約を固める | A/Bとの入力・出力確認 | Pydantic型、JSON例、エラー・null・単位の仕様 |
-| C02 | SQLiteとDB初期化を作る | C01のデータ方針 | 9テーブルDDL、接続・検索、DB生成手順 |
+| C01 | API・共通データ契約を固める（実装済み） | docs・Android/MLの現行型を照合 | Pydantic型、JSON例、エラー・null・単位。送信側接続は後続 |
+| C02 | SQLiteとDB初期化を作る（実装済み） | C01のデータ方針 | 9テーブルDDL、接続・検索、CSV seed、新規DB生成・ロールバック |
 | C03 | 食品成分表と55材料の対応を作る | C02、Bの材料ID | 食品取込、調理状態付きの材料対応表 |
 | C04 | 材料価格マスターを作る | C02、C03で共有する材料ID | 出典付き単価・購入単位・換算係数 |
 | C05 | 栄養・材料費計算を作る | C03・C04 | 欠損/部分値・価格状態・警告付きの計算処理 |
@@ -38,15 +38,19 @@
 
 ### C01: API・共通データ契約
 
+2026-12-14実装済み。`app/schemas/`、`app/error_handlers.py`、`app/openapi.py`と[JSON例](../../server-side/examples/contracts.json)を追加し、未公開APIの型もOpenAPI componentsへ掲載しました。Aの送信DTO/通信処理への接続は後続です。
+
 対象は`app/schemas/{meals,recommendations,recipes,errors,health}.py`と[API契約](../contracts/api.md)・[データ契約](../contracts/data.md)です。
 
 - 解析結果の材料ID・重量g・スコア・料理名nullable・19栄養項目・価格状態・警告をAの保存型と照合する。MLには材料名・栄養・価格がないため、Cが付与する境界を決める。
 - 推薦の予算・当日摂取量・目標・上限制約で、未設定と0、既知分と欠損/部分値をどう送るか決める。Androidの参考値は現在エネルギー/たんぱく質のみで、他の目標値を0で補わない。
-- `partial_nutrients`・`nutrition_data_version`等の追加は未合意として扱う。画像10MBのバイト数、品数/候補数の上限、healthの準備状態、共通エラーも合わせる。
+- `partial_nutrients`は任意配列として実装し、既知分の集計を完全値と区別する。`nutrition_data_version`は追加していない。画像上限10,000,000バイト、最大3品/3候補、healthの3状態、共通エラーを定義した。価格はAndroid Intに合わせ0〜2,147,483,647円とする。
 
 完了条件: リクエスト・応答・部分値・エラーのJSON例と検証テストがあり、AがDTOを実装できる。実モデル・DBなしでも型を確認できる。
 
 ### C02: SQLiteとDB初期化
+
+2026-12-14実装済み。`schema.sql`・`connection.py`・`repositories.py`・`initialization.py`を分離し、`scripts/init_db.py`を短いCLI入口にしました。初期seedは空で、DB生成・任意CSV取込は同一トランザクション、既存DBは上書きしません。
 
 対象は`app/config.py`、`app/database/{schema.sql,connection.py,repositories.py}`、`scripts/init_db.py`です。
 
@@ -131,7 +135,7 @@
 
 対象は`app/main.py`、`app/config.py`、`app/api/health.py`、`app/schemas/{health,errors}.py`、`tests/`と起動手順です。各タスクの単体テストはその実装時に追加し、この段階でAPIを通して照合します。
 
-- lifespanでDB・モデル・材料IDを検証し、APIルート・例外ハンドラーを登録する。healthの`scaffold`専用型をC01で合意した状態へ拡張し、未準備を正確に伝える。
+- lifespanでモデル・業務マスター・材料IDを検証し、業務APIを登録する。共通エラーとhealthの`scaffold/degraded/ok`の型、DB構造の準備確認はC01/C02で実装済み。C10では実データ・モデルとの結合を仕上げる。
 - 現在の`tests/test_scaffold.py`は業務APIが404であることを検証するため、ルート公開に合わせて更新する。共通エラー・未準備503・正常応答のOpenAPIとJSONを確認する。
 - A向けに依存復元、モデル配置、DB生成、localhost/AVD/自宅LANの起動手順と実例を渡す。
 - 同一コミット・モデル版・マスターで、解析→Android保存/再起動→実費集計→推薦→育成まで結合確認する。Android通信側の実装・端末準備はAと連携する。
@@ -144,7 +148,7 @@
 
 ## docs・現状コードとの照合結果（2026-12-14）
 
-矛盾・記述の古さと、未実装の接続/未合意の仕様を分けています。以下は調査結果で、該当する既存の契約やMLコードは今回変更していません。
+以下は作業分割時の調査記録です。C01でAPI型・`partial_nutrients`・共通エラー、C02でDB構造の準備確認を追加しました。MLコードは変更していません。
 
 | 区分 | 確認箇所と差分 | 作業への影響 |
 | --- | --- | --- |
@@ -152,7 +156,7 @@
 | 検証範囲の記載が曖昧 | [テスト記録](../testing.md)の未確認欄は「学習・復元・実画像推論・精度・時間」を一括記載する一方、[B担当メモ](B-ml.md)には学習PCでの学習・公式testの成績・CPU時間がある | Bが実施した記録と、CのPCでの再現/結合未確認を区別する。こちらの環境で成績を再検証したという意味ではない |
 | 提供と配置の区別が曖昧 | [モデル契約](../contracts/ml.md)はv1.0.0提供済み、[モデル配置README](../../server-side/models/README.md)はモデルの実在/採用版を示さないと記載。このPCの`models/`・`ml/artifacts/`には実ファイルなし | Bの提供記録を否定する根拠ではない。C07で3ファイルの受領・配置・版を別途確認する |
 | 前処理設定の扱いに注意 | [モデル契約](../contracts/ml.md)・書出しJSONには画像サイズ/正規化があるが、[推論コード](../../ml/src/food_ml/inference.py)は`build_transform(train=False)`を呼び、実際のサイズ/正規化は[前処理コード](../../ml/src/food_ml/preprocessing.py)の定数を使う | JSONの`input`だけを変えても前処理は変わらない。現在の書出し元も同じ定数なので直ちに不一致とはいえないが、C07でコードと設定を揃えて確認する |
-| 接続前の未合意事項 | [Androidの集計](../../device-side/app/src/main/java/com/example/device_side/a_android/domain/NutritionSummary.kt)は`knownTotal`・`missingMeals`・`partial`を保持。[API契約](../contracts/api.md)は部分栄養値の伝達を未決としている | 単純に既知合計だけを送ると完全値と区別できなくなる。C01/C09でJSONを合意する |
+| 部分栄養値の接続 | [Androidの集計](../../device-side/app/src/main/java/com/example/device_side/a_android/domain/NutritionSummary.kt)は`knownTotal`・`missingMeals`・`partial`を保持。C01で[API契約](../contracts/api.md)へ`partial_nutrients`を追加済み | Aの送信処理でフラグへ変換し、C09の推薦で不完全性を保持する |
 
 Androidの19画面、Room7テーブル、19栄養項目、実費と推定材料費の分離、XP・DataStoreについては[Android資料](../android-design.md)と現在コードの大きな矛盾は見つかりませんでした。APIクライアント・実撮影・外部レシピ、保存予算と推薦サンプルの未連動は、資料でも未接続と明示されている範囲です。
 

@@ -1,18 +1,15 @@
-"""担当C: プロセスの起動確認。モデル・DBの準備完了を表すものではない。"""
+"""DBの有無を確認する。DBの自動生成・ML読込は行わない。"""
+from fastapi import APIRouter, Request
 
-from fastapi import APIRouter
-
+from app.database.connection import database_is_ready
+from app.schemas.errors import ErrorResponse
 from app.schemas.health import HealthResponse
 
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health", response_model=HealthResponse)
-def health() -> HealthResponse:
-    """ひな形の起動を知らせ、モデルとDBが未準備であることを明示する。"""
-    return HealthResponse(
-        status="scaffold",
-        model_loaded=False,
-        database_ready=False,
-        model_version=None,
-    )
+@router.get("/health", response_model=HealthResponse, responses={500: {"model": ErrorResponse}})
+def health(request: Request) -> HealthResponse:
+    ready = database_is_ready(request.app.state.settings.database_path)
+    return HealthResponse(status="degraded" if ready else "scaffold",
+                          model_loaded=False, database_ready=ready, model_version=None)
