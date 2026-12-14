@@ -1,0 +1,1824 @@
+{
+  "period_end": "2026-10-31",
+  "region": "東京都区部",
+  "region_code": "13100",
+  "period_label": "2026年10月",
+  "tax": "消費税込み",
+  "version": "purchase-paths-202610-v2",
+  "purchase_materials": [
+    {
+      "material_id": "broccoli_raw",
+      "name": "ブロッコリー　花序　生",
+      "category": "vegetable",
+      "variant": "broccoli",
+      "purchase_food_code": "06263",
+      "edible_ratio": 0.65,
+      "edible_basis": "文科省 食品番号06263 ブロッコリー　花序　生 廃棄率35%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1409",
+          "expected_name": "ブロッコリー",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "carrot_raw",
+      "name": "（にんじん類）　にんじん　根　皮つき　生",
+      "category": "vegetable",
+      "variant": "carrot",
+      "purchase_food_code": "06212",
+      "edible_ratio": 0.97,
+      "edible_basis": "文科省 食品番号06212 （にんじん類）　にんじん　根　皮つき　生 廃棄率3%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1415",
+          "expected_name": "にんじん",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "sweet_potato_raw",
+      "name": "＜いも類＞　（さつまいも類）　さつまいも　塊根　皮つき　生",
+      "category": "vegetable",
+      "variant": "sweet_potato",
+      "purchase_food_code": "02045",
+      "edible_ratio": 0.98,
+      "edible_basis": "文科省 食品番号02045 ＜いも類＞　（さつまいも類）　さつまいも　塊根　皮つき　生 廃棄率2%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1411",
+          "expected_name": "さつまいも",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "squash_raw",
+      "name": "（かぼちゃ類）　西洋かぼちゃ　果実　生",
+      "category": "vegetable",
+      "variant": "squash",
+      "purchase_food_code": "06048",
+      "edible_ratio": 0.9,
+      "edible_basis": "文科省 食品番号06048 （かぼちゃ類）　西洋かぼちゃ　果実　生 廃棄率10%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1433",
+          "expected_name": "かぼちゃ",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "西洋かぼちゃ価格をスクワッシュ全般の代理価格として使用 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "pineapple_raw",
+      "name": "パインアップル　生",
+      "category": "fruit",
+      "variant": "pineapple",
+      "purchase_food_code": "07097",
+      "edible_ratio": 0.55,
+      "edible_basis": "文科省 食品番号07097 パインアップル　生 廃棄率45%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1584",
+          "expected_name": "パイナップル",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "apple_raw",
+      "name": "りんご　皮つき　生",
+      "category": "fruit",
+      "variant": "apple",
+      "purchase_food_code": "07176",
+      "edible_ratio": 0.92,
+      "edible_basis": "文科省 食品番号07176 りんご　皮つき　生 廃棄率8%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1502",
+          "expected_name": "りんご",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "grapes_raw",
+      "name": "ぶどう　皮つき　生",
+      "category": "fruit",
+      "variant": "grapes",
+      "purchase_food_code": "07178",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号07178 ぶどう　皮つき　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1532",
+          "expected_name": "ぶどう(巨峰)",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の巨峰価格を皮つきぶどう全般の代理価格として使用 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "spinach_raw_raw",
+      "name": "ほうれんそう　葉　通年平均　生",
+      "category": "vegetable",
+      "variant": "spinach_raw",
+      "purchase_food_code": "06267",
+      "edible_ratio": 0.9,
+      "edible_basis": "文科省 食品番号06267 ほうれんそう　葉　通年平均　生 廃棄率10%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1402",
+          "expected_name": "ほうれんそう",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "sausage_purchased",
+      "name": "＜畜肉類＞　ぶた　［ソーセージ類］　ウインナーソーセージ　ウインナーソーセージ",
+      "category": "processed_meat",
+      "variant": "ウインナー",
+      "purchase_food_code": "11186",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号11186 ＜畜肉類＞　ぶた　［ソーセージ類］　ウインナーソーセージ　ウインナーソーセージ 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1261",
+          "expected_name": "ソーセージ",
+          "quote_unit": "100g",
+          "unit_type": "gram",
+          "unit_quantity": 100.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "chicken_thigh_raw",
+      "name": "＜鳥肉類＞　にわとり　［若どり・主品目］　もも　皮つき　生",
+      "category": "poultry",
+      "variant": "鶏もも・皮つき",
+      "purchase_food_code": "11221",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号11221 ＜鳥肉類＞　にわとり　［若どり・主品目］　もも　皮つき　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1221",
+          "expected_name": "鶏肉",
+          "quote_unit": "100g",
+          "unit_type": "gram",
+          "unit_quantity": 100.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "rice_white_raw",
+      "name": "こめ　［水稲穀粒］　精白米　うるち米",
+      "category": "rice",
+      "variant": "精白うるち米",
+      "purchase_food_code": "01083",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01083 こめ　［水稲穀粒］　精白米　うるち米 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1002",
+          "expected_name": "うるち米(単一原料米，「コシヒカリ」以外)",
+          "quote_unit": "1袋･5kg",
+          "unit_type": "gram",
+          "unit_quantity": 5000.0,
+          "unit_weight_g": null,
+          "notes": "日本のうるち米価格・炊飯歩留まりを採用。MLが扱う長粒米等との差は未補正 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "cucumbers_raw",
+      "name": "きゅうり　果実　生",
+      "category": "vegetable",
+      "variant": "cucumbers",
+      "purchase_food_code": "06065",
+      "edible_ratio": 0.98,
+      "edible_basis": "文科省 食品番号06065 きゅうり　果実　生 廃棄率2%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1434",
+          "expected_name": "きゅうり",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "green_beans_raw",
+      "name": "いんげんまめ　さやいんげん　若ざや　生",
+      "category": "vegetable",
+      "variant": "green_beans",
+      "purchase_food_code": "06010",
+      "edible_ratio": 0.97,
+      "edible_basis": "文科省 食品番号06010 いんげんまめ　さやいんげん　若ざや　生 廃棄率3%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1432",
+          "expected_name": "さやいんげん",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "tofu_raw",
+      "name": "だいず　［豆腐・油揚げ類］　木綿豆腐",
+      "category": "vegetable",
+      "variant": "tofu",
+      "purchase_food_code": "04032",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号04032 だいず　［豆腐・油揚げ類］　木綿豆腐 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1471",
+          "expected_name": "豆腐",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "eggplant_raw",
+      "name": "（なす類）　なす　果実　生",
+      "category": "vegetable",
+      "variant": "eggplant",
+      "purchase_food_code": "06191",
+      "edible_ratio": 0.9,
+      "edible_basis": "文科省 食品番号06191 （なす類）　なす　果実　生 廃棄率10%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1435",
+          "expected_name": "なす",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "bacon_purchased",
+      "name": "＜畜肉類＞　ぶた　［ベーコン類］　ばらベーコン　ばらベーコン　",
+      "category": "processed_meat",
+      "variant": "ばらベーコン",
+      "purchase_food_code": "11183",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号11183 ＜畜肉類＞　ぶた　［ベーコン類］　ばらベーコン　ばらベーコン　 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1271",
+          "expected_name": "ベーコン",
+          "quote_unit": "100g",
+          "unit_type": "gram",
+          "unit_quantity": 100.0,
+          "unit_weight_g": null,
+          "notes": "統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "lettuce_raw",
+      "name": "（レタス類）　レタス　土耕栽培　結球葉　生",
+      "category": "vegetable",
+      "variant": "lettuce",
+      "purchase_food_code": "06312",
+      "edible_ratio": 0.98,
+      "edible_basis": "文科省 食品番号06312 （レタス類）　レタス　土耕栽培　結球葉　生 廃棄率2%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1406",
+          "expected_name": "レタス",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "tomatoes_raw",
+      "name": "（トマト類）　赤色トマト　果実　生",
+      "category": "vegetable",
+      "variant": "tomatoes",
+      "purchase_food_code": "06182",
+      "edible_ratio": 0.97,
+      "edible_basis": "文科省 食品番号06182 （トマト類）　赤色トマト　果実　生 廃棄率3%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1436",
+          "expected_name": "トマト",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "cabbage_raw",
+      "name": "（キャベツ類）　キャベツ　結球葉　生",
+      "category": "vegetable",
+      "variant": "cabbage",
+      "purchase_food_code": "06061",
+      "edible_ratio": 0.85,
+      "edible_basis": "文科省 食品番号06061 （キャベツ類）　キャベツ　結球葉　生 廃棄率15%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1401",
+          "expected_name": "キャベツ",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "追加調理なし・重量変化なしを仮定 / 統計の品目/銘柄価格を採用食品の代理価格として使用。製品差・地域差・購入時期差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "watermelon_raw",
+      "name": "すいか　赤肉種　生",
+      "category": "fruit",
+      "variant": "watermelon",
+      "purchase_food_code": "07077",
+      "edible_ratio": 0.6,
+      "edible_basis": "文科省 食品番号07077 すいか　赤肉種　生 廃棄率40%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1561",
+          "expected_name": "すいか",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "小売統計を優先し、欠損時は家計平均で補完。追加調理なし・重量変化なしを仮定 / 統計品目を採用した品種の代理価格に使用。地域差・品種差・購入時期差は未補正"
+        },
+        {
+          "source_id": "household-prices",
+          "quote_code": "309",
+          "expected_name": "すいか",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "小売統計を優先し、欠損時は家計平均で補完。追加調理なし・重量変化なしを仮定 / 統計品目を採用した品種の代理価格に使用。地域差・品種差・購入時期差は未補正 / 小売物価統計の東京都区部価格が欠損したため家計調査の全国・二人以上世帯の平均価格で補完 / 公表平均価格の小数円を保つため100g価格×100を10000g基準価格として登録。実売パックではない"
+        }
+      ]
+    },
+    {
+      "material_id": "cantaloupe_raw",
+      "name": "メロン　露地メロン　赤肉種　生",
+      "category": "fruit",
+      "variant": "cantaloupe",
+      "purchase_food_code": "07174",
+      "edible_ratio": 0.55,
+      "edible_basis": "文科省 食品番号07174 メロン　露地メロン　赤肉種　生 廃棄率45%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1563",
+          "expected_name": "メロン",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "小売統計を優先し、欠損時は家計平均で補完。追加調理なし・重量変化なしを仮定 / 統計品目を採用した品種の代理価格に使用。地域差・品種差・購入時期差は未補正"
+        },
+        {
+          "source_id": "household-prices",
+          "quote_code": "310",
+          "expected_name": "メロン",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "小売統計を優先し、欠損時は家計平均で補完。追加調理なし・重量変化なしを仮定 / 統計品目を採用した品種の代理価格に使用。地域差・品種差・購入時期差は未補正 / 小売物価統計の東京都区部価格が欠損したため家計調査の全国・二人以上世帯の平均価格で補完 / 公表平均価格の小数円を保つため100g価格×100を10000g基準価格として登録。実売パックではない"
+        }
+      ]
+    },
+    {
+      "material_id": "chicken_breast_raw",
+      "name": "鶏むね・皮なし生",
+      "category": "poultry",
+      "variant": "鶏むね・皮なし",
+      "purchase_food_code": "11220",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号11220 ＜鳥肉類＞　にわとり　［若どり・主品目］　むね　皮なし　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "222",
+          "expected_name": "鶏肉",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "鶏肉全般の家計平均を胸肉の代理価格にする。骨付き等の混在や部位差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "beef_imported_rib_raw",
+      "name": "輸入牛リブロース・脂身つき生",
+      "category": "beef",
+      "variant": "輸入牛リブロース",
+      "purchase_food_code": "11067",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号11067 ＜畜肉類＞　うし　［輸入牛肉］　リブロース　脂身つき　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1203",
+          "expected_name": "牛肉(輸入品)",
+          "quote_unit": "100g",
+          "unit_type": "gram",
+          "unit_quantity": 100.0,
+          "unit_weight_g": null,
+          "notes": "輸入牛肉の統計銘柄をリブロースの代理価格に使用。銘柄の部位差は未補正"
+        },
+        {
+          "source_id": "household-prices",
+          "quote_code": "220",
+          "expected_name": "牛肉",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "欠損時に牛肉全般の家計平均で近似。国産/輸入・部位の構成差あり"
+        }
+      ]
+    },
+    {
+      "material_id": "pork_loin_raw",
+      "name": "豚ロース・脂身つき生",
+      "category": "pork",
+      "variant": "豚ロース・輸入価格",
+      "purchase_food_code": "11123",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号11123 ＜畜肉類＞　ぶた　［大型種肉］　ロース　脂身つき　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1214",
+          "expected_name": "豚肉(輸入品，ロース)",
+          "quote_unit": "100g",
+          "unit_type": "gram",
+          "unit_quantity": 100.0,
+          "unit_weight_g": null,
+          "notes": "輸入豚ロース価格を使用。実際の産地はMLでは不明"
+        },
+        {
+          "source_id": "household-prices",
+          "quote_code": "221",
+          "expected_name": "豚肉",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "欠損時に豚肉全般の家計平均を代理価格として使用"
+        }
+      ]
+    },
+    {
+      "material_id": "salmon_cut_raw",
+      "name": "さけ類切り身・生",
+      "category": "fish",
+      "variant": "さけ類切り身",
+      "purchase_food_code": "10134",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号10134 ＜魚類＞　（さけ・ます類）　しろさけ　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "176",
+          "expected_name": "さけ",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "統計の魚種・形態の混在を、切り身購入・しろさけの歩留まりで近似。魚種を断定しない"
+        }
+      ]
+    },
+    {
+      "material_id": "fish_other_cut_raw",
+      "name": "他の鮮魚・切り身の代理・生",
+      "category": "fish",
+      "variant": "他の鮮魚・切り身の代理",
+      "purchase_food_code": "10134",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号10134 ＜魚類＞　（さけ・ます類）　しろさけ　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "189",
+          "expected_name": "他の鮮魚",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "統計の魚種・形態の混在を、切り身購入・しろさけの歩留まりで近似。魚種を断定しない"
+        }
+      ]
+    },
+    {
+      "material_id": "egg_whole_raw",
+      "name": "鶏卵・殻つき購入",
+      "category": "egg",
+      "variant": "通常鶏卵",
+      "purchase_food_code": "12004",
+      "edible_ratio": 0.86,
+      "edible_basis": "文科省 食品番号12004 鶏卵　全卵　生 廃棄率14%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "238",
+          "expected_name": "卵",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "分類コード238と結果表1.4.3を対応。卵全般の平均価格を殻つき鶏卵購入重量の代理に使用"
+        }
+      ]
+    },
+    {
+      "material_id": "cauliflower_raw",
+      "name": "カリフラワー　花序　生",
+      "category": "vegetable",
+      "variant": "花序",
+      "purchase_food_code": "06054",
+      "edible_ratio": 0.5,
+      "edible_basis": "文科省 食品番号06054 カリフラワー　花序　生 廃棄率50%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "249",
+          "expected_name": "他の葉茎菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。花序固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "brussels_sprouts_raw",
+      "name": "めキャベツ　結球葉　生",
+      "category": "vegetable",
+      "variant": "芽キャベツ",
+      "purchase_food_code": "06283",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号06283 めキャベツ　結球葉　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "249",
+          "expected_name": "他の葉茎菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。芽キャベツ固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "arugula_raw",
+      "name": "ルッコラ　葉　生",
+      "category": "vegetable",
+      "variant": "ルッコラ",
+      "purchase_food_code": "06319",
+      "edible_ratio": 0.98,
+      "edible_basis": "文科省 食品番号06319 ルッコラ　葉　生 廃棄率2%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "249",
+          "expected_name": "他の葉茎菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。ルッコラ固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "kale_raw",
+      "name": "ケール　葉　生",
+      "category": "vegetable",
+      "variant": "ケール",
+      "purchase_food_code": "06080",
+      "edible_ratio": 0.97,
+      "edible_basis": "文科省 食品番号06080 ケール　葉　生 廃棄率3%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "249",
+          "expected_name": "他の葉茎菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。ケール固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "chard_raw",
+      "name": "ふだんそう　葉　生",
+      "category": "vegetable",
+      "variant": "ふだんそう",
+      "purchase_food_code": "06261",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号06261 ふだんそう　葉　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "249",
+          "expected_name": "他の葉茎菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。ふだんそう固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "mustard_greens_raw",
+      "name": "からしな　葉　生",
+      "category": "vegetable",
+      "variant": "からし菜",
+      "purchase_food_code": "06052",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号06052 からしな　葉　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "249",
+          "expected_name": "他の葉茎菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。からし菜固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "cherry_tomato_raw",
+      "name": "（トマト類）　赤色ミニトマト　果実　生",
+      "category": "vegetable",
+      "variant": "ミニトマト",
+      "purchase_food_code": "06183",
+      "edible_ratio": 0.98,
+      "edible_basis": "文科省 食品番号06183 （トマト類）　赤色ミニトマト　果実　生 廃棄率2%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "264",
+          "expected_name": "トマト",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。ミニトマト固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "bell_pepper_red_raw",
+      "name": "（ピーマン類）　赤ピーマン　果実　生",
+      "category": "vegetable",
+      "variant": "赤パプリカ",
+      "purchase_food_code": "06247",
+      "edible_ratio": 0.9,
+      "edible_basis": "文科省 食品番号06247 （ピーマン類）　赤ピーマン　果実　生 廃棄率10%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "265",
+          "expected_name": "ピーマン",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。赤パプリカ固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "mushroom_raw",
+      "name": "マッシュルーム　生",
+      "category": "vegetable",
+      "variant": "マッシュルーム",
+      "purchase_food_code": "08031",
+      "edible_ratio": 0.95,
+      "edible_basis": "文科省 食品番号08031 マッシュルーム　生 廃棄率5%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "267",
+          "expected_name": "他のきのこ",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。マッシュルーム固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "corn_raw",
+      "name": "（とうもろこし類）　スイートコーン　未熟種子　生",
+      "category": "vegetable",
+      "variant": "とうもろこし",
+      "purchase_food_code": "06175",
+      "edible_ratio": 0.5,
+      "edible_basis": "文科省 食品番号06175 （とうもろこし類）　スイートコーン　未熟種子　生 廃棄率50%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "269",
+          "expected_name": "他の野菜のその他",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。とうもろこし固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "zucchini_raw",
+      "name": "ズッキーニ　果実　生",
+      "category": "vegetable",
+      "variant": "ズッキーニ",
+      "purchase_food_code": "06116",
+      "edible_ratio": 0.96,
+      "edible_basis": "文科省 食品番号06116 ズッキーニ　果実　生 廃棄率4%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "269",
+          "expected_name": "他の野菜のその他",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。ズッキーニ固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "radish_raw",
+      "name": "はつかだいこん　根　生",
+      "category": "vegetable",
+      "variant": "はつかだいこん",
+      "purchase_food_code": "06240",
+      "edible_ratio": 0.75,
+      "edible_basis": "文科省 食品番号06240 はつかだいこん　根　生 廃棄率25%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "259",
+          "expected_name": "他の根菜",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。はつかだいこん固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "blueberry_raw",
+      "name": "ブルーベリー　生",
+      "category": "fruit",
+      "variant": "ブルーベリーの代理",
+      "purchase_food_code": "07124",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号07124 ブルーベリー　生 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "313",
+          "expected_name": "他の果物",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "家計調査の分類表の範囲に基づく代理品目。ブルーベリーの代理固有の価格ではなく広い分類の平均"
+        }
+      ]
+    },
+    {
+      "material_id": "rice_brown_raw",
+      "name": "玄米・乾燥",
+      "category": "rice",
+      "variant": "玄米",
+      "purchase_food_code": "01080",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01080 こめ　［水稲穀粒］　玄米 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "102",
+          "expected_name": "米",
+          "quote_unit": "100000g",
+          "unit_type": "gram",
+          "unit_quantity": 100000.0,
+          "unit_weight_g": null,
+          "notes": "米全体の家計平均を玄米の代理価格に使用。玄米固有価格ではなく、精白米の小売銘柄とは別区分"
+        }
+      ]
+    },
+    {
+      "material_id": "almond_purchased",
+      "name": "いりアーモンド・無塩購入",
+      "category": "nuts",
+      "variant": "アーモンド",
+      "purchase_food_code": "05040",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号05040 アーモンド　いり　無塩 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1594",
+          "expected_name": "ナッツ",
+          "quote_unit": "100g",
+          "unit_type": "gram",
+          "unit_quantity": 100.0,
+          "unit_weight_g": null,
+          "notes": "ナッツの小売銘柄をアーモンドの代理価格に使用。種類・調味の構成差は未補正"
+        }
+      ]
+    },
+    {
+      "material_id": "wheat_flour_weak",
+      "name": "薄力小麦粉",
+      "category": "wheat_flour",
+      "variant": "薄力小麦粉",
+      "purchase_food_code": "01015",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01015 こむぎ　［小麦粉］　薄力粉　1等 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1071",
+          "expected_name": "小麦粉",
+          "quote_unit": "1袋･1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "小麦粉の小売銘柄を薄力粉の代表価格として使用"
+        }
+      ]
+    },
+    {
+      "material_id": "wheat_flour_mixed",
+      "name": "小麦粉・種類混合",
+      "category": "wheat_flour",
+      "variant": "小麦粉・種類混合",
+      "purchase_food_code": "01018",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01018 こむぎ　［小麦粉］　中力粉　1等 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "140",
+          "expected_name": "小麦粉",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "分類140は薄力・中力・強力を含む混合平均。強力粉固有価格とは扱わない"
+        }
+      ]
+    },
+    {
+      "material_id": "wheat_grain_raw",
+      "name": "小麦粒・乾燥",
+      "category": "whole_grain",
+      "variant": "小麦粒・乾燥",
+      "purchase_food_code": "01012",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01012 こむぎ　［玄穀］　国産　普通 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "160",
+          "expected_name": "他の穀類のその他",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "分類160は小麦等を含む他の穀類全体。小麦粉とは別の代理価格"
+        }
+      ]
+    },
+    {
+      "material_id": "millet_grain_raw",
+      "name": "きび・乾燥（ミレット代理）",
+      "category": "whole_grain",
+      "variant": "きび・乾燥（ミレット代理）",
+      "purchase_food_code": "01011",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01011 きび　精白粒 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "160",
+          "expected_name": "他の穀類のその他",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "分類160はきび等を含む。小麦粒と価格の出典は共通だが材料の種類は別に保持"
+        }
+      ]
+    },
+    {
+      "material_id": "quinoa_raw",
+      "name": "キヌア・乾燥",
+      "category": "whole_grain",
+      "variant": "キヌア・乾燥",
+      "purchase_food_code": "01167",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01167 キヌア　玄穀 廃棄率0%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": []
+    },
+    {
+      "material_id": "potato_peeled_raw",
+      "name": "じゃがいも・皮なし生",
+      "category": "vegetable",
+      "variant": "じゃがいも",
+      "purchase_food_code": "02017",
+      "edible_ratio": 0.9,
+      "edible_basis": "文科省 食品番号02017 ＜いも類＞　じゃがいも　塊茎　皮なし　生 廃棄率10%。統計の購入形態にも同じ廃棄率を仮定。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1412",
+          "expected_name": "じゃがいも",
+          "quote_unit": "1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "じゃがいもの小売価格を採用"
+        }
+      ]
+    },
+    {
+      "material_id": "wheat_flour_bread",
+      "name": "強力小麦粉・小麦粉平均で近似",
+      "category": "wheat_flour",
+      "variant": "強力粉",
+      "purchase_food_code": "01020",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号01020 強力粉1等 廃棄率0%。可食部割合1。",
+      "assumptions": [
+        "採用した統計の銘柄・地域・時期と実際の商品との差は未補正。代理価格として使用。"
+      ],
+      "quotes": [
+        {
+          "source_id": "household-prices",
+          "quote_code": "140",
+          "expected_name": "小麦粉",
+          "quote_unit": "10000g",
+          "unit_type": "gram",
+          "unit_quantity": 10000.0,
+          "unit_weight_g": null,
+          "notes": "強力粉専用の統計価格がないため、薄力・中力・強力を含む家計平均を代理にする。薄力粉の小売単価と同一視しない。"
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "material_id": "broccoli_boiled",
+      "name": "ブロッコリー・ゆで",
+      "parent_id": "broccoli_raw",
+      "yield_ratio": 1.11,
+      "yield_basis": "文科省 第1章 表12 食品番号06264 重量変化率 111%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "carrot_boiled",
+      "name": "にんじん・皮つきゆで",
+      "parent_id": "carrot_raw",
+      "yield_ratio": 0.9,
+      "yield_basis": "文科省 第1章 表12 食品番号06213 重量変化率 90%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "sweet_potato_steamed",
+      "name": "さつまいも・皮つき蒸し",
+      "parent_id": "sweet_potato_raw",
+      "yield_ratio": 0.99,
+      "yield_basis": "文科省 第1章 表12 食品番号02046 重量変化率 99%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "squash_boiled",
+      "name": "西洋かぼちゃ・ゆで",
+      "parent_id": "squash_raw",
+      "yield_ratio": 0.98,
+      "yield_basis": "文科省 第1章 表12 食品番号06049 重量変化率 98%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "sausage_grilled",
+      "name": "ウインナー・焼き",
+      "parent_id": "sausage_purchased",
+      "yield_ratio": 0.93,
+      "yield_basis": "文科省 第1章 表12 食品番号11307 重量変化率 93%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "chicken_thigh_grilled",
+      "name": "鶏もも・皮つき焼き",
+      "parent_id": "chicken_thigh_raw",
+      "yield_ratio": 0.61,
+      "yield_basis": "文科省 第1章 表12 食品番号11222 重量変化率 61%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "white_rice_cooked",
+      "name": "精白米ごはん",
+      "parent_id": "rice_white_raw",
+      "yield_ratio": 2.1,
+      "yield_basis": "文科省 第1章 表12 食品番号01088 重量変化率 210%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "green_beans_boiled",
+      "name": "さやいんげん・ゆで",
+      "parent_id": "green_beans_raw",
+      "yield_ratio": 0.94,
+      "yield_basis": "文科省 第1章 表12 食品番号06011 重量変化率 94%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "eggplant_boiled",
+      "name": "なす・ゆで",
+      "parent_id": "eggplant_raw",
+      "yield_ratio": 1.0,
+      "yield_basis": "文科省 第1章 表12 食品番号06192 重量変化率100%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "bacon_grilled",
+      "name": "ばらベーコン・焼き",
+      "parent_id": "bacon_purchased",
+      "yield_ratio": 0.65,
+      "yield_basis": "文科省 第1章 表12 食品番号11315 重量変化率 65%（調理前可食部基準）",
+      "assumptions": [
+        "調理法が異なる場合の歩留まり差は未補正"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "chicken_breast_grilled",
+      "name": "鶏むね・皮なし焼き",
+      "parent_id": "chicken_breast_raw",
+      "yield_ratio": 0.61,
+      "yield_basis": "文科省 第1章表12 食品番号11288 重量変化率61%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "beef_rib_grilled",
+      "name": "輸入牛リブロース・焼き",
+      "parent_id": "beef_imported_rib_raw",
+      "yield_ratio": 0.72,
+      "yield_basis": "文科省 第1章表12 食品番号11268 重量変化率72%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "pork_loin_grilled",
+      "name": "豚ロース・焼き",
+      "parent_id": "pork_loin_raw",
+      "yield_ratio": 0.72,
+      "yield_basis": "文科省 第1章表12 食品番号11124 重量変化率72%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "salmon_cut_grilled",
+      "name": "さけ類切り身・焼き",
+      "parent_id": "salmon_cut_raw",
+      "yield_ratio": 0.75,
+      "yield_basis": "文科省 第1章表12 食品番号10136 しろさけ焼き75%を代理歩留まりに使用",
+      "assumptions": [
+        "実際の魚種・焼き加減は不明"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "fish_other_cut_grilled",
+      "name": "他の鮮魚・切り身の代理・焼き",
+      "parent_id": "fish_other_cut_raw",
+      "yield_ratio": 0.75,
+      "yield_basis": "文科省 第1章表12 食品番号10136 しろさけ焼き75%を代理歩留まりに使用",
+      "assumptions": [
+        "実際の魚種・焼き加減は不明"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "egg_whole_boiled",
+      "name": "全卵・ゆで",
+      "parent_id": "egg_whole_raw",
+      "yield_ratio": 0.997,
+      "yield_basis": "文科省 第1章表12 食品番号12005 重量変化率99.7%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "egg_white_boiled",
+      "name": "卵白・ゆで",
+      "parent_id": "egg_whole_boiled",
+      "yield_ratio": 0.69,
+      "yield_basis": "文科省 第3章12卵類：ゆで全卵可食部の卵黄:卵白=31:69",
+      "assumptions": [
+        "卵白に必要な全卵の費用を全額負担。残る卵黄を他料理と費用按分しない"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "cauliflower_boiled",
+      "name": "カリフラワー・ゆで",
+      "parent_id": "cauliflower_raw",
+      "yield_ratio": 0.99,
+      "yield_basis": "文科省 第1章表12 食品番号06055 重量変化率99%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "brussels_sprouts_boiled",
+      "name": "芽キャベツ・ゆで",
+      "parent_id": "brussels_sprouts_raw",
+      "yield_ratio": 1.0,
+      "yield_basis": "文科省 第1章表12 食品番号06284 重量変化率100%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "mushroom_boiled",
+      "name": "マッシュルーム・ゆで",
+      "parent_id": "mushroom_raw",
+      "yield_ratio": 0.69,
+      "yield_basis": "文科省 第1章表12 食品番号08032 重量変化率69%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "corn_boiled",
+      "name": "とうもろこし・ゆで可食種子",
+      "parent_id": "corn_raw",
+      "yield_ratio": 1.1,
+      "yield_basis": "文科省 第1章表12 食品番号06176 重量変化率110%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "brown_rice_cooked",
+      "name": "玄米ごはん",
+      "parent_id": "rice_brown_raw",
+      "yield_ratio": 2.1,
+      "yield_basis": "文科省 第1章表12 食品番号01085 重量変化率210%",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "wheat_berry_cooked",
+      "name": "wheat_berry・調理後",
+      "parent_id": "wheat_grain_raw",
+      "yield_ratio": null,
+      "yield_basis": "調理後/乾燥可食部の重量変化比が未確認。小麦粉・精白米の比率を流用しない",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "millet_cooked",
+      "name": "millet・調理後",
+      "parent_id": "millet_grain_raw",
+      "yield_ratio": null,
+      "yield_basis": "調理後/乾燥可食部の重量変化比が未確認。小麦粉・精白米の比率を流用しない",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "quinoa_cooked",
+      "name": "quinoa・調理後",
+      "parent_id": "quinoa_raw",
+      "yield_ratio": null,
+      "yield_basis": "調理後/乾燥可食部の重量変化比が未確認。小麦粉・精白米の比率を流用しない",
+      "assumptions": [],
+      "omitted_components": []
+    },
+    {
+      "material_id": "potato_heated",
+      "name": "じゃがいも・加熱",
+      "parent_id": "potato_peeled_raw",
+      "yield_ratio": 0.93,
+      "yield_basis": "文科省 第1章表12 食品番号02066 電子レンジ93%をローストの代理歩留まりに使用",
+      "assumptions": [
+        "ロースト固有の歩留まりではない"
+      ],
+      "omitted_components": []
+    },
+    {
+      "material_id": "roasted_potato_base",
+      "name": "ローストポテト・いも分のみ",
+      "parent_id": "potato_heated",
+      "yield_ratio": 1.0,
+      "yield_basis": "いも成分への配分後に追加の重量補正をしない（比率1）",
+      "assumptions": [
+        "入力重量をいも分の可食部重量と仮定"
+      ],
+      "omitted_components": [
+        "油・調味料の配合と費用（C06）"
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "ingredient_id": "egg_whites",
+      "material_id": "egg_white_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "chicken",
+      "material_id": "chicken_breast_grilled",
+      "notes": "部位を識別しないchickenは胸肉・皮なし焼きと仮定。腿肉の価格区分とは分ける",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "scrambled_eggs",
+      "material_id": null,
+      "notes": "卵・乳・油等の標準配合と歩留まりをC06で決定",
+      "deferred_kind": "recipe"
+    },
+    {
+      "ingredient_id": "broccoli",
+      "material_id": "broccoli_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "cauliflower",
+      "material_id": "cauliflower_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "fish",
+      "material_id": "fish_other_cut_grilled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "cheese_pizza",
+      "material_id": null,
+      "notes": "生地・チーズ・ソース等の標準配合をC06で決定",
+      "deferred_kind": "recipe"
+    },
+    {
+      "ingredient_id": "berries",
+      "material_id": "blueberry_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "carrot",
+      "material_id": "carrot_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "salmon",
+      "material_id": "salmon_cut_grilled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "sweet_potato",
+      "material_id": "sweet_potato_steamed",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "caesar_salad",
+      "material_id": null,
+      "notes": "野菜・ドレッシング・具材の標準配合をC06で決定",
+      "deferred_kind": "recipe"
+    },
+    {
+      "ingredient_id": "cherry_tomatoes",
+      "material_id": "cherry_tomato_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "beef",
+      "material_id": "beef_rib_grilled",
+      "notes": "beefとsteakを同じ代表購入部位へ統合。実際の部位・焼き加減は不明",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "pork",
+      "material_id": "pork_loin_grilled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "squash",
+      "material_id": "squash_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "pineapple",
+      "material_id": "pineapple_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "apple",
+      "material_id": "apple_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "watermelon",
+      "material_id": "watermelon_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "mixed_greens",
+      "material_id": null,
+      "notes": "葉菜の構成比をC06の複合材料として定義",
+      "deferred_kind": "recipe"
+    },
+    {
+      "ingredient_id": "roasted_potatoes",
+      "material_id": "roasted_potato_base",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "brussels_sprouts",
+      "material_id": "brussels_sprouts_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "cantaloupe",
+      "material_id": "cantaloupe_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "arugula",
+      "material_id": "arugula_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "grapes",
+      "material_id": "grapes_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "spinach_raw",
+      "material_id": "spinach_raw_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "sausage",
+      "material_id": "sausage_grilled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "chicken_thighs",
+      "material_id": "chicken_thigh_grilled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "corn_on_the_cob",
+      "material_id": "corn_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "olives",
+      "material_id": null,
+      "notes": "オリーブ塩漬けの購入価格・排液/種除去後重量の根拠を追加する",
+      "deferred_kind": "source"
+    },
+    {
+      "ingredient_id": "steak",
+      "material_id": "beef_rib_grilled",
+      "notes": "beefとsteakを同じ代表購入部位へ統合。実際の部位・焼き加減は不明",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "pizza",
+      "material_id": null,
+      "notes": "生地・トッピング等の標準配合をC06で決定",
+      "deferred_kind": "recipe"
+    },
+    {
+      "ingredient_id": "wheat_berry",
+      "material_id": "wheat_berry_cooked",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "white_rice",
+      "material_id": "white_rice_cooked",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "almonds",
+      "material_id": "almond_purchased",
+      "notes": "市販のいりアーモンドを購入し追加調理しない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "cucumbers",
+      "material_id": "cucumbers_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "green_beans",
+      "material_id": "green_beans_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "yam",
+      "material_id": null,
+      "notes": "ヤムの種・調理状態を特定して対応する購入材料と歩留まりを決める。日本のながいも等へ自動置換しない",
+      "deferred_kind": "identity"
+    },
+    {
+      "ingredient_id": "tofu",
+      "material_id": "tofu_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "eggplant",
+      "material_id": "eggplant_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "quinoa",
+      "material_id": "quinoa_cooked",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "bacon",
+      "material_id": "bacon_grilled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "bell_peppers",
+      "material_id": "bell_pepper_red_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "mushroom",
+      "material_id": "mushroom_boiled",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "lettuce",
+      "material_id": "lettuce_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "brown_rice",
+      "material_id": "brown_rice_cooked",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "zucchini",
+      "material_id": "zucchini_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "kale",
+      "material_id": "kale_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "chard",
+      "material_id": "chard_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "tomatoes",
+      "material_id": "tomatoes_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "mustard_greens",
+      "material_id": "mustard_greens_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "millet",
+      "material_id": "millet_cooked",
+      "notes": "ML材料の部位・品種・調理状態はこの価格経路を代表値として使用",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "radishes",
+      "material_id": "radish_raw",
+      "notes": "生の可食部として使用。分類全体の代理価格であり品種固有価格ではない",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "cabbage",
+      "material_id": "cabbage_raw",
+      "notes": "追加調理せず可食部を使用する仮定。調理重量変化比1",
+      "deferred_kind": null
+    },
+    {
+      "ingredient_id": "vinaigrette",
+      "material_id": null,
+      "notes": "油・酢等の標準配合または密度付き購入品の根拠をC06で決定",
+      "deferred_kind": "recipe"
+    }
+  ]
+}
