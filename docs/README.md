@@ -19,7 +19,7 @@
 | --- | --- |
 | [A: Android・UI・育成](owners/A-android.md) | 画面、撮影、通信、Room/DataStore、個人別基準・集計・予算、育成・保存 |
 | [B: 機械学習](owners/B-ml.md) | データ、モデル、学習、推論、評価 |
-| [C: 内部処理・バックエンド・DB](owners/C-internal.md) | Pythonサーバー、SQLite、栄養・材料費計算、推薦、AI統合 |
+| [C: 内部処理・バックエンド・DB](owners/C-internal.md) | サーバー実装10タスク、依存関係・完了条件、Android/ML/docsとの照合結果 |
 
 ## 担当間の共通仕様
 
