@@ -1,1 +1,1 @@
-"""担当C: Python標準sqlite3を使用。接続・DDL・取込は未実装。"""
+"""Python標準sqlite3による共通マスター。DDLはschema.sql、生成はinitialization。"""

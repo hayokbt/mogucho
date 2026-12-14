@@ -21,6 +21,19 @@ AがRoom7テーブル・DataStore・ViewModelを実装し、プロフィール�
 
 保存確認用サンプルも実データとして集計・育成へ反映し、サンプル表示を残します。API・実撮影・推薦の実データ接続は今後行います。
 
+## 2026-12-14: C01/C02のサーバー基盤
+
+API型・共通エラー・JSON例とSQLite9テーブル・初期化/CSV取込・接続/検索を実装しました。
+
+- 19栄養項目はnullable、欠損と0を区別し、非負の有限値だけを受け付ける。金額はAndroid Intと同じ0〜2,147,483,647円。
+- 推薦入力の`partial_nutrients`を任意配列として追加。未設定の予算は0に変換せず、`budget_yen`は必須。`nutrition_data_version`は今回追加しない。
+- 画像上限の定義は10MB＝10,000,000バイト。実画像の受信・検査はC08。最大3品/3候補を型で制限。
+- healthは`scaffold`・`degraded`・`ok`。DBの準備はversion 1・識別子・9テーブル・列/FKで判定し、マスターの業務上の充足は保証しない。
+- DB初期化は新規パス専用で上書き不可。DDLと任意CSVを同一トランザクションで確定し、失敗時は今回のDBを除去する。CSV空欄はNULL。
+- APIの公開はhealthのみ。型はOpenAPI componentsへ先行掲載し、業務処理・ML・Android通信は後続で接続する。
+
+詳細は[API契約](contracts/api.md)・[データ契約](contracts/data.md)・[サーバーREADME](../server-side/README.md)を参照してください。
+
 ## 初期構成作成時の選択
 
 | 項目 | 選択・根拠 |
@@ -50,8 +63,8 @@ AがRoom7テーブル・DataStore・ViewModelを実装し、プロフィール�
 | C | 価格の出典・地域・税込条件・更新・係数、料理マスター | 未決 |
 | C | 推薦評価関数・候補なし・欠損・同点順位 | 未決 |
 | A | Room Entity・DAO・Repository、端末DB初期化・移行 | version 1で保存/編集/削除を実装済み。将来の変更時はMigrationが必要 |
-| C | サーバーSQL/Pydantic詳細・初期化・移行・起動失敗 | 未決 |
-| A / C | 部分栄養の推薦への伝達、`partial_nutrients`・`nutrition_data_version`の採否 | 未決 |
+| C | サーバーSQL/Pydantic詳細・初期化・移行・起動失敗 | C01/C02の型・共通エラー・DB初期化/接続/検索を実装済み。将来の移行・ML起動処理は後続 |
+| A / C | 部分栄養の推薦への伝達、`partial_nutrients`・`nutrition_data_version`の採否 | C01で任意の`partial_nutrients`を実装。Aの送信側と推薦への接続は後続。版フィールドは未追加 |
 | 全員 | API JSON・null・単位・材料IDの詳細確定と変更手順 | 詳細未決、基本案はcontracts参照 |
 | 全員 | テスト数値目標・MVP・結合手順・発表デモ | 未決 |
 

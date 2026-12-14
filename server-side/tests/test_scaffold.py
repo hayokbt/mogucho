@@ -1,40 +1,43 @@
-"""担当C: 起動・未準備状態・公開ルートを確認する。業務機能のテストではない。"""
-
+"""DB/モデル未準備でも起動し、業務ルートをまだ公開しない。"""
 import pytest
-from fastapi.testclient import TestClient
-
-from app.main import app
 
 
-def test_health_reports_scaffold_without_model_or_database():
-    with TestClient(app) as client:
-        response = client.get("/api/v1/health")
+def test_health_reports_scaffold_without_model_or_database(client):
+    response = client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json() == {
-        "status": "scaffold",
-        "model_loaded": False,
-        "database_ready": False,
-        "model_version": None,
+        "status": "scaffold", "model_loaded": False,
+        "database_ready": False, "model_version": None,
     }
 
 
-def test_documentation_and_openapi_are_available():
-    with TestClient(app) as client:
-        assert client.get("/docs").status_code == 200
-        assert client.get("/redoc").status_code == 200
-        response = client.get("/openapi.json")
-    assert response.status_code == 200
-    assert set(response.json()["paths"]) == {"/api/v1/health"}
+def test_documentation_and_contract_components_are_available(client):
+    assert client.get("/docs").status_code == 200
+    assert client.get("/redoc").status_code == 200
+    schema = client.get("/openapi.json").json()
+    assert set(schema["paths"]) == {"/api/v1/health"}
+    assert {"MealAnalysisResponse", "RecommendationRequest", "RecommendationResponse",
+            "RecipeDetailResponse", "ErrorResponse", "Nutrition"} <= schema["components"]["schemas"].keys()
+    # components内の参照をすべて辿れる（未公開ルートの型も含む）。
+    def check(value):
+        if isinstance(value, dict):
+            if "$ref" in value:
+                ref = value["$ref"]
+                assert ref.startswith("#/components/schemas/")
+                assert ref.rsplit("/", 1)[1] in schema["components"]["schemas"]
+            for item in value.values():
+                check(item)
+        elif isinstance(value, list):
+            for item in value:
+                check(item)
+    check(schema)
 
 
-@pytest.mark.parametrize(
-    ("method", "path"),
-    [
-        ("POST", "/api/v1/meals/analyze"),
-        ("POST", "/api/v1/recommendations"),
-        ("GET", "/api/v1/recipes/recipe_001"),
-    ],
-)
-def test_unimplemented_features_are_not_exposed(method, path):
-    with TestClient(app) as client:
-        assert client.request(method, path).status_code == 404
+@pytest.mark.parametrize(("method", "path"), [
+    ("POST", "/api/v1/meals/analyze"), ("POST", "/api/v1/recommendations"),
+    ("GET", "/api/v1/recipes/recipe_001"),
+])
+def test_unimplemented_features_return_common_not_found(client, method, path):
+    response = client.request(method, path)
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"

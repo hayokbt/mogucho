@@ -55,7 +55,9 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 {"status":"scaffold","model_loaded":false,"database_ready":false,"model_version":null}
 ```
 
-解析・推薦・料理詳細は作業ファイルだけを用意しており、HTTPルートは未登録です。現段階でアクセスすると404になります。ダミーの解析結果や推薦結果は返しません。
+解析・推薦・料理詳細はPydantic型とJSON例を実装済みで、HTTPルートは未登録です。型は`/openapi.json`の`components.schemas`から確認でき、未登録ルートは共通JSONの404を返します。
+
+`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると9テーブルのDBを新規作成できます。初期seedは空で、既存DBは上書きしません。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル・マスター・計算処理は後続タスクです。[サーバーの手順](server-side/README.md)を参照してください。
 
 ## Androidをビルドする
 

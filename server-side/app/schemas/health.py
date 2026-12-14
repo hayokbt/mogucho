@@ -1,12 +1,23 @@
-"""担当C: 起動確認用の暫定応答。業務API実装時に状態一覧をAと合意する。"""
+"""プロセスと依存データの準備状態。"""
+from typing import Literal, Self
 
-from typing import Literal
+from pydantic import model_validator
 
-from pydantic import BaseModel
+from app.schemas.common import ContractModel, NonEmptyString
 
 
-class HealthResponse(BaseModel):
-    status: Literal["scaffold"]
+class HealthResponse(ContractModel):
+    status: Literal["scaffold", "degraded", "ok"]
     model_loaded: bool
     database_ready: bool
-    model_version: str | None
+    model_version: NonEmptyString | None
+
+    @model_validator(mode="after")
+    def consistent_readiness(self) -> Self:
+        if self.model_loaded != (self.model_version is not None):
+            raise ValueError("モデルの読込状態と版が一致しません")
+        expected = "ok" if self.model_loaded and self.database_ready else (
+            "degraded" if self.model_loaded or self.database_ready else "scaffold")
+        if self.status != expected:
+            raise ValueError("statusとモデル/DBの準備状態が一致しません")
+        return self

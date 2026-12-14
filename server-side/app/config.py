@@ -1,7 +1,26 @@
-"""担当C: 実装予定。
+"""サーバー設定。相対の環境変数パスはserver-side/から解決する。"""
+from dataclasses import dataclass
+import os
+from pathlib import Path
 
-DB・モデルパス、モデル版、画像上限などの設定読込を実装する。
-端末ごとの設定や絶対パスをGitに固定しない。
-現時点は未使用。起動に.envやDB、モデルは不要。
-機能コードはまだ実装しない。
-"""
+SERVER_ROOT = Path(__file__).resolve().parent.parent
+MAX_IMAGE_BYTES = 10_000_000  # 10MB（十進）。実際の画像受信はC08で実装。
+
+
+def _path(value: str) -> Path:
+    path = Path(value).expanduser()
+    return (path if path.is_absolute() else SERVER_ROOT / path).resolve()
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_path: Path = SERVER_ROOT / "data" / "food_master.db"
+    model_directory: Path | None = None
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        model = os.environ.get("MOGUCHO_MODEL_DIR")
+        return cls(
+            database_path=_path(os.environ.get("MOGUCHO_DB_PATH", "data/food_master.db")),
+            model_directory=_path(model) if model else None,
+        )
