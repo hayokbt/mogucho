@@ -22,14 +22,13 @@ import java.time.LocalDate
 
 
 @Composable
-internal fun MealEditScreen(meal: StoredMeal, onBack: () -> Unit, onSave: (String, String, Int, Long) -> Unit) {
+internal fun MealEditScreen(meal: StoredMeal, onBack: () -> Unit, onSave: (String, String, Long) -> Unit) {
     var name by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.meal.dishName.orEmpty()) }
     var type by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.mealTypeText) }
-    var price by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.meal.priceYen.toString()) }
     var date by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.meal.mealDate) }
     var time by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.timeText) }
     val timestamp = runCatching { JapaneseTime.timestamp(date, time) }.getOrNull()
-    val valid = timestamp != null && price.toIntOrNull()?.let { it >= 0 } == true
+    val valid = timestamp != null
     Column(Modifier.fillMaxSize().imePadding()) {
         PageHeader("記録を編集", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -39,13 +38,10 @@ internal fun MealEditScreen(meal: StoredMeal, onBack: () -> Unit, onSave: (Strin
                     FilterChip(selected = type == item, onClick = { type = item }, label = { Text(item) })
                 }
             }
-            OutlinedTextField(price, { if (it.length <= 8 && it.all(Char::isDigit)) price = it },
-                label = { Text("実費（円）") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth())
             MealDateTimeFields(date, time, { date = it }, { time = it })
             DesignNotice("材料・栄養の解析値は保持します。編集で経験値は増えません。")
         }
-        Box(Modifier.padding(20.dp)) { PrimaryAction("変更を保存", { onSave(name, type, price.toInt(), timestamp!!) }, valid) }
+        Box(Modifier.padding(20.dp)) { PrimaryAction("変更を保存", { onSave(name, type, timestamp!!) }, valid) }
     }
 }
 

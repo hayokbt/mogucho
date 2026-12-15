@@ -2,11 +2,11 @@
 
 要件定義v0.2・基本設計v1.2・役割分担v1.2・環境構築v1.2に基づく開発用プロジェクトです。AはAndroid全般、Bは機械学習、CはPythonサーバー全般を担当します。
 
-2026-12-15に**価格推定・実費/食費・予算管理を廃止**する方針へ変更しました。栄養・食事記録・育成・栄養に基づく推薦は継続します。[変更範囲と3段階の作業](docs/price-budget-removal.md)を参照してください。今回はdocsのみで、Android/サーバーの価格機能はまだ残っています。原本PDFと旧検証結果は履歴です。
+2026-12-15に**価格推定・実費/食費・予算管理を廃止**する方針へ変更しました。栄養・食事記録・育成・栄養に基づく推薦は継続します。[変更範囲と3段階の作業](docs/price-budget-removal.md)を参照してください。第2段階のAndroidは価格/予算を削除済みです。サーバーは第3段階で改修するため、現状は旧価格付き契約です。原本PDFと旧検証結果は履歴です。
 
 **このREADMEと`docs/`のコマンド例は、基本的にLinux／Bash向けです。Windows（PowerShell・コマンドプロンプト）向けのコマンドや手順には、現時点では対応していません。**
 
-変更前の現行Androidは19画面とRoom・DataStoreによる端末内保存を実装済みです。プロフィール・予算・食事の保存/編集/削除、実費・栄養集計、経験値・育成、設定の再起動後の復元に対応しています。撮影・解析・推薦はサンプル表示または未接続で、サンプル食事の保存も実費・栄養・経験値へ反映されます。[Androidの画面・保存の進捗](docs/android-design.md)に範囲を記録しています。FastAPIにはhealth APIがあります。DB・モデル・外部データがなくてもサーバーを起動できます。healthの`status: scaffold`はひな形の稼働を示し、モデル・DBの準備完了を意味しません。
+Androidは16画面と端末内のRoom version 2・DataStore保存を実装済みです。価格/予算/実費を外し、プロフィール・食事保存/編集/削除・栄養集計・経験値/育成・設定の復元を維持しています。旧端末DBから履歴・栄養・XPを引き継ぎます。撮影・解析・推薦・外部URLはサンプル表示または未接続です。[Androidの進捗](docs/android-design.md)と[ビルド/移行手順](device-side/README.md)を参照してください。FastAPIはhealthと旧価格付き料理詳細を公開しています。
 
 ```text
 mogucho/
@@ -61,7 +61,7 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 `server-side/`で`uv run --locked python scripts/init_db.py`を実行すると9テーブルのDBを新規作成できます。初期CSV seedは空で、既存DBは上書きしません。食品・材料・価格の専用取込後、`uv run --locked python scripts/rebuild_recipes.py --require-complete`で標準料理11品の栄養・材料費を生成します。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル統合・画像解析・推薦は後続です。[サーバーの手順](server-side/README.md)を参照してください。
 
-## 現行Androidをビルドする（Android改修前）
+## Androidをビルドする
 
 Android Studioで`device-side/`を開き、SDKとGradle JDKを設定します。Gradle・SDKの版は既存のプロジェクト設定に従います。
 

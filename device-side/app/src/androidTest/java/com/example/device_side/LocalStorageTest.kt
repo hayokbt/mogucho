@@ -30,7 +30,7 @@ class LocalStorageTest {
     }
     @After fun close() { db.close() }
     private suspend fun snapshot() = repo.snapshot.first()!!
-    private fun draft(id: String) = sampleDraft(id, 600, "昼食", JapaneseTime.timestamp("2026-12-13", "12:30"))
+    private fun draft(id: String) = sampleDraft(id, "昼食", JapaneseTime.timestamp("2026-12-13", "12:30"))
 
     @Test fun concurrentDuplicateSaveAwardsOnceAndProfileUpsertKeepsChildren() = runBlocking {
         repo.saveProfile(profile)
@@ -43,13 +43,14 @@ class LocalStorageTest {
         assertEquals(10, data.character!!.logs.sumOf { it.delta })
         assertEquals(26, data.profile.age)
     }
-    @Test fun editingChangesDateAndActualCostWithoutNewXpAndDeleteCascades() = runBlocking {
+    @Test fun editingChangesDateWithoutNewXpAndDeleteCascades() = runBlocking {
         repo.saveProfile(profile)
         val id = repo.saveMeal(draft("edit")).id
-        repo.editMeal(id, "編集後", "夕食", 900, JapaneseTime.timestamp("2026-12-14", "19:00"))
+        repo.editMeal(id, "編集後", "夕食", JapaneseTime.timestamp("2026-12-14", "19:00"))
         val data = snapshot()
         assertEquals("2026-12-14", data.meals.single().meal.mealDate)
-        assertEquals(900, data.meals.single().meal.priceYen)
+        assertEquals("編集後", data.meals.single().meal.dishName)
+        assertEquals(520.0, data.meals.single().nutrition!!.values.energy_kcal!!, 0.0)
         assertEquals(10, data.character!!.logs.sumOf { it.delta })
         repo.deleteMeal(id)
         assertTrue(snapshot().meals.isEmpty())
@@ -70,14 +71,11 @@ class LocalStorageTest {
         try {
             val repository = MealRepository(disk)
             repository.saveProfile(profile)
-            repository.saveBudget(BudgetEntity(perMeal = 0, weekly = 6500, monthly = null))
             repository.saveMeal(draft("persist"))
             disk.close()
             disk = Room.databaseBuilder(context, MealDatabase::class.java, name).build()
             val saved = MealRepository(disk).snapshot.first()!!
             assertEquals(25, saved.profile.age)
-            assertEquals(0, saved.budget!!.perMeal)
-            assertNull(saved.budget!!.monthly)
             assertEquals(1, saved.meals.size)
             assertEquals(10, saved.character!!.logs.sumOf { it.delta })
         } finally { disk.close(); context.deleteDatabase(name) }
@@ -85,7 +83,7 @@ class LocalStorageTest {
     @Test fun missingProfileAndInvalidDataDoNotSave() = runBlocking {
         assertTrue(runCatching { repo.saveMeal(draft("no-profile")) }.isFailure)
         repo.saveProfile(profile)
-        assertTrue(runCatching { repo.saveMeal(draft("bad").let { it.copy(meal = it.meal.copy(priceYen = -1)) }) }.isFailure)
+        assertTrue(runCatching { repo.saveMeal(draft("bad").let { it.copy(meal = it.meal.copy(totalWeightG = -1.0)) }) }.isFailure)
         assertTrue(snapshot().meals.isEmpty())
     }
     @Test fun datastoreSurvivesRecreationAndBundledReferenceLoads() = runBlocking {

@@ -28,10 +28,10 @@ internal fun RecommendationsEmptyScreen(
             Spacer(Modifier.height(22.dp))
             Text("条件に合う候補がありません", fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
-            Text("予算や条件を見直して、もう一度探してみましょう。\n予算を超えた料理は表示しません。",
+            Text("栄養情報や利用できる料理を確認してみましょう。\nこの画面は候補なしのデモ表示です。",
                 color = Muted, fontSize = 12.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
-            PrimaryAction("▣  条件を見直す", onConditions)
+            PrimaryAction("今日の栄養を確認する", onConditions)
         }
         MealBottomBar(MealPage.RecommendationsEmpty, onNavigate, onGrowth)
     }

@@ -51,7 +51,7 @@ internal fun MealHistoryScreen(onMeal: (Long) -> Unit, onCapture: () -> Unit,
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 DesignMetric("推定エネルギー", nutrientTotalText(nutritionSummary(meals)["energy_kcal"]), "kcal", Modifier.weight(1f))
-                DesignMetric("使った実費", money(meals.sumOf { it.meal.priceYen.toLong() }), "実費のみ", Modifier.weight(1f), Mint)
+                DesignMetric("記録した食事", "${meals.size} 食", "保存した記録", Modifier.weight(1f), Mint)
             }
             if (meals.isEmpty()) DesignNotice("この日の記録はありません。")
             meals.forEach { meal ->
@@ -62,7 +62,7 @@ internal fun MealHistoryScreen(onMeal: (Long) -> Unit, onCapture: () -> Unit,
                             Text(meal.displayName, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Label(meal.nutrient("energy_kcal", "kcal") + if (meal.isSample) " · サンプル" else "")
                         }
-                        Text(money(meal.meal.priceYen.toLong()) + " ›")
+                        Text("›")
                     }
                 }
             }

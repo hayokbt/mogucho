@@ -20,8 +20,8 @@ import java.util.UUID
 
 internal enum class MealPage {
     Home, Camera, Confirm, Loading, Result, Failure,
-    History, MealDetail, Budget, Recommendations, RecipeDetail, BudgetUnset, RecommendationsEmpty,
-    Growth, Profile, Nutrition, BudgetSettings, MealEdit, Settings,
+    History, MealDetail, Recommendations, RecipeDetail, RecommendationsEmpty,
+    Growth, Profile, Nutrition, MealEdit, Settings,
 }
 
 private fun pageName(page: MealPage): String = when (page) {
@@ -29,11 +29,11 @@ private fun pageName(page: MealPage): String = when (page) {
     MealPage.Confirm -> "写真確認（デモ）"; MealPage.Loading -> "解析中（デモ）"
     MealPage.Result -> "解析結果（サンプル）"; MealPage.Failure -> "解析失敗（デモ）"
     MealPage.History -> "食事履歴"; MealPage.MealDetail -> "食事詳細"
-    MealPage.Budget -> "食費・予算"; MealPage.Recommendations -> "推薦（サンプル）"
-    MealPage.RecipeDetail -> "料理詳細"; MealPage.BudgetUnset -> "予算未設定（デモ）"
+    MealPage.Recommendations -> "推薦（サンプル）"
+    MealPage.RecipeDetail -> "料理詳細"
     MealPage.RecommendationsEmpty -> "推薦候補なし（デモ）"; MealPage.Growth -> "育成"
     MealPage.Profile -> "プロフィール"; MealPage.Nutrition -> "今日の栄養"
-    MealPage.BudgetSettings -> "予算設定"; MealPage.MealEdit -> "記録編集"; MealPage.Settings -> "アプリ設定"
+    MealPage.MealEdit -> "記録編集"; MealPage.Settings -> "アプリ設定"
 }
 
 /** 保存データと画面をつなぐ。API・撮影は未接続で、解析結果は明示したサンプルのみ。 */
@@ -47,13 +47,10 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
     var selectedMealId by rememberSaveable { mutableStateOf(0L) }
     var selectedRecipeId by rememberSaveable { mutableStateOf("chicken") }
     var analysisId by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
-    var budgetSettingsReturn by rememberSaveable { mutableStateOf(MealPage.Budget) }
-    val onBudgetSettings = { budgetSettingsReturn = page; page = MealPage.BudgetSettings }
     val onGrowth = { page = MealPage.Growth }
     val onNavigate: (MealPage) -> Unit = { page = it }
     val onBack: () -> Unit = {
         page = when (page) {
-            MealPage.BudgetSettings -> budgetSettingsReturn
             MealPage.MealEdit -> MealPage.MealDetail
             MealPage.Settings -> MealPage.Profile
             MealPage.MealDetail -> MealPage.History
@@ -83,8 +80,8 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                         MealPage.Camera -> CameraScreen({ page = MealPage.Home }, { page = MealPage.Confirm })
                         MealPage.Confirm -> ConfirmScreen({ page = MealPage.Camera }, { page = MealPage.Loading })
                         MealPage.Loading -> AnalysisLoadingScreen { page = MealPage.Confirm }
-                        MealPage.Result -> AnalysisResultScreen(onBack, { price, type, timestamp ->
-                            model.saveMeal(sampleDraft(analysisId, price, type, timestamp)) { selectedMealId = it; page = MealPage.History }
+                        MealPage.Result -> AnalysisResultScreen(onBack, { type, timestamp ->
+                            model.saveMeal(sampleDraft(analysisId, type, timestamp)) { selectedMealId = it; page = MealPage.History }
                         })
                         MealPage.Failure -> AnalysisFailureScreen({ page = MealPage.Camera }, { page = MealPage.Home })
                         MealPage.History -> MealHistoryScreen({ selectedMealId = it; page = MealPage.MealDetail }, onSample, onNavigate, onGrowth, state)
@@ -95,24 +92,19 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                                 { model.deleteMeal(selectedMealId) { page = MealPage.History } })
                         }
                         MealPage.MealEdit -> state.meals.firstOrNull { it.meal.mealId == selectedMealId }?.let { meal ->
-                            MealEditScreen(meal, onBack) { name, type, price, timestamp ->
-                                model.editMeal(selectedMealId, name, type, price, timestamp) { page = MealPage.MealDetail }
+                            MealEditScreen(meal, onBack) { name, type, timestamp ->
+                                model.editMeal(selectedMealId, name, type, timestamp) { page = MealPage.MealDetail }
                             }
                         }
-                        MealPage.Budget -> if (state.budget == null || listOf(state.budget?.perMeal, state.budget?.weekly, state.budget?.monthly).all { it == null })
-                            BudgetUnsetScreen(onBudgetSettings, onNavigate, onGrowth)
-                        else BudgetScreen(onNavigate, onGrowth, { page = MealPage.Recommendations }, onBudgetSettings, state)
-                        MealPage.BudgetUnset -> BudgetUnsetScreen(onBudgetSettings, onNavigate, onGrowth)
-                        MealPage.BudgetSettings -> BudgetSettingsScreen(onBack, model::saveBudget, state.budget)
                         MealPage.Growth -> GrowthScreen(onNavigate, state.growth)
                         MealPage.Profile -> ProfileScreen(onBack, model::saveProfile, state.profile, state.reference) { page = MealPage.Settings }
                         MealPage.Nutrition -> NutritionScreen(onBack, state)
                         MealPage.Settings -> AppSettingsScreen(state.settings, onBack, model::saveSettings)
                         MealPage.Recommendations -> RecommendationScreen(
-                            { selectedRecipeId = it; page = MealPage.RecipeDetail }, { page = MealPage.Budget }, onNavigate, onGrowth)
+                            { selectedRecipeId = it; page = MealPage.RecipeDetail }, { page = MealPage.Nutrition }, onNavigate, onGrowth)
                         MealPage.RecipeDetail -> RecipeDetailScreen(DemoRecipes.first { it.id == selectedRecipeId }, onBack,
                             { model.notify("推薦とレシピはサンプル表示です。バックエンド接続後に使用できます。") })
-                        MealPage.RecommendationsEmpty -> RecommendationsEmptyScreen({ page = MealPage.Budget }, onNavigate, onGrowth)
+                        MealPage.RecommendationsEmpty -> RecommendationsEmptyScreen({ page = MealPage.Nutrition }, onNavigate, onGrowth)
                     }
                 }
                 if (busy) Surface(onClick = {}, modifier = Modifier.fillMaxSize(), color = Cream.copy(alpha = .8f)) {

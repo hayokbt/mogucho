@@ -16,8 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.*
-import java.text.NumberFormat
-import java.util.Locale
 
 /** デザイン確認用の共通ナビゲーション。 */
 @Composable
@@ -25,11 +23,9 @@ internal fun MealBottomBar(selected: MealPage, onNavigate: (MealPage) -> Unit, o
     val tabs = listOf(
         Triple("⌂", "ホーム", MealPage.Home),
         Triple("▤", "履歴", MealPage.History),
-        Triple("▥", "食費", MealPage.Budget),
         Triple("♧", "推薦", MealPage.Recommendations),
     )
     val active = when (selected) {
-        MealPage.BudgetUnset -> MealPage.Budget
         MealPage.RecommendationsEmpty -> MealPage.Recommendations
         else -> selected
     }
@@ -140,5 +136,3 @@ internal fun DataRow(label: String, value: String) {
         Text(value, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }
-
-internal fun yen(value: Int): String = "¥" + NumberFormat.getIntegerInstance(Locale.JAPAN).format(value)
