@@ -4,7 +4,7 @@
   "region_code": "13100",
   "period_label": "2026年10月",
   "tax": "消費税込み",
-  "version": "purchase-paths-202610-v2",
+  "version": "purchase-paths-202610-v3-recipes",
   "purchase_materials": [
     {
       "material_id": "broccoli_raw",
@@ -1208,6 +1208,78 @@
           "unit_quantity": 10000.0,
           "unit_weight_g": null,
           "notes": "強力粉専用の統計価格がないため、薄力・中力・強力を含む家計平均を代理にする。薄力粉の小売単価と同一視しない。"
+        }
+      ]
+    },
+    {
+      "material_id": "salt",
+      "name": "食塩",
+      "category": "seasoning",
+      "variant": "食塩",
+      "purchase_food_code": "17012",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号17012 ＜調味料類＞　（食塩類）　食塩 廃棄率0%。可食部割合1。",
+      "assumptions": [
+        "通常商品の統計価格を代表値に採用。銘柄差は未補正"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1611",
+          "expected_name": "食塩",
+          "quote_unit": "1袋･1kg",
+          "unit_type": "gram",
+          "unit_quantity": 1000.0,
+          "unit_weight_g": null,
+          "notes": "C06の標準料理で使用する調味料。使用量gで按分する"
+        }
+      ]
+    },
+    {
+      "material_id": "canola_oil",
+      "name": "なたね油",
+      "category": "oil",
+      "variant": "なたね油",
+      "purchase_food_code": "14008",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号14008 （植物油脂類）　なたね油 廃棄率0%。可食部割合1。",
+      "assumptions": [
+        "通常商品の統計価格を代表値に採用。銘柄差は未補正"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1601",
+          "expected_name": "食用油",
+          "quote_unit": "1本･900g",
+          "unit_type": "gram",
+          "unit_quantity": 900.0,
+          "unit_weight_g": null,
+          "notes": "C06の標準料理で使用する調味料。使用量gで按分する"
+        }
+      ]
+    },
+    {
+      "material_id": "butter_salted",
+      "name": "有塩バター",
+      "category": "dairy",
+      "variant": "有塩バター",
+      "purchase_food_code": "14017",
+      "edible_ratio": 1.0,
+      "edible_basis": "文科省 食品番号14017 （バター類）　無発酵バター　有塩バター 廃棄率0%。可食部割合1。",
+      "assumptions": [
+        "通常商品の統計価格を代表値に採用。銘柄差は未補正"
+      ],
+      "quotes": [
+        {
+          "source_id": "retail-prices",
+          "quote_code": "1321",
+          "expected_name": "バター",
+          "quote_unit": "1箱･200g",
+          "unit_type": "gram",
+          "unit_quantity": 200.0,
+          "unit_weight_g": null,
+          "notes": "C06の標準料理で使用する調味料。使用量gで按分する"
         }
       ]
     }

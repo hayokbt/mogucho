@@ -1,0 +1,413 @@
+{
+  "version": "recipes-standard-v1-2026-12-15",
+  "checked_on": "2026-12-15",
+  "notes": "1人前の計算用標準構成を本プロジェクトで作成。外部の本文・画像・完成済み栄養値は取り込まない。材料は宣言状態の可食部g、仕上がり重量は別。",
+  "materials": [
+    {
+      "ingredient_id": "price:white_rice_cooked",
+      "name": "炊飯ごはん",
+      "expected_material_name": "精白米ごはん",
+      "food_code": "01088",
+      "expected_food_name": "こめ　［水稲めし］　精白米　うるち米",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:brown_rice_cooked",
+      "name": "玄米ごはん",
+      "expected_material_name": "玄米ごはん",
+      "food_code": "01085",
+      "expected_food_name": "こめ　［水稲めし］　玄米",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:chicken_thigh_grilled",
+      "name": "鶏もも肉（焼き・皮つき）",
+      "expected_material_name": "鶏もも・皮つき焼き",
+      "food_code": "11222",
+      "expected_food_name": "＜鳥肉類＞　にわとり　［若どり・主品目］　もも　皮つき　焼き",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:chicken_breast_grilled",
+      "name": "鶏むね肉（焼き・皮なし）",
+      "expected_material_name": "鶏むね・皮なし焼き",
+      "food_code": "11288",
+      "expected_food_name": "＜鳥肉類＞　にわとり　［若どり・主品目］　むね　皮なし　焼き",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:salmon_cut_grilled",
+      "name": "さけ（焼き・切り身）",
+      "expected_material_name": "さけ類切り身・焼き",
+      "food_code": "10136",
+      "expected_food_name": "＜魚類＞　（さけ・ます類）　しろさけ　焼き",
+      "mapping_type": "approximate",
+      "notes": "代表さけ種の焼き成分を採用。魚種差は未補正"
+    },
+    {
+      "ingredient_id": "price:broccoli_boiled",
+      "name": "ブロッコリー（ゆで）",
+      "expected_material_name": "ブロッコリー・ゆで",
+      "food_code": "06264",
+      "expected_food_name": "ブロッコリー　花序　ゆで",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:cauliflower_boiled",
+      "name": "カリフラワー（ゆで）",
+      "expected_material_name": "カリフラワー・ゆで",
+      "food_code": "06055",
+      "expected_food_name": "カリフラワー　花序　ゆで",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:carrot_boiled",
+      "name": "にんじん（ゆで・皮つき）",
+      "expected_material_name": "にんじん・皮つきゆで",
+      "food_code": "06213",
+      "expected_food_name": "（にんじん類）　にんじん　根　皮つき　ゆで",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:cucumbers_raw",
+      "name": "きゅうり（生）",
+      "expected_material_name": "きゅうり　果実　生",
+      "food_code": "06065",
+      "expected_food_name": "きゅうり　果実　生",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:tomatoes_raw",
+      "name": "トマト（生）",
+      "expected_material_name": "（トマト類）　赤色トマト　果実　生",
+      "food_code": "06182",
+      "expected_food_name": "（トマト類）　赤色トマト　果実　生",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:egg_whole_raw",
+      "name": "卵（殻を除いた投入量）",
+      "expected_material_name": "鶏卵・殻つき購入",
+      "food_code": "12004",
+      "expected_food_name": "鶏卵　全卵　生",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:potato_heated",
+      "name": "じゃがいも（加熱後）",
+      "expected_material_name": "じゃがいも・加熱",
+      "food_code": "02066",
+      "expected_food_name": "＜いも類＞　じゃがいも　塊茎　皮なし　電子レンジ調理",
+      "mapping_type": "approximate",
+      "notes": "電子レンジ調理の成分をローストの代理に使用。調理法差は未補正"
+    },
+    {
+      "ingredient_id": "price:tofu_raw",
+      "name": "木綿豆腐",
+      "expected_material_name": "だいず　［豆腐・油揚げ類］　木綿豆腐",
+      "food_code": "04032",
+      "expected_food_name": "だいず　［豆腐・油揚げ類］　木綿豆腐",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:salt",
+      "name": "食塩",
+      "expected_material_name": "食塩",
+      "food_code": "17012",
+      "expected_food_name": "＜調味料類＞　（食塩類）　食塩",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:canola_oil",
+      "name": "なたね油",
+      "expected_material_name": "なたね油",
+      "food_code": "14008",
+      "expected_food_name": "（植物油脂類）　なたね油",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    },
+    {
+      "ingredient_id": "price:butter_salted",
+      "name": "有塩バター",
+      "expected_material_name": "有塩バター",
+      "food_code": "14017",
+      "expected_food_name": "（バター類）　無発酵バター　有塩バター",
+      "mapping_type": "direct",
+      "notes": "料理の材料状態に合う文科省成分表を個別確認"
+    }
+  ],
+  "recipes": [
+    {
+      "recipe_id": "rice_white",
+      "name": "ごはん",
+      "serving_weight_g": 150.0,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.kikkoman.co.jp/homecook/basic/rice/rice.html",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。炊飯後の可食部150g。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:white_rice_cooked",
+          "weight_g": 150.0,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "rice_brown",
+      "name": "玄米ごはん",
+      "serving_weight_g": 150.0,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.kikkoman.co.jp/homecook/basic/rice/brown_rice.html",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。炊飯後の可食部150g。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:brown_rice_cooked",
+          "weight_g": 150.0,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "broccoli_salt",
+      "name": "ブロッコリーの塩ゆで",
+      "serving_weight_g": 80.2,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.kikkoman.co.jp/homecook/tsushin/tips0025/",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。塩はゆで湯全量ではなく、食べる分に残る量0.2gを標準値として計上。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:broccoli_boiled",
+          "weight_g": 80.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.2,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "chicken_thigh_salt",
+      "name": "鶏もも肉の塩焼き",
+      "serving_weight_g": 100.5,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www2.harman.co.jp/downloads/file/0/0/547/refPDF/DW36G7WAV5STD.pdf#page=49",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。調味料・油は記載分を全量消費する仮定。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:chicken_thigh_grilled",
+          "weight_g": 100.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.5,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "chicken_breast_saute",
+      "name": "鶏むね肉のソテー",
+      "serving_weight_g": 103.5,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://recipe.repro.jp/recipe/167",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。肉の焼き成分と追加油を合算。油の残りや焼き加減の差は未補正。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:chicken_breast_grilled",
+          "weight_g": 100.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:canola_oil",
+          "weight_g": 3.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.5,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "salmon_salt",
+      "name": "鮭の塩焼き",
+      "serving_weight_g": 80.4,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.youtube.com/watch?v=XJgC9brSv9s",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。調味料・油は記載分を全量消費する仮定。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:salmon_cut_grilled",
+          "weight_g": 80.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.4,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "warm_vegetables",
+      "name": "温野菜のサラダ",
+      "serving_weight_g": 133.3,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.kikkoman.co.jp/homecook/search/recipe/00003672/",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。調味料・油は記載分を全量消費する仮定。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:broccoli_boiled",
+          "weight_g": 50.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:cauliflower_boiled",
+          "weight_g": 50.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:carrot_boiled",
+          "weight_g": 30.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:canola_oil",
+          "weight_g": 3.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.3,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "tomato_cucumber",
+      "name": "トマトときゅうりのサラダ",
+      "serving_weight_g": 123.3,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.kagome.co.jp/products/recipe/15187/",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。調味料・油は記載分を全量消費する仮定。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:tomatoes_raw",
+          "weight_g": 80.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:cucumbers_raw",
+          "weight_g": 40.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:canola_oil",
+          "weight_g": 3.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.3,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "scrambled_eggs",
+      "name": "スクランブルエッグ",
+      "serving_weight_g": 95.0,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.sbfoods.co.jp/recipe/detail/03197.html",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。卵は殻を除いた投入量100g。原料成分を合算し、調理によるビタミン等の損失は未補正。仕上がり95gは標準仮定。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:egg_whole_raw",
+          "weight_g": 100.0,
+          "weight_basis": "raw_input"
+        },
+        {
+          "ingredient_id": "price:butter_salted",
+          "weight_g": 5.0,
+          "weight_basis": "raw_input"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.4,
+          "weight_basis": "raw_input"
+        }
+      ]
+    },
+    {
+      "recipe_id": "roasted_potatoes",
+      "name": "ローストポテト",
+      "serving_weight_g": 125.5,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.sbfoods.co.jp/recipe/detail/05932.html",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。じゃがいもは電子レンジ加熱の成分・歩留まりを代理に使用し、油・塩を別に加算。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:potato_heated",
+          "weight_g": 120.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:canola_oil",
+          "weight_g": 5.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.5,
+          "weight_basis": "prepared"
+        }
+      ]
+    },
+    {
+      "recipe_id": "tofu_tomato",
+      "name": "豆腐とトマトのサラダ",
+      "serving_weight_g": 183.3,
+      "serving_weight_note": "本アプリの標準仕上がり可食部重量。材料の投入重量・購入重量とは別に定義。",
+      "recipe_url": "https://www.city.sapporo.jp/minami/s282/84507.html",
+      "source_note": "本アプリで作成した1人前の標準分量による参考栄養・材料費です。外部URLは調理参考で、リンク先の分量・調味料・栄養表示とは異なる場合があります。調味料・油は記載分を全量消費する仮定。",
+      "ingredients": [
+        {
+          "ingredient_id": "price:tofu_raw",
+          "weight_g": 100.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:tomatoes_raw",
+          "weight_g": 80.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:canola_oil",
+          "weight_g": 3.0,
+          "weight_basis": "prepared"
+        },
+        {
+          "ingredient_id": "price:salt",
+          "weight_g": 0.3,
+          "weight_basis": "prepared"
+        }
+      ]
+    }
+  ]
+}

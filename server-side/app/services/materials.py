@@ -1,4 +1,4 @@
-"""材料計算で共有する入力・結果。重量はMLが返す調理後可食部g。"""
+"""材料計算の入力・結果。MLは調理後可食部g、料理はseedが明示する材料状態の可食部g。"""
 from dataclasses import dataclass
 import math
 from typing import Self
