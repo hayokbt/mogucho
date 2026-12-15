@@ -88,6 +88,8 @@ PCのブラウザで<http://127.0.0.1:8000/docs>と<http://127.0.0.1:8000/api/v1
 
 C01/C02の型・DB初期化は実装済みです。`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると、空の9テーブルを新規生成します。既存DBは上書きしません。生成後のhealthは`degraded`・`database_ready: true`・`model_loaded: false`です。空DBの構造確認であり、実データやモデルの準備完了ではありません。初期化・CSV形式・環境変数・JSON例は[サーバーREADME](../server-side/README.md)へ。
 
+C03〜C06の食品/材料/価格取込と標準料理11品の再計算も実装済みです。[サーバーREADME](../server-side/README.md)の順で取り込み、`uv run --locked python scripts/rebuild_recipes.py --require-complete`を実行すると、`GET /api/v1/recipes/rice_white`等を利用できます。食品・単価の再取込後も料理の再計算が必要です。モデル不要で詳細APIを利用でき、画像解析・推薦・AndroidのAPI接続は後続です。
+
 `uv sync --locked`は共有ロックの整合性を確認して復元します。依存変更時は担当が`uv add`等で`pyproject.toml`と`uv.lock`を一緒に更新します。[uv公式: ロックと同期](https://docs.astral.sh/uv/concepts/projects/sync/)
 
 ## B: 機械学習の作業環境

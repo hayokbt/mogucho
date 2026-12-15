@@ -1,6 +1,6 @@
 # FastAPI・サーバー側（C）
 
-C01/C02（API型・SQLite）とC03〜C05（食品取込・55材料対応・価格マスター・栄養/材料費計算）を実装済みです。Python 3.12・FastAPI・Pydantic v2・標準sqlite3・Excel読込用openpyxlを使います。
+C01〜C06（API型・SQLite、食品/55材料/価格取込、栄養/材料費計算、標準料理11品と料理詳細API）を実装済みです。Python 3.12・FastAPI・Pydantic v2・標準sqlite3・Excel読込用openpyxlを使います。
 
 ## 起動
 
@@ -18,7 +18,7 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 - 契約の型: `/openapi.json`の`components.schemas`。
 - JSON例: [examples/contracts.json](examples/contracts.json)。すべて契約確認用の仮データで、実DBには投入しません。
 
-公開HTTPルートはhealthのみです。栄養・価格計算はPython関数/CLIから呼べます。画像解析・推薦・料理詳細のHTTP接続、ML読込はC06以降で行います。未登録ルートは共通エラー`NOT_FOUND`の404を返します。
+公開HTTPルートはhealthと`GET /api/v1/recipes/{recipe_id}`です。栄養・価格計算はPython関数/CLIからも呼べます。画像解析・推薦・ML読込はC07以降です。未登録ルートは共通エラー`NOT_FOUND`の404を返します。
 
 ## DB初期化
 
@@ -65,7 +65,7 @@ uv run --locked python scripts/import_materials.py --labels ../ml/labels/ingredi
 | 小売物価統計 | 2026年10月・東京都区部・税込、24材料 |
 | 家計調査 | 同月・全国・二人以上世帯の公表平均価格、20材料。表記の空白/折返し、分類/結果コードの差を補正 |
 | 価格対応 | 44材料。代理換算の採用範囲で全額43・部分1。残る11材料は理由付きで未登録 |
-| サーバー内部材料 | 購入49区分・加工27区分を`price:*` IDで保持。MLラベルには追加しない |
+| サーバー内部材料 | 購入52区分・加工27区分の79件を`price:*` IDで保持。MLラベルには追加しない |
 
 [出典・換算方法・更新方針](seed/materials/README.md)と[55材料一覧](seed/materials/coverage.md)を確認してください。価格は小売物価統計と家計調査の候補から、品目・購入単位・調理状態・係数を追跡できるものを選びます。統計分類が広い材料へ価格を自動割当しません。元資料/版/ハッシュ、食品対応、価格/係数の根拠をDBのメタデータ・備考にも保存します。取込後も料理は生成しません。
 
@@ -73,9 +73,31 @@ uv run --locked python scripts/import_materials.py --labels ../ml/labels/ingredi
 
 牛・豚・鶏、胸/もも、精白米/玄米、小麦粒/小麦粉の種類を別区分にします。MLのbeef/steak等は購入区分を共有します。強力粉等の個別価格がない場合は、明記した分類平均で近似します。原料区分までたどれても歩留まりや単価が不明なら価格未登録です。ローストポテトは油等を除いたいも分だけなのでpartialです。
 
-料理配合6材料、穀類3材料の加工換算、オリーブの出典、ヤムの種類確認、およびローストポテトの油/調味料は[担当Cの後続作業](../docs/owners/C-internal.md)に記録しています。C06は内部`price:*`材料も利用できますが、価格行の有無だけで完全と判定せず、C05の状態と未計算成分を確認してください。
+MLの複合料理6材料への配合適用、穀類3材料の加工換算、オリーブの出典、ヤムの種類確認、およびMLのローストポテトへの油/調味料の適用は[担当Cの後続作業](../docs/owners/C-internal.md)に記録しています。C06の標準料理と、写真内のML材料の配合は別です。同じ名前だけで標準分量をML重量へ適用しません。
 
-再取込は同じ材料IDの行を更新し、採用表から外した対応/価格を削除します。各取込CLIはトランザクションで更新し、失敗時は全変更を戻します。食品更新は全料理、材料/価格更新は関連料理を無効にし、C06の再計算が済むまで推薦対象にしません。別DBへの再生成で確認してから使用してください。
+再取込は同じ材料IDの行を更新し、採用表から外した対応/価格を削除します。各取込CLIはトランザクションで更新し、失敗時は全変更を戻します。食品更新は全料理、材料/価格更新は関連料理を無効にし、次の再計算が済むまで詳細API・推薦対象にしません。別DBへの再生成で確認してから使用してください。
+
+## 料理マスターを作る・更新する（C06）
+
+食品・材料/価格の取込後に、同じDBへ実行します。材料や単価の再取込後もこのコマンドが必要です。
+
+```bash
+uv run --locked python scripts/rebuild_recipes.py \
+  --as-of 2026-12-15 --require-complete > data/recipe-build-report.json
+curl http://127.0.0.1:8000/api/v1/recipes/rice_white
+```
+
+`--db`・`--catalog`でDBと料理JSONを指定できます。相対パスは実行ディレクトリ基準、既定catalogは`server-side/seed/recipes/catalog.json`です。`--as-of`省略時は日本時間の今日を使います。価格統計の対象月は変わりません。
+
+初期11品は、本アプリで定めた1人前の計算用標準分量です。外部URLは調理参考で、リンク先そのものの栄養・価格を再現するものではありません。本文・画像は保存しません。白米/玄米、鶏もも/むね、さけ、野菜、卵、いも、豆腐を含み、食品状態を確認した内部材料16件の栄養対応を追加します。塩・なたね油・バターの購入区分3件は、既存の小売物価統計から価格を取得します。ML55IDと既存45食品対応は維持します。
+
+材料重量は宣言状態の可食部g、`serving_weight_g`は別に定義した仕上がり重量です。`prepared`は食べる状態、`raw_input`は投入時の状態です。投入重量を仕上がり重量へ自動正規化しません。生卵から計算するスクランブルエッグでは、加熱による成分損失が未補正であることを注記します。
+
+再計算はC05を使い、価格`estimated`の料理だけを有効化します。部分/不明価格の新規料理は登録せず、既存料理は以前の完全値を残して無効化します。未知を0円にしません。`--require-complete`指定時は1品でも価格を算出しきれなければ全更新を戻します。カタログから除いた管理対象料理は無効化し、独自の料理は保持します。独自IDとの衝突は失敗させます。
+
+詳細APIは既存6項目に、Androidの材料表示用`ingredients`（ID・名前・g・`weight_basis`）と`calculation_note`を追加します。部分集計になる栄養項目は`null`を返し、既知分だけの値を完全値として表示しません。計算条件・既知分・警告・カタログハッシュ・入力マスターの識別値は`recipe_nutrition.nutrition_source`へ保存します。無効/未登録IDは404、DB未準備や材料更新後の古いキャッシュは503です。GETは読取専用で、再計算・外部アクセス・モデル読込を行いません。
+
+2026-12-15の実資料で11品すべて全額推定でき、ごはん150gは234kcal・51円です。[料理の定義・出典・更新条件](seed/recipes/README.md)を参照してください。AndroidのAPI接続と推薦処理は後続です。
 
 ## 栄養・価格計算を確認する
 
@@ -117,10 +139,13 @@ uv run --locked python scripts/calculate_materials.py \
 | `seed/materials/` | 取得記録・材料対応・購入単位/係数・初期対応一覧 |
 | `app/services/{materials,nutrition,pricing,analysis}.py` | ML形式の入力検証・栄養/価格計算・応答組立 |
 | `scripts/{download_material_sources,import_foods,import_materials,calculate_materials}.py` | 取得・取込・計算の短いCLI入口 |
+| `app/recipes/`・`seed/recipes/` | 標準料理定義、材料状態の照合、C05再計算・監査記録 |
+| `app/services/recipes.py`・`app/api/recipes.py` | 有効な料理詳細の読取・公開、古い計算結果の検出 |
+| `scripts/rebuild_recipes.py` | 料理再計算の短い入口。実処理は`app/recipes/`へ委譲 |
 | `examples/contracts.json` | 仮のJSON例。実データ・seedと区別する |
 | `tests/` | 契約、共通エラー、DB制約・FK・再生成・ロールバック・互換性の検証 |
 
-料理再計算・ML読込・業務HTTP APIはC06以降です。コード変更は`server-side/`のみ、後続作業と契約・出典・検証の記録は`docs/`にも反映しています。手順と価格経路は本READMEと`seed/materials/`を参照してください。
+ML読込・画像解析・推薦APIはC07以降です。コード変更は`server-side/`のみ、後続作業と契約・出典・検証の記録は`docs/`にも反映しています。
 
 ## テスト
 
@@ -128,6 +153,6 @@ uv run --locked python scripts/calculate_materials.py \
 uv run --locked pytest -q
 ```
 
-2026-12-15に172件成功。合成Excelによる表記・単位・正誤照合、ML ID照合、価格選択、複数段加工、栄養未対応でも価格計算できること、部分値、0/欠損、円丸め・範囲、内部材料の廃止/FK・独自ID衝突時のロールバック、計算CLIを検証しています。テストにネット接続や原資料配置は不要です。公式6資料による実取込・再取込と計算も確認しました。FastAPI TestClientの既存の非推奨警告1件があります。実モデルは未配置のため、実画像推論は未検証です。
+2026-12-15に198件成功。材料取込・計算に加え、料理再生成、単価変更、部分栄養のnull化、価格欠損/部分価格の除外、既知0円、独自料理の保持、全更新のロールバック、別ディレクトリからのCLI、詳細APIの200/404/422/503を検証しています。テストにネット接続や原資料配置は不要です。公式6資料による11品の生成と、再取込→無効化→再計算→API再公開も確認しました。FastAPI TestClientの既存の非推奨警告1件があります。実モデル推論・Android通信結合・推薦は未検証です。
 
 [全体README](../README.md) / [API契約](../docs/contracts/api.md) / [Cの作業メモ](../docs/owners/C-internal.md)

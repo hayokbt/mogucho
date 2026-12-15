@@ -1,7 +1,16 @@
-"""担当C: 実装予定。
+"""有効な1人前料理の栄養・推定材料費・外部URLを返す。"""
+from typing import Annotated
 
-GET /api/v1/recipes/{recipe_id}。1人前の栄養・価格・外部URLを返す。
-未登録IDは共通エラーRECIPE_NOT_FOUND。本文・画像は転載しない。
-ルートはまだ登録しない。
-機能コードはまだ実装しない。
-"""
+from fastapi import APIRouter, Path, Request
+
+from app.schemas.errors import ErrorResponse
+from app.schemas.recipes import RecipeDetailResponse
+from app.services.recipes import get_recipe_detail
+
+router = APIRouter(tags=["recipes"])
+
+
+@router.get("/recipes/{recipe_id}", response_model=RecipeDetailResponse,
+            responses={code: {"model": ErrorResponse} for code in (404, 422, 500, 503)})
+def recipe_detail(request: Request, recipe_id: Annotated[str, Path(min_length=1, max_length=128)]) -> RecipeDetailResponse:
+    return get_recipe_detail(request.app.state.settings.database_path, recipe_id)

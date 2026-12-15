@@ -1,6 +1,9 @@
-"""担当C: 実装予定。
+"""料理マスター・栄養・材料費再計算の短い入口。"""
+from pathlib import Path
+import sys
 
-材料・食品対応・単価を更新した後、料理の栄養・1人前材料費を再生成する。
-価格が完全に算出できる料理だけ有効化する。価格不明の料理は推薦に出さない。
-機能コードはまだ実装しない。
-"""
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.recipes.cli import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

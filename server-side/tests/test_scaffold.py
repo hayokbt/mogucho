@@ -1,4 +1,4 @@
-"""DB/モデル未準備でも起動し、業務ルートをまだ公開しない。"""
+"""DB/モデル未準備でも起動する。公開はhealthと料理詳細。"""
 import pytest
 
 
@@ -15,7 +15,7 @@ def test_documentation_and_contract_components_are_available(client):
     assert client.get("/docs").status_code == 200
     assert client.get("/redoc").status_code == 200
     schema = client.get("/openapi.json").json()
-    assert set(schema["paths"]) == {"/api/v1/health"}
+    assert set(schema["paths"]) == {"/api/v1/health", "/api/v1/recipes/{recipe_id}"}
     assert {"MealAnalysisResponse", "RecommendationRequest", "RecommendationResponse",
             "RecipeDetailResponse", "ErrorResponse", "Nutrition"} <= schema["components"]["schemas"].keys()
     # components内の参照をすべて辿れる（未公開ルートの型も含む）。
@@ -35,7 +35,6 @@ def test_documentation_and_contract_components_are_available(client):
 
 @pytest.mark.parametrize(("method", "path"), [
     ("POST", "/api/v1/meals/analyze"), ("POST", "/api/v1/recommendations"),
-    ("GET", "/api/v1/recipes/recipe_001"),
 ])
 def test_unimplemented_features_return_common_not_found(client, method, path):
     response = client.request(method, path)

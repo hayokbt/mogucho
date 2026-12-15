@@ -84,7 +84,16 @@
       "energy_kcal": 280,
       "protein_g": 4.5
     },
-    "recipe_url": "https://example.com/recipe/001"
+    "recipe_url": "https://example.com/recipe/001",
+    "ingredients": [
+      {
+        "ingredient_id": "sample_ingredient",
+        "name": "確認用の材料",
+        "weight_g": 100.0,
+        "weight_basis": "prepared"
+      }
+    ],
+    "calculation_note": "契約確認用の仮データです。実DBの料理seedではありません。"
   },
   "error": {
     "error": {

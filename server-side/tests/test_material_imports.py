@@ -171,7 +171,7 @@ def test_full_offline_import_is_repeatable_preserves_ids_metadata_and_zero_price
         assert price["price_yen"] == 1234 and price["unit_quantity"] == 10000
         assert json.loads(price["remarks"])["source_id"] == "household-prices"
         assert connection.execute("SELECT COUNT(*) FROM ingredients WHERE is_model_supported=1").fetchone()[0] == 55
-        assert connection.execute("SELECT COUNT(*) FROM ingredients WHERE source_dataset='server-pricing'").fetchone()[0] == 76
+        assert connection.execute("SELECT COUNT(*) FROM ingredients WHERE source_dataset='server-pricing'").fetchone()[0] == 79
         assert connection.execute("SELECT COUNT(*) FROM ingredient_food_mappings WHERE ingredient_id='fish'").fetchone()[0] == 0
         assert connection.execute("SELECT price_yen FROM ingredient_prices WHERE ingredient_id='fish'").fetchone()[0] is not None
         assert connection.execute("SELECT price_yen FROM ingredient_prices WHERE ingredient_id='price:wheat_grain_raw'").fetchone()[0] is not None

@@ -55,9 +55,9 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 {"status":"scaffold","model_loaded":false,"database_ready":false,"model_version":null}
 ```
 
-解析・推薦・料理詳細はPydantic型とJSON例を実装済みで、HTTPルートは未登録です。型は`/openapi.json`の`components.schemas`から確認でき、未登録ルートは共通JSONの404を返します。
+料理詳細`GET /api/v1/recipes/{recipe_id}`を実装済みです。解析・推薦はPydantic型とJSON例を実装済みで、HTTPルートは未登録です。型は`/openapi.json`の`components.schemas`から確認でき、未登録ルートは共通JSONの404を返します。
 
-`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると9テーブルのDBを新規作成できます。初期seedは空で、既存DBは上書きしません。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル・マスター・計算処理は後続タスクです。[サーバーの手順](server-side/README.md)を参照してください。
+`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると9テーブルのDBを新規作成できます。初期CSV seedは空で、既存DBは上書きしません。食品・材料・価格の専用取込後、`uv run --locked python scripts/rebuild_recipes.py --require-complete`で標準料理11品の栄養・材料費を生成します。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル統合・画像解析・推薦は後続です。[サーバーの手順](server-side/README.md)を参照してください。
 
 ## Androidをビルドする
 
