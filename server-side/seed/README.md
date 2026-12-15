@@ -1,5 +1,11 @@
 # 共通マスターCSV（C）
 
+2026-12-15の[価格・予算廃止](../../docs/price-budget-removal.md)後は、8テーブルの食品/材料/料理栄養を扱います。`ingredient_prices.csv`と料理の価格/確認日列は廃止します。ML55IDと標準11品の栄養に必要な内部材料は維持します。今回はMarkdownのみで、以下のCSV仕様・SQL・JSON seed・CLIはまだ旧version 1です。
+
+新しいseed/CSV制約・8テーブルへの生成/移行は第3段階で実装します。価格必須の旧CSVを新仕様へそのまま渡したり、0円で埋めたりしません。
+
+## 以下は現行version 1のCSV仕様（改修前）
+
 `python scripts/init_db.py --seed-dir <フォルダ>`で、CSVをDB生成と同じトランザクションへ取り込みます。初期状態ではCSVを配置しておらず、架空の食品・栄養・価格は登録しません。[契約用JSON例](../examples/contracts.json)をseedへ転用しないでください。
 
 ## ファイル名と取込順

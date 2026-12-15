@@ -1,59 +1,49 @@
-# 標準料理マスター（C06）
+# 標準料理マスター（価格廃止後の設計）
 
-[catalog.json](catalog.json)の11品を、C05で1人前の栄養・材料費へ再計算します。版は`recipes-standard-v1-2026-12-15`、外部URLの確認日は2026-12-15です。分量は本プロジェクトで作成した計算用の標準構成です。リンク先の配合・調味料・完成済み栄養表示を取り込んだものではありません。外部URLは調理参考として案内し、本文・画像は保存しません。
+[catalog.json](catalog.json)の標準11品・版`recipes-standard-v1-2026-12-15`・参照URL確認日2026-12-15を維持します。[価格・予算廃止](../../../docs/price-budget-removal.md)の今回は文書のみで、カタログ/再計算コードにはまだ価格取込への依存があります。第3段階で栄養だけを再計算する方式へ変更します。
 
-## 定義と重量
+分量は本プロジェクト独自の計算用標準値です。外部URLは調理参考で、リンク先の配合・完成済み栄養値の再現ではありません。本文/画像は保存しません。
 
-- `materials`: 内部`price:*`材料の名前・食品番号・食品名・direct/approximate・理由。既存材料の種類/状態と成分表の食品名を照合してから、栄養用対応を登録します。ML55材料の対応は変更しません。
-- `recipes`: 安定した料理ID、名前、仕上がり可食部重量、重量の説明、外部URL、計算条件、構成材料です。
-- `ingredients[].weight_g`: 宣言した材料状態の可食部g。購入重量ではありません。`prepared`は食べる状態、`raw_input`は投入時の状態です。
-- `serving_weight_g`: 1人前の標準仕上がり重量。投入量の和とは独立です。加水/蒸発を含む全体歩留まりで材料量を一律に再換算しません。
+## 定義と重量（継続）
 
-焼いた肉・ゆで野菜・炊いた米は、その状態の成分表を使います。価格はC04の加工経路を逆にたどって購入重量へ戻します。スクランブルエッグは生卵・塩・バターの投入成分を合算し、加熱損失は未補正です。油・バター・調味料は記載量の全量を消費する仮定です。塩ゆでブロッコリーの塩は、ゆで湯全量でなく食べる部分の標準残留量0.2gです。いもには電子レンジ加熱食品/歩留まり、さけには代表魚種の成分/焼き歩留まりを使う近似を明記しています。
+`materials`は内部材料ID・表示名・照合用の材料名/食品番号/食品名・direct/approximate・理由です。価格JSONから作られる現内部材料のうち、栄養に必要な16材料を独立して登録できるようにします。既存ID/状態を維持し、ML55ラベルへ追加しません。
 
-これらは料理ごとの標準仮定です。写真内の同名ML材料を、この配合だと断定する根拠にはしません。MLの`scrambled_eggs`や`roasted_potatoes`への配合適用、ピザ・ドレッシング等の追加構成、余剰卵黄等を料理間で共用する費用按分は[後続作業](../../../docs/owners/C-internal.md)です。
+`recipes`は料理ID・名称・仕上がり可食部重量/説明・URL・計算注記・材料構成です。`ingredients[].weight_g`は各材料の宣言状態の可食部gで、`prepared`は食べる状態、`raw_input`は投入時です。購入重量ではありません。投入量合計を仕上がり重量へ一律正規化しません。
 
-## 初期11品と調理参考URL
+焼いた肉・ゆで野菜・炊いた米はその状態の成分表を使います。卵料理は生卵・塩・バターの投入成分を合算し、加熱損失未補正を注記します。油等は記載量を消費する標準仮定、塩ゆでブロッコリーの塩0.2gは食べる部分の標準残留量です。いもの電子レンジ加熱食品、さけの代表魚種等の近似も明記します。
 
-価格は2026年10月の統計・2026-12-15基準による参考材料費です。地域・品種・購入商品による差を含む代理推定で、利用者の実費ではありません。
+この配合を、写真内の同名ML材料へ自動適用しません。ピザ/葉菜/ドレッシング等の栄養配合を追加する場合は種類/状態を別途確認します。料理間の費用按分やML材料の価格補完は廃止します。
 
-| 料理ID | 名称 | 1人前g | 参考円 | 調理参考 |
-| --- | --- | ---: | ---: | --- |
-| `rice_white` | ごはん | 150 | 51 | [キッコーマン](https://www.kikkoman.co.jp/homecook/basic/rice/rice.html) |
-| `rice_brown` | 玄米ごはん | 150 | 38 | [キッコーマン](https://www.kikkoman.co.jp/homecook/basic/rice/brown_rice.html) |
-| `broccoli_salt` | ブロッコリーの塩ゆで | 80.2 | 99 | [キッコーマン](https://www.kikkoman.co.jp/homecook/tsushin/tips0025/) |
-| `chicken_thigh_salt` | 鶏もも肉の塩焼き | 100.5 | 266 | [ハーマン調理ガイド p.49](https://www2.harman.co.jp/downloads/file/0/0/547/refPDF/DW36G7WAV5STD.pdf#page=49) |
-| `chicken_breast_saute` | 鶏むね肉のソテー | 103.5 | 186 | [Repro](https://recipe.repro.jp/recipe/167) |
-| `salmon_salt` | 鮭の塩焼き | 80.4 | 293 | [BSフジ 植野食堂](https://www.youtube.com/watch?v=XJgC9brSv9s) |
-| `warm_vegetables` | 温野菜のサラダ | 133.3 | 177 | [キッコーマン](https://www.kikkoman.co.jp/homecook/search/recipe/00003672/) |
-| `tomato_cucumber` | トマトときゅうりのサラダ | 123.3 | 126 | [カゴメ](https://www.kagome.co.jp/products/recipe/15187/) |
-| `scrambled_eggs` | スクランブルエッグ | 95 | 71 | [エスビー食品](https://www.sbfoods.co.jp/recipe/detail/03197.html) |
-| `roasted_potatoes` | ローストポテト | 125.5 | 73 | [エスビー食品](https://www.sbfoods.co.jp/recipe/detail/05932.html) |
-| `tofu_tomato` | 豆腐とトマトのサラダ | 183.3 | 119 | [札幌市](https://www.city.sapporo.jp/minami/s282/84507.html) |
+## 維持する11品と参考URL
 
-栄養は「日本食品標準成分表（八訂）増補2023年から出典」。食品番号16件を料理材料の状態と個別に照合しています。塩・なたね油・バターの価格は、既存の小売物価統計の食塩1611（128円/1kg）、食用油1601（442円/900g）、バター1321（623円/200g）から取り込みます。成分表・統計の取得版/ハッシュ/利用条件と加工経路は[材料の出典記録](../materials/README.md)を参照してください。
+| 料理ID | 名称 | 1人前g | 調理参考 |
+| --- | --- | ---: | --- |
+| `rice_white` | ごはん | 150 | [キッコーマン](https://www.kikkoman.co.jp/homecook/basic/rice/rice.html) |
+| `rice_brown` | 玄米ごはん | 150 | [キッコーマン](https://www.kikkoman.co.jp/homecook/basic/rice/brown_rice.html) |
+| `broccoli_salt` | ブロッコリーの塩ゆで | 80.2 | [キッコーマン](https://www.kikkoman.co.jp/homecook/tsushin/tips0025/) |
+| `chicken_thigh_salt` | 鶏もも肉の塩焼き | 100.5 | [ハーマン調理ガイド p.49](https://www2.harman.co.jp/downloads/file/0/0/547/refPDF/DW36G7WAV5STD.pdf#page=49) |
+| `chicken_breast_saute` | 鶏むね肉のソテー | 103.5 | [Repro](https://recipe.repro.jp/recipe/167) |
+| `salmon_salt` | 鮭の塩焼き | 80.4 | [BSフジ 植野食堂](https://www.youtube.com/watch?v=XJgC9brSv9s) |
+| `warm_vegetables` | 温野菜のサラダ | 133.3 | [キッコーマン](https://www.kikkoman.co.jp/homecook/search/recipe/00003672/) |
+| `tomato_cucumber` | トマトときゅうりのサラダ | 123.3 | [カゴメ](https://www.kagome.co.jp/products/recipe/15187/) |
+| `scrambled_eggs` | スクランブルエッグ | 95 | [エスビー食品](https://www.sbfoods.co.jp/recipe/detail/03197.html) |
+| `roasted_potatoes` | ローストポテト | 125.5 | [エスビー食品](https://www.sbfoods.co.jp/recipe/detail/05932.html) |
+| `tofu_tomato` | 豆腐とトマトのサラダ | 183.3 | [札幌市](https://www.city.sapporo.jp/minami/s282/84507.html) |
 
-## 生成・再計算
+栄養は「日本食品標準成分表（八訂）増補2023年から出典」。食品番号16件を状態と個別照合します。取得版・ハッシュ・利用条件は[材料記録](../materials/README.md)を参照してください。
 
-`server-side/`でDB初期化→資料取得→食品取込→材料/価格取込を済ませて実行します。前段の手順は[サーバーREADME](../../README.md)にあります。
+## 再計算・有効化（変更後・未実装）
 
-```bash
-uv run --locked python scripts/rebuild_recipes.py \
-  --db data/food_master.db --as-of 2026-12-15 --require-complete
-```
+食品/材料の登録後、栄養を再計算します。単価資料/価格行・価格の完全性を必要としません。構成/状態/栄養キャッシュを検証し、全栄養不明の料理は推薦候補から除外します。成分の欠損寄与がある項目はNULLにし、既知分・部分項目・栄養の警告を監査JSONへ保存します。欠損を0として評価しません。
 
-`--catalog`で別の定義JSON、`--db`で既存DBを指定できます。相対パスは実行ディレクトリ基準です。既定のカタログパスはスクリプトの配置場所から解決します。`--as-of`は価格の未来日/経過日数の判定日で、省略時は日本時間の今日です。
+初期11品は旧成分計算でも米2品がestimated、他9品が食塩のビタミンE欠損でpartialでした。この栄養欠損は価格廃止で解決するものではありません。再計算後に結果を改めて検証します。
 
-料理・材料重複、不明材料、非正重量、不正URL、材料状態/食品名の不一致は失敗します。DB version 1・9テーブルを維持し、1回の再計算を1トランザクションで確定します。初回に独自の既存料理とIDが衝突した場合は上書きしません。管理対象IDを`dataset_metadata`へ記録し、カタログから外した料理は無効化、独自料理は保持します。
+カタログから外した管理対象料理の無効化、独自料理の保持/ID衝突拒否、1トランザクションと途中失敗ロールバックを維持します。カタログ版/ハッシュ・出典パス・確認日・重量/状態・食品/成分の識別値を記録します。単価/価格経路は識別値や監査記録から除き、旧キャッシュは再計算します。食品/材料更新後の無効化・GETでの更新検出も維持します。
 
-C05の価格状態が`estimated`の料理だけを有効化します。新規料理の価格不明時は行を作らず、既存料理は以前の完全値を保持して無効化します。部分/未知価格を0円で補いません。既知の0円は有効です。既定では無効料理の理由もレポートに出して完了し、`--require-complete`指定時は無効料理が1品でもあれば全更新を戻します。
-
-成分値が欠ける寄与を含む栄養項目は、`recipe_nutrition`でNULLにします。既知分・部分項目・警告は`nutrition_source`のJSONへ記録し、価格を計算できる限り料理自体は有効です。初期11品では米2品の栄養は`estimated`、他9品は食塩のビタミンE欠損で`partial`（`vitamin_e_mg: null`）です。推薦C09ではNULLを0点/0摂取量へ変換しない方針を実装してください。
-
-計算条件、カタログ版/ハッシュ、出典パス、基準日、元URL、材料の状態と重量、食品番号、入力マスターの識別値を`recipe_nutrition.nutrition_source`へ保存します。価格確認日は構成材料の最も古い確認日です。原資料更新は全料理、材料/価格更新は関連料理を無効にするため、取込後は必ず再計算します。
+現行`scripts/rebuild_recipes.py`は価格を計算し、価格専用`--require-complete`も残っています。第3段階でこの依存とオプションを削除し、栄養完全性へ意味を流用しません。価格なしCLIの実行手順はまだありません。現行手順は[サーバーREADME](../../README.md)で改修前用と明示しています。
 
 ## 料理詳細API
 
-`GET /api/v1/recipes/rice_white`で、1人前の基本6項目と材料一覧・計算上の注記を返します。AndroidのデモIDはAPIのIDとは別です。表示する栄養のNULLは欠損表示にし、`raw_input`を含む材料量を完成重量の内訳として合算しないでください。AによるDTO/画面/外部ブラウザ接続は後続です。
+新契約では基本5項目（ID・名称・1人前重量・栄養・URL）と任意の材料一覧/計算注記を返し、価格を返しません。Androidは原料重量と完成重量を混同せず、nullを欠損表示にします。DTO/画面/外部ブラウザの接続は後続です。現コードの応答にはまだprice_yenがあります。
 
-有効料理は200、無効/未知IDは404 `RECIPE_NOT_FOUND`、DB未準備/破損/再計算前の入力変更検出は503 `DATABASE_NOT_READY`です。GETはDBを読取専用で開き、再計算・外部URLの取得・ML読込は行いません。共通CSVから投入した従来料理も基本6項目を返し、状態情報がない場合は材料一覧`[]`・注記`null`とします。
+GETは読取専用で、再計算/外部取得/ML読込を行いません。未登録/無効IDは404、DB/栄養キャッシュ未準備は503を継続します。旧CSV由来で材料状態の詳細がない料理は、材料一覧[]・注記nullを継続できます。移行/新規生成の条件は[データ契約](../../../docs/contracts/data.md)を参照してください。
