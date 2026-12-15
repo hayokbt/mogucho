@@ -1,5 +1,7 @@
 # 環境構築と起動
 
+2026-12-15の[価格・予算廃止](price-budget-removal.md)はdocs→Android→サーバーの順に実装します。今回は文書のみで、以下の実行手順は現行コード用です。現Androidには19画面と価格/予算があり、現サーバーは価格付きのDB version 1・9テーブルです。新しい画面/Room移行は第2段階、価格資料なしの取込/SQLite移行は第3段階で実装し、手順も更新します。
+
 原本の[環境構築ガイドv1.2](references/v1.2/food_app_environment_setup_v1.2_fixed.pdf)を、今回のパスと実装状況に合わせた手順です。コマンドは各節の開始時点でリポジトリ直下にいる想定です。
 
 ## A: Android（B/Cは結合確認時に必要に応じて準備）
@@ -102,7 +104,7 @@ uv run --locked python --version
 
 MLの現在の依存・CPU/CUDA設定は[MLのREADME](../ml/README.md)と`ml/pyproject.toml`・`ml/uv.lock`に従います。CのCPU復元用環境もBと合わせます。モデル定義・コードと依存環境が揃ってから[モデル受け渡し](contracts/ml.md)を進めます。
 
-Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。p.5のうち、食事摂取基準2025の取得・Android同梱用の加工はA、食品成分・価格・料理マスターはCが担当します。既存のデータ取得状況は[出典台帳](data-sources.md)を参照してください。今回の資料更新に伴うデータ取得・学習・DB生成は行っていません。
+Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。p.5のうち、食事摂取基準2025の取得・Android同梱用の加工はA、食品成分・価格・料理マスターはCが担当します。既存のデータ取得状況は[出典台帳](data-sources.md)を参照してください。小売物価統計/家計調査は廃止前の記録です。第3段階で取得CLIの必須資料から外します。今回はコード・資料JSON・学習・DBを変更していません。
 
 ## 同じPCのAVD / 自宅LANの実機
 
