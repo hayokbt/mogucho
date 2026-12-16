@@ -26,12 +26,9 @@ data class MealEntity(
     @ColumnInfo(name = "meal_type") val mealType: String,
     @ColumnInfo(name = "eaten_at") val eatenAt: Long,
     @ColumnInfo(name = "meal_date") val mealDate: String,
-    @ColumnInfo(name = "price_yen") val priceYen: Int,
-    @ColumnInfo(name = "estimated_price_yen") val estimatedPriceYen: Int?,
     @ColumnInfo(name = "estimated_total_weight_g") val totalWeightG: Double,
     @ColumnInfo(name = "unidentified_weight_g") val unidentifiedWeightG: Double,
     @ColumnInfo(name = "nutrition_status") val nutritionStatus: String,
-    @ColumnInfo(name = "price_status") val priceStatus: String,
     @ColumnInfo(name = "model_version") val modelVersion: String,
     @ColumnInfo(name = "warnings_json") val warningsJson: String = "[]",
     @ColumnInfo(name = "image_path") val imagePath: String? = null,
@@ -47,7 +44,6 @@ data class IngredientEntity(
     val name: String,
     @ColumnInfo(name = "estimated_weight_g") val weightG: Double,
     val confidence: Double,
-    @ColumnInfo(name = "estimated_price_yen") val estimatedPriceYen: Int?,
 )
 
 /** APIと同名・同単位。未測定はnull、既知のゼロは0。 */
@@ -78,16 +74,6 @@ data class NutritionValues(
 @Entity(tableName = "meal_nutrition",
     foreignKeys = [ForeignKey(entity = MealEntity::class, parentColumns = ["meal_id"], childColumns = ["meal_id"], onDelete = ForeignKey.CASCADE)])
 data class NutritionEntity(@PrimaryKey @ColumnInfo(name = "meal_id") val mealId: Long = 0, @Embedded val values: NutritionValues)
-
-@Entity(tableName = "budget_settings",
-    foreignKeys = [ForeignKey(entity = ProfileEntity::class, parentColumns = ["user_id"], childColumns = ["user_id"], onDelete = ForeignKey.CASCADE)])
-data class BudgetEntity(
-    @PrimaryKey @ColumnInfo(name = "user_id") val userId: Long = 1,
-    @ColumnInfo(name = "per_meal_budget_yen") val perMeal: Int? = null,
-    @ColumnInfo(name = "weekly_budget_yen") val weekly: Int? = null,
-    @ColumnInfo(name = "monthly_budget_yen") val monthly: Int? = null,
-    @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
-)
 
 @Entity(tableName = "characters",
     foreignKeys = [ForeignKey(entity = ProfileEntity::class, parentColumns = ["user_id"], childColumns = ["user_id"], onDelete = ForeignKey.CASCADE)],
@@ -126,6 +112,5 @@ data class StoredCharacter(
 data class LocalSnapshot(
     @Embedded val profile: ProfileEntity,
     @Relation(parentColumn = "user_id", entityColumn = "user_id", entity = MealEntity::class) val meals: List<StoredMeal>,
-    @Relation(parentColumn = "user_id", entityColumn = "user_id") val budget: BudgetEntity?,
     @Relation(parentColumn = "user_id", entityColumn = "user_id", entity = CharacterEntity::class) val character: StoredCharacter?,
 )

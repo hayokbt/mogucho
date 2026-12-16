@@ -27,23 +27,23 @@ internal fun RecommendationScreen(
             DesignHeading("RECOMMENDATIONS", "メニュー推薦", "今のあなたに、ちょうどいい一食を。")
             Surface(color = Mint, shape = RoundedCornerShape(14.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("1食の予算  ¥600", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Label("今日の栄養状況をもとに · サンプル候補", Green)
+                    Text("栄養を基準にした組合せ", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Label("サンプル候補 · 実際の栄養状況とは未連動", Green)
                 }
             }
             RecommendationCard(
-                rank = 1, title = "たんぱく質をしっかり補う", total = 350,
+                rank = 1, title = "たんぱく質をしっかり補う",
                 energy = "490 kcal", protein = "34.0 g",
                 recipes = listOf(DemoRecipes[0], DemoRecipes[1]), onRecipe = onRecipe,
             )
             RecommendationCard(
-                rank = 2, title = "野菜もとれる、やさしい一食", total = 300,
+                rank = 2, title = "野菜もとれる、やさしい一食",
                 energy = "430 kcal", protein = "18.0 g",
                 recipes = listOf(DemoRecipes[2], DemoRecipes[1]), onRecipe = onRecipe,
             )
-            DesignNotice("価格は1人前の推定材料費です。購入時の支払額とは異なります。\n推薦を表示しただけでは、食事・支出は記録されません。")
+            DesignNotice("推薦はサンプル表示です。\n表示しただけでは、食事・経験値は記録されません。")
             OutlinedButton(onClick = onConditions, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                Text("予算・条件を見直す", fontSize = 12.sp)
+                Text("今日の栄養を確認する", fontSize = 12.sp)
             }
         }
         MealBottomBar(MealPage.Recommendations, onNavigate, onGrowth)
@@ -52,7 +52,7 @@ internal fun RecommendationScreen(
 
 @Composable
 private fun RecommendationCard(
-    rank: Int, title: String, total: Int, energy: String, protein: String,
+    rank: Int, title: String, energy: String, protein: String,
     recipes: List<DemoRecipe>, onRecipe: (String) -> Unit,
 ) {
     DesignCard(color = if (rank == 1) Mint else MaterialTheme.colorScheme.surface, compact = true) {
@@ -61,8 +61,7 @@ private fun RecommendationCard(
                 Text("候補 $rank", Modifier.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 10.sp, color = Green)
             }
             Spacer(Modifier.weight(1f))
-            Text("合計 ", fontSize = 10.sp, color = Muted)
-            Text("約 " + yen(total), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Label("1人前の組合せ", Green)
         }
         Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         recipes.forEach { recipe ->
@@ -70,14 +69,14 @@ private fun RecommendationCard(
                 shape = RoundedCornerShape(8.dp)) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(recipe.name, Modifier.weight(1f), fontSize = 12.sp)
-                    Text(yen(recipe.price), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Label("${recipe.energy} kcal")
                     Text("  ›", color = Green)
                 }
             }
         }
         HorizontalDivider(color = Line)
         Label("エネルギー $energy  ·  たんぱく質 $protein")
-        Label("予算の残り " + yen(600 - total) + "  ·  料理をタップして詳細へ", Green)
+        Label("料理をタップして材料・栄養の詳細へ", Green)
     }
 }
 

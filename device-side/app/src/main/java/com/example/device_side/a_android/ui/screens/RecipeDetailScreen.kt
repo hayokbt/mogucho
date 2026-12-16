@@ -21,7 +21,7 @@ internal fun RecipeDetailScreen(recipe: DemoRecipe, onBack: () -> Unit, onOpenRe
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             DesignHeading("RECIPE DETAIL  /  1人前", recipe.name, "材料の目安と、栄養をチェック")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DesignMetric("推定材料費", yen(recipe.price), "1人前の参考価格", Modifier.weight(1f), Mint)
+                DesignMetric("基準重量", "${recipe.weight}", "g · 1人前", Modifier.weight(1f), Mint)
                 DesignMetric("エネルギー", recipe.energy.toString(), "kcal · 1人前", Modifier.weight(1f))
             }
             DesignCard {
@@ -34,7 +34,7 @@ internal fun RecipeDetailScreen(recipe: DemoRecipe, onBack: () -> Unit, onOpenRe
                 Text("栄養の目安", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 DataRow("たんぱく質", recipe.protein)
                 DataRow("食塩相当量", recipe.salt)
-                Label("栄養と価格はデザイン用のサンプル値です。")
+                Label("栄養はデザイン用のサンプル値です。")
             }
             DesignNotice("詳しいレシピは外部サイトで\n調理手順は、紹介先のレシピをご確認ください。")
         }

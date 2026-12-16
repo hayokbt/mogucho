@@ -43,7 +43,7 @@ PDFは仕様・役割・手順の根拠です。資料中のインストール�
 - `ml/`はBの学習・評価・推論コードとして独立配置。
 - 担当名は資料どおりA/B/C。個人名は未提供。
 - Android側の保存・設定・基準・栄養集計・育成保存はA（旧価格/予算の除去もA）、Pythonサーバー全般はC。
-- Androidは19画面とRoom/DataStoreによる端末内保存・集計・育成を実装済み。撮影・API・推薦はサンプル表示または未接続。現在の状態は[Androidの進捗](../android-design.md)を参照。
+- Androidは価格/予算廃止後の16画面とRoom version 2/DataStoreによる端末内保存・移行・栄養集計・育成を実装済み。撮影・API・推薦はサンプル表示または未接続。現在の状態は[Androidの進捗](../android-design.md)を参照。
 - 現在のデータ取得状況は[出典台帳](../data-sources.md)、実装状況は各領域のREADMEへ。
 
 このパス変更とPython 3.12の初期指定、起動確認用`status: scaffold`はひな形作成時の追加事項です。詳細は[未決事項・初期選択](../decisions.md)へ。

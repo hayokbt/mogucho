@@ -26,10 +26,10 @@ class LocalUiRegressionTest {
         weightKg = 60.25, activityLevel = 2)
 
     private fun stateWithMealOn(date: LocalDate): LocalUiState {
-        val draft = sampleDraft("future-test", 600, "昼食", JapaneseTime.timestamp(date.toString(), "12:30"))
+        val draft = sampleDraft("future-test", "昼食", JapaneseTime.timestamp(date.toString(), "12:30"))
         val meal = draft.meal.copy(mealId = 42, dishName = "未来日の保存記録")
         return LocalUiState(snapshot = LocalSnapshot(profile,
-            listOf(StoredMeal(meal, draft.ingredients, NutritionEntity(42, draft.nutrition))), null, null),
+            listOf(StoredMeal(meal, draft.ingredients, NutritionEntity(42, draft.nutrition))), null),
             today = today, loading = false)
     }
 

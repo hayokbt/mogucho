@@ -1,8 +1,8 @@
 # 担当A: Android・UI・育成
 
-更新日: 2026-12-15。Android全般を担当します。第2段階`a/remove-price-budget`で[廃止方針](../price-budget-removal.md)を実装します。現在は19画面・Room version 1・価格/予算を含む保存が実装済みで、今回は文書だけの変更です。
+更新日: 2026-12-15。Android全般を担当します。第2段階`a/remove-price-budget`で[廃止方針](../price-budget-removal.md)を実装しました。16画面/4タブ、Room version 2・6テーブルとv1からの移行を実装済みです。単体6件・端末17件・Debug APK生成を確認しました。サーバー/MLのコードは変更していません。
 
-## 作業範囲
+## 第2段階の実装範囲
 
 中心は`device-side/app/src/main/java/com/example/device_side/a_android/`です。`MainActivity.kt`・テーマ・リソース・同梱基準・テストも担当します。[画面設計](../android-design.md)に従い16画面/4タブへ整理します。
 

@@ -10,7 +10,6 @@ interface LocalDao {
     fun observe(): Flow<LocalSnapshot?>
     @Query("SELECT * FROM user_profiles WHERE user_id = 1") suspend fun profile(): ProfileEntity?
     @Upsert suspend fun saveProfile(profile: ProfileEntity)
-    @Upsert suspend fun saveBudget(budget: BudgetEntity)
     @Query("SELECT * FROM characters WHERE user_id = 1") suspend fun character(): CharacterEntity?
     @Insert suspend fun insertCharacter(character: CharacterEntity): Long
     @Query("SELECT * FROM meals WHERE analysis_id = :analysisId LIMIT 1") suspend fun byAnalysisId(analysisId: String): MealEntity?

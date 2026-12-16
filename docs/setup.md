@@ -1,6 +1,6 @@
 # 環境構築と起動
 
-2026-12-15の[価格・予算廃止](price-budget-removal.md)はdocs→Android→サーバーの順に実装します。今回は文書のみで、以下の実行手順は現行コード用です。現Androidには19画面と価格/予算があり、現サーバーは価格付きのDB version 1・9テーブルです。新しい画面/Room移行は第2段階、価格資料なしの取込/SQLite移行は第3段階で実装し、手順も更新します。
+2026-12-15の[価格・予算廃止](price-budget-removal.md)はdocs→Android→サーバーの順に実装します。第2段階のAndroidは16画面・Room version 2・価格/予算なしへ更新済みです。以下のサーバー手順はまだ旧価格付きDB version 1・9テーブル用で、価格資料なしの取込/SQLite移行は第3段階で更新します。
 
 原本の[環境構築ガイドv1.2](references/v1.2/food_app_environment_setup_v1.2_fixed.pdf)を、今回のパスと実装状況に合わせた手順です。コマンドは各節の開始時点でリポジトリ直下にいる想定です。
 
@@ -8,7 +8,9 @@
 
 Android Studioで`device-side/`を開き、SDK Managerでプロジェクトが指定するSDK・Build Toolsを用意します。既存設定はAGP 9.5.3、Gradle 9.6.0、compile/target SDK 37、min SDK 24です。バージョンの正は`device-side/gradle/libs.versions.toml`・Wrapper・`app/build.gradle.kts`です。
 
-Gradle DaemonのJVM条件は既存の`gradle/gradle-daemon-jvm.properties`でJava 25を指定しています。`compileOptions`のJava 11は生成するコードの互換性で、Gradle実行用JDKとは別です。Android StudioのGradle JDK・ツールチェーンとSDKを設定し、Gradle Syncを実行してください。SDKのローカルパスは`local.properties`に置き、共有しません。
+Gradle DaemonのJVM条件は`gradle/gradle-daemon-jvm.properties`でJava 21へ統一しました。`compileOptions`のJava 11は生成するコードの互換性で、Gradle実行用JDKとは別です。完全なJDK 21（`javac`・`jlink`を含む）を使用してください。JVM条件は`JAVA_HOME`や`org.gradle.java.home`より優先されるため、環境変数だけを変えてJava 25のまま動かす手順は使いません。対応JDKが見つからない場合に使うOS別のダウンロードURLも同じファイルに記録しています。
+
+Android Studioで`device-side/`を開き、Settings → Build, Execution, Deployment → Build Tools → GradleのDaemon JVM criteriaを21に揃えてSyncします。プロジェクトに個人のJDK絶対パスは保存しません。SDKのローカルパスは`local.properties`に置き、共有しません。[AndroidのJDK設定](https://developer.android.com/build/jdks)、[GradleのDaemon JVM条件](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:daemon_jvm_criteria)を参照してください。
 
 ```bash
 cd device-side
@@ -22,7 +24,7 @@ Windows PowerShellは`.\gradlew.bat`を使います。APKの出力先は`app/bui
 adb devices -l
 ```
 
-現在は19画面があり、Room・DataStoreによる端末内保存を実装済みです。初回は履歴・予算・プロフィールなし、キャラクターはLv.1です。Aアイコンからプロフィールを登録し、予算やサンプル食事を保存できます。サンプルの保存も実費・栄養・XPへ反映され、再起動後に復元します。撮影・API・推薦は未接続です。操作・画面選択・ファイル構成は[Androidの画面・保存の進捗](android-design.md)を参照してください。
+現在は16画面で、Room・DataStoreの端末内保存と旧DBからの移行を実装済みです。初回は履歴・プロフィールなし、キャラクターはLv.1です。Aアイコンからプロフィールを登録し、金額入力なしでサンプル食事を保存できます。サンプル保存も栄養集計・XPへ反映され、再起動後に復元します。撮影・API・推薦は未接続です。操作・画面選択・ファイル構成は[Androidの画面・保存の進捗](android-design.md)を参照してください。
 
 ### Linux / Bashでエミュレーターをコマンドから使う
 

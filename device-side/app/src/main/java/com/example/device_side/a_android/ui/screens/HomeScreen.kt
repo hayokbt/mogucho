@@ -71,8 +71,8 @@ internal fun HomeScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MetricCard("今日の食費", money(state.todayMeals.sumOf { it.meal.priceYen.toLong() }), "記録済みの実費", MaterialTheme.colorScheme.surface, Modifier.weight(1f))
-                MetricCard("1食に使える目安", money(com.example.device_side.a_android.domain.availableMealBudget(state.meals, state.budget, state.today)), "設定予算からの目安", Mint, Modifier.weight(1f))
+                MetricCard("今日の記録", "${state.todayMeals.size} 食", "保存した食事", MaterialTheme.colorScheme.surface, Modifier.weight(1f))
+                MetricCard("たんぱく質", nutrientTotalText(state.nutrition["protein_g"]) + " g", "保存した食事の推定値", Mint, Modifier.weight(1f))
             }
             PrimaryAction("＋  サンプル解析結果を記録", onCapture)
             Surface(onClick = { onNavigate(MealPage.Growth) }, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Line)) {

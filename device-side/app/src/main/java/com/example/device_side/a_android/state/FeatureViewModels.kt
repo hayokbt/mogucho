@@ -22,7 +22,6 @@ data class LocalUiState(
     val loadError: String? = null,
 ) {
     val profile get() = snapshot?.profile
-    val budget get() = snapshot?.budget
     val meals get() = snapshot?.meals.orEmpty().sortedByDescending { it.meal.eatenAt }
     fun mealsOn(date: LocalDate) = meals.filter { it.meal.mealDate == date.toString() }
     val todayMeals get() = mealsOn(today)
@@ -79,10 +78,6 @@ class LocalViewModel(application: Application) : AndroidViewModel(application) {
         settings.completeOnboarding()
         _message.value = "プロフィールを保存しました。"
     }
-    fun saveBudget(budget: BudgetEntity) = action {
-        repository.saveBudget(budget)
-        _message.value = "予算を保存しました。"
-    }
     fun saveSettings(url: String, theme: String) = action {
         settings.save(url, theme)
         _message.value = "アプリ設定を保存しました。"
@@ -92,8 +87,8 @@ class LocalViewModel(application: Application) : AndroidViewModel(application) {
         _message.value = if (result.inserted) "食事を保存しました。+10 XP" else "この解析結果は保存済みです。"
         onSaved(result.id)
     }
-    fun editMeal(id: Long, name: String?, type: String, price: Int, eatenAt: Long, onSaved: () -> Unit) = action {
-        repository.editMeal(id, name, type, price, eatenAt)
+    fun editMeal(id: Long, name: String?, type: String, eatenAt: Long, onSaved: () -> Unit) = action {
+        repository.editMeal(id, name, type, eatenAt)
         _message.value = "記録を更新しました。"
         onSaved()
     }
