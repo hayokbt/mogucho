@@ -23,7 +23,7 @@
 | 履歴 / `MealHistoryScreen.kt` | 日別の記録。金額/支出表示を削除。未来日・保存日選択を維持 |
 | 食事詳細 / `MealDetailScreen.kt` | 材料・19栄養項目・状態/警告。実費/価格表示を削除 |
 | メニュー推薦 / `RecommendationScreen.kt` | 栄養基準の料理組合せ。予算・価格・残額を削除。接続前はサンプル表示 |
-| 料理詳細 / `RecipeDetailScreen.kt` | 材料・宣言状態の重量・栄養・計算注記・外部URL。価格を削除 |
+| 料理詳細 / `RecipeDetailScreen.kt` | 材料・1人前重量・栄養のサンプル。価格を削除。実データの材料状態/計算注記・外部URLの接続は後続 |
 | 育成 / `GrowthScreen.kt` | ログ合計からレベル・進捗・キャラクターを表示 |
 | プロフィール / `ProfileScreen.kt` | プロフィール保存・同梱基準による参考値。小数精度を維持 |
 | 今日の栄養 / `NutritionScreen.kt` | 19項目、既知分・欠損・部分値・サンプル混在を表示 |

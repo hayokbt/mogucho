@@ -1,6 +1,16 @@
 # テストと動作確認
 
-現在のAndroidは[19画面と端末内保存・集計・育成](android-design.md)を実装済みです。以下では現在の検証と過去のUIデモ・初期画面の実行記録を区別します。
+現在のAndroidは[16画面と端末内保存・集計・育成](android-design.md)を実装済みです。以下では現在の検証と過去のUIデモ・初期画面の実行記録を区別します。
+
+## 2026-12-15: Android Studioでの再確認・保存検証の補強
+
+変更前のAndroid Studio SyncとDebug/Releaseクリーンビルドで、申告されたビルド失敗は再現しませんでした。IDE/CLIの実行条件を揃えるため、`updateDaemonJvm --jvm-version=21`でGradleのDaemon JVM条件と各OSの取得URLをJava 25から21へ更新しました。個人のJDKパスは共有設定に入れていません。
+
+JDK 21条件でAndroid Studio Syncと`clean :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest`が成功しました。単体6件、Android 17 / Medium_Phone（emulator-5554）の端末21件が全件成功です。CLIのDebugビルド・単体テストも成功し、`./gradlew --version`でDaemon JVM条件21を確認しました。Android StudioのRunでホーム・空の履歴・Lv.1生卵・4タブの表示を確認しています。
+
+新規保存の入力検証4件を追加しました。重量差0.1gの受入と超過の拒否、料理名/スコアの片方欠損・空名・NaN、栄養状態と全不明/部分値/既知0・正のその他重量の整合性、不正入力で食事やXPを作らないことを確認しています。既存の保存6件・UI回帰3件・価格なしUI4件・移行3件・テンプレート1件も成功しました。
+
+利用者のDBは初期化せず、テスト専用DB/設定を使用しました。実機・minSdk端末・CameraX撮影・実モデル・サーバー通信は未検証です。サーバー/MLのコード・仕様は変更していません。[JDK設定と手順](setup.md)・[Android README](../device-side/README.md)を参照してください。
 
 ## 2026-12-15: 第2段階 Androidの価格・予算廃止
 

@@ -32,14 +32,27 @@ DB v1/v2のスキーマは`app/schemas/`で共有します。旧v1スキーマ�
 
 ## ビルド・検証
 
+Gradleの実行JDKは`gradle/gradle-daemon-jvm.properties`で21に統一しています。Android Studioはこの条件を読み込んでSyncし、ターミナルも同じ条件で実行します。`JAVA_HOME`だけではこの指定を上書きできません。個人のJDK絶対パスは共有設定に入れません。初回のJDK/依存取得にはネットワークが必要です。環境設定は[Androidのセットアップ](../docs/setup.md)を参照してください。
+
 ```bash
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 # 端末/エミュレーター接続時
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-2026-12-15にDebug APK生成・単体6件・Android 17のMedium_Phoneで端末17件が成功しました。保存6件・既存UI回帰3件・価格なしUI4件・移行3件・テンプレート1件です。旧DBからの引継ぎ/全19栄養値/XP関連・重複防止・再オープン・移行失敗ロールバックと、価格入力なしの保存/編集・16画面/4タブ・推薦から栄養確認への導線を検証しています。
+2026-12-15にAndroid StudioでSyncとクリーンビルド（Debug/Release）、Lint、単体6件、Android 17のMedium_Phoneで端末21件が成功し、RunでホームとLv.1の表示も確認しました。端末テストは保存6件・既存UI回帰3件・価格なしUI4件・移行3件・入力検証4件・テンプレート1件です。旧DBからの引継ぎ/全19栄養値/XP関連・重複防止・再オープン・移行失敗ロールバックと、価格入力なしの保存/編集・16画面/4タブ・推薦から栄養確認への導線を検証しています。
 
-テストは専用の一時DB/設定を使い、利用者の履歴には書き込みません。エミュレーターのスナップショットは保存しません。今回の検証では`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`を指定し、Gradleは既存のJava 25設定/キャッシュを使用しました。Gradle依存のprotobuf/Unsafeの非推奨警告があります。実機・minSdk端末・実撮影・実モデル・サーバー通信は未検証です。
+新規保存では重量差0.1g、料理名/スコアの両方指定または両方null、栄養状態とnull/0の整合性を検証し、不正入力で食事やXPを作らないことを4件の端末テストへ追加しました。
+
+再確認時、変更前の状態でもAndroid Studioのクリーンビルドは成功し、申告されたビルド失敗自体は再現しませんでした。IDE/CLIで条件がずれないよう、Gradle DaemonのJDK指定を25から21へ揃えたうえで、以下を再実行しました。
+
+```bash
+./gradlew clean :app:assembleDebug :app:assembleRelease :app:lintDebug \
+  :app:testDebugUnitTest :app:connectedDebugAndroidTest
+```
+
+Android StudioのGradle実行でも同じタスクを確認しています。CLIの`./gradlew --version`ではDaemon JVM条件がJava 21であることを確認しました。
+
+テストは専用の一時DB/設定を使い、利用者の履歴には書き込みません。エミュレーターのスナップショットは保存しません。Gradle依存のprotobuf/Unsafeの非推奨警告があります。実機・minSdk端末・実撮影・実モデル・サーバー通信は未検証です。
 
 [全体README](../README.md) / [テスト記録](../docs/testing.md)

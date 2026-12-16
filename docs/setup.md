@@ -8,7 +8,9 @@
 
 Android Studioで`device-side/`を開き、SDK Managerでプロジェクトが指定するSDK・Build Toolsを用意します。既存設定はAGP 9.5.3、Gradle 9.6.0、compile/target SDK 37、min SDK 24です。バージョンの正は`device-side/gradle/libs.versions.toml`・Wrapper・`app/build.gradle.kts`です。
 
-Gradle DaemonのJVM条件は既存の`gradle/gradle-daemon-jvm.properties`でJava 25を指定しています。`compileOptions`のJava 11は生成するコードの互換性で、Gradle実行用JDKとは別です。Android StudioのGradle JDK・ツールチェーンとSDKを設定し、Gradle Syncを実行してください。SDKのローカルパスは`local.properties`に置き、共有しません。
+Gradle DaemonのJVM条件は`gradle/gradle-daemon-jvm.properties`でJava 21へ統一しました。`compileOptions`のJava 11は生成するコードの互換性で、Gradle実行用JDKとは別です。完全なJDK 21（`javac`・`jlink`を含む）を使用してください。JVM条件は`JAVA_HOME`や`org.gradle.java.home`より優先されるため、環境変数だけを変えてJava 25のまま動かす手順は使いません。対応JDKが見つからない場合に使うOS別のダウンロードURLも同じファイルに記録しています。
+
+Android Studioで`device-side/`を開き、Settings → Build, Execution, Deployment → Build Tools → GradleのDaemon JVM criteriaを21に揃えてSyncします。プロジェクトに個人のJDK絶対パスは保存しません。SDKのローカルパスは`local.properties`に置き、共有しません。[AndroidのJDK設定](https://developer.android.com/build/jdks)、[GradleのDaemon JVM条件](https://docs.gradle.org/current/userguide/gradle_daemon.html#sec:daemon_jvm_criteria)を参照してください。
 
 ```bash
 cd device-side
