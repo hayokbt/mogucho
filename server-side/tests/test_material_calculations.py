@@ -1,5 +1,4 @@
-"""数値は手計算用の合成値。実在する食品・商品価格として利用しない。"""
-from datetime import date, datetime, timezone
+"""数値は手計算用の合成値。実在する食品の成分として利用しない。"""
 import json
 
 import pytest
@@ -12,9 +11,6 @@ from app.schemas.common import Nutrition
 from app.services.analysis import calculate_analysis
 from app.services.materials import IngredientPortion, ModelPrediction
 from app.services.nutrition import calculate_nutrition
-from app.services.pricing import calculate_pricing
-
-TODAY = date(2026, 12, 15)
 
 
 @pytest.fixture
@@ -34,10 +30,6 @@ def masters(tmp_path):
                 fields = tuple(Nutrition.model_fields)
                 connection.execute(f"INSERT INTO food_nutrition(food_code,{','.join(fields)}) VALUES({','.join('?' for _ in range(20))})",
                                    (code, *([100.0] * 19)))
-                connection.execute("""INSERT INTO ingredient_prices VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                                   (identifier, 300, "gram", 1000.0, None, .8, .75,
-                                    "合成価格・試験専用", int(datetime(2026, 12, 1, tzinfo=timezone.utc).timestamp() * 1000),
-                                    json.dumps({"edible_basis": "テスト係数", "yield_basis": "テスト係数"})))
         yield MasterRepository(connection)
 
 
@@ -83,102 +75,32 @@ def test_trace_estimate_and_approximate_mapping_have_warnings(masters):
 def test_unknown_ingredient_never_becomes_zero(masters, other):
     unknown = [portion("unknown")]
     nutrition = calculate_nutrition(masters, unknown, unidentified_weight_g=other)
-    price = calculate_pricing(masters, unknown, unidentified_weight_g=other, as_of=TODAY)
-    assert nutrition.status == price.status == "unavailable"
+    assert nutrition.status == "unavailable"
     assert all(v is None for v in nutrition.nutrition.model_dump().values())
-    assert price.estimated_price_yen is None and price.ingredient_prices == {"unknown": None}
     mixed = [portion(), *unknown]
     assert calculate_nutrition(masters, mixed).status == "partial"
-    assert calculate_pricing(masters, mixed, as_of=TODAY).status == "partial"
 
 
 def test_ml_other_weight_propagates_partial_without_rescaling_known_materials(masters):
-    response = calculate_analysis(masters, prediction(other=40.0), analysis_id="test", as_of=TODAY)
+    response = calculate_analysis(masters, prediction(other=40.0), analysis_id="test")
     assert response.estimated_total_weight_g == 100.0
     assert response.unidentified_weight_g == 40.0 and response.ingredients[0].estimated_weight_g == 60.0
-    assert response.nutrition_status == response.price_status == "partial"
-    assert response.nutrition.energy_kcal == 60.0 and response.estimated_price_yen == 30
+    assert response.nutrition_status == "partial"
+    assert response.nutrition.energy_kcal == 60.0
     assert response.model_version == "1.1.0" and response.dish_name is None
     assert not masters.connection.in_transaction
 
 
-def test_gram_price_returns_to_purchase_weight_then_scales_package(masters):
-    # 60g /(.8*.75)=100g purchased; 300yen/1000g ->30yen.
-    result = calculate_pricing(masters, [portion()], as_of=TODAY)
-    assert result.status == "estimated" and result.estimated_price_yen == 30
-    assert result.ingredient_prices == {"test_a": 30}
-
-
-def test_piece_price_and_cooking_yield_greater_than_one(masters):
-    masters.connection.execute("UPDATE ingredient_prices SET unit_type='piece',unit_quantity=2,unit_weight_g=60,cooking_yield_ratio=2")
-    # 96/(.8*2)=60g purchased, 2*60g/300yen ->150yen.
-    assert calculate_pricing(masters, [portion(grams=96.0)], as_of=TODAY).estimated_price_yen == 150
-
-
-def test_round_half_up_once_for_total_and_individually_for_display(masters):
-    masters.connection.execute("UPDATE ingredient_prices SET price_yen=1,unit_quantity=100,edible_ratio=1,cooking_yield_ratio=1")
-    result = calculate_pricing(masters, [portion(grams=50.0), portion("test_b", 50.0)], as_of=TODAY)
-    assert result.ingredient_prices == {"test_a": 1, "test_b": 1}
-    assert result.estimated_price_yen == 1 and any("PRICE_ROUNDING" in w for w in result.warnings)
-    assert calculate_pricing(masters, [portion(grams=49.0)], as_of=TODAY).estimated_price_yen == 0
-
-
-def test_missing_price_and_genuine_zero_price(masters):
-    masters.connection.execute("DELETE FROM ingredient_prices WHERE ingredient_id='test_b'")
-    masters.connection.execute("UPDATE ingredient_prices SET price_yen=0")
-    result = calculate_pricing(masters, [portion(), portion("test_b")], as_of=TODAY)
-    assert result.status == "partial" and result.estimated_price_yen == 0
-    assert result.ingredient_prices == {"test_a": 0, "test_b": None}
-
-
-def test_price_staleness_uses_period_not_recent_verification_date(masters):
-    masters.connection.execute("UPDATE ingredient_prices SET remarks=?", (json.dumps({
-        "period_end": "2025-10-31", "assumptions": ["追加調理なしを仮定"],
-        "edible_basis": "試験", "yield_basis": "試験"}),))
-    result = calculate_pricing(masters, [portion()], as_of=TODAY)
-    assert result.status == "estimated"
-    assert any("PRICE_STALE" in w for w in result.warnings)
-    assert any("追加調理なし" in w for w in result.warnings)
-
-
-def test_future_and_invalid_price_dates_are_not_used(masters):
-    for date_value in ("2027-01-01", "invalid"):
-        masters.connection.execute("UPDATE ingredient_prices SET remarks=?", (json.dumps({"period_end": date_value}),))
-        assert calculate_pricing(masters, [portion()], as_of=TODAY).status == "unavailable"
-
-
-def test_cooking_state_change_rejects_old_price_conversion(masters):
-    masters.connection.execute("UPDATE ingredient_prices SET remarks=?", (json.dumps({"mapped_food_code": "different"}),))
-    result = calculate_pricing(masters, [portion()], as_of=TODAY)
-    assert result.estimated_price_yen is None
-    assert any("PRICE_STATE_MISMATCH" in w for w in result.warnings)
-
-
-def test_overflow_is_not_truncated_or_returned_as_small_partial_price(masters):
-    result = calculate_pricing(masters, [portion(grams=1e308), portion("test_b")], as_of=TODAY)
-    assert result.status == "unavailable" and result.estimated_price_yen is None
-    assert result.ingredient_prices["test_b"] == 30
-
-
-def test_sum_overflow_is_detected_even_when_each_price_is_in_range(masters):
-    result = calculate_pricing(masters, [portion(grams=4_294_967_294.0),
-                                         portion("test_b", 4_294_967_294.0)], as_of=TODAY)
-    assert result.ingredient_prices == {"test_a": 2_147_483_647, "test_b": 2_147_483_647}
-    assert result.status == "unavailable" and result.estimated_price_yen is None
-
-
 def test_nonfinite_master_coefficients_never_reach_json(masters):
-    masters.connection.execute("UPDATE ingredient_prices SET cooking_yield_ratio=?", (float("inf"),))
     masters.connection.execute("UPDATE food_nutrition SET protein_g=?", (float("inf"),))
-    result = calculate_analysis(masters, prediction(), analysis_id="test", as_of=TODAY)
-    assert result.price_status == "unavailable" and result.nutrition.protein_g is None
+    result = calculate_analysis(masters, prediction(), analysis_id="test")
+    assert result.nutrition.protein_g is None
     assert "Infinity" not in result.model_dump_json()
 
 
 @pytest.mark.parametrize("items,other", [([], 0.0), ([], 30.0), ([portion(grams=0.0)], 0.0)])
 def test_empty_other_only_and_zero_weight_are_unavailable(masters, items, other):
     assert calculate_nutrition(masters, items, unidentified_weight_g=other).status == "unavailable"
-    assert calculate_pricing(masters, items, unidentified_weight_g=other, as_of=TODAY).status == "unavailable"
 
 
 @pytest.mark.parametrize("weight", [-1.0, float("nan"), float("inf"), True])
@@ -201,6 +123,6 @@ def test_duplicate_ids_and_inconsistent_ml_weights_rejected(masters):
 def test_analysis_does_not_commit_or_rollback_callers_transaction(masters):
     with transaction(masters.connection):
         masters.connection.execute("UPDATE ingredients SET name_ja='変更' WHERE ingredient_id='test_a'")
-        result = calculate_analysis(masters, prediction(), analysis_id="test", as_of=TODAY)
+        result = calculate_analysis(masters, prediction(), analysis_id="test")
         assert masters.connection.in_transaction
         assert result.ingredients[0].name == "変更"

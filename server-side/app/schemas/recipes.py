@@ -3,14 +3,13 @@ from typing import Literal
 
 from pydantic import AnyHttpUrl, Field
 
-from app.schemas.common import ContractModel, Grams, NonEmptyString, Nutrition, Yen
+from app.schemas.common import ContractModel, Grams, NonEmptyString, Nutrition
 
 
 class RecipeSummary(ContractModel):
     recipe_id: NonEmptyString
     name: NonEmptyString
     serving_weight_g: Grams
-    price_yen: Yen
 
 
 class RecipeIngredientResponse(ContractModel):

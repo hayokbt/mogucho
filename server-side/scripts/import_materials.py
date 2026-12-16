@@ -1,4 +1,4 @@
-"""ML55材料・食品対応・価格の取込入口。"""
+"""ML55材料・食品対応の取込入口。"""
 from pathlib import Path
 import sys
 

@@ -1,4 +1,4 @@
-"""料理マスター・栄養・材料費再計算の短い入口。"""
+"""料理マスター・栄養再計算の短い入口。"""
 from pathlib import Path
 import sys
 

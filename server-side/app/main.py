@@ -11,7 +11,7 @@ from app.openapi import install_contract_schema
 def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title="もぐちょ 開発用サーバー", version="0.3.0",
-        description="食品・価格・料理マスターと計算を実装。health・料理詳細を公開。画像解析・推薦・ML統合は後続。",
+        description="食品・料理マスターと計算を実装。health・料理詳細を公開。画像解析・推薦・ML統合は後続。",
     )
     application.state.settings = settings or Settings.from_env()
     application.include_router(health_router, prefix="/api/v1")

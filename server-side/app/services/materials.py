@@ -58,13 +58,5 @@ class NutritionCalculation:
     warnings: list[str]
 
 
-@dataclass(frozen=True)
-class PriceCalculation:
-    estimated_price_yen: int | None
-    status: CalculationStatus
-    ingredient_prices: dict[str, int | None]
-    warnings: list[str]
-
-
 def unique_warnings(warnings: list[str]) -> list[str]:
     return list(dict.fromkeys(warnings))

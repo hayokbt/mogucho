@@ -2,11 +2,11 @@
 
 要件定義v0.2・基本設計v1.2・役割分担v1.2・環境構築v1.2に基づく開発用プロジェクトです。AはAndroid全般、Bは機械学習、CはPythonサーバー全般を担当します。
 
-2026-12-15に**価格推定・実費/食費・予算管理を廃止**する方針へ変更しました。栄養・食事記録・育成・栄養に基づく推薦は継続します。[変更範囲と3段階の作業](docs/price-budget-removal.md)を参照してください。第2段階のAndroidは価格/予算を削除済みです。サーバーは第3段階で改修するため、現状は旧価格付き契約です。原本PDFと旧検証結果は履歴です。
+2026-12-15に**価格推定・実費/食費・予算管理を廃止**する方針へ変更しました。栄養・食事記録・育成・栄養に基づく推薦は継続します。[変更範囲と3段階の作業](docs/price-budget-removal.md)を参照してください。Androidとサーバーは価格/予算なしの契約・DB version 2へ対応済みです。API通信と実モデル/推薦の結合は後続です。原本PDFと旧検証結果は履歴です。
 
 **このREADMEと`docs/`のコマンド例は、基本的にLinux／Bash向けです。Windows（PowerShell・コマンドプロンプト）向けのコマンドや手順には、現時点では対応していません。**
 
-Androidは16画面と端末内のRoom version 2・DataStore保存を実装済みです。価格/予算/実費を外し、プロフィール・食事保存/編集/削除・栄養集計・経験値/育成・設定の復元を維持しています。旧端末DBから履歴・栄養・XPを引き継ぎます。撮影・解析・推薦・外部URLはサンプル表示または未接続です。[Androidの進捗](docs/android-design.md)と[ビルド/移行手順](device-side/README.md)を参照してください。FastAPIはhealthと旧価格付き料理詳細を公開しています。
+Androidは16画面と端末内のRoom version 2・DataStore保存を実装済みです。価格/予算/実費を外し、プロフィール・食事保存/編集/削除・栄養集計・経験値/育成・設定の復元を維持しています。旧端末DBから履歴・栄養・XPを引き継ぎます。撮影・解析・推薦・外部URLはサンプル表示または未接続です。[Androidの進捗](docs/android-design.md)と[ビルド/移行手順](device-side/README.md)を参照してください。FastAPIはhealthと価格なしの料理詳細を公開しています。
 
 ```text
 mogucho/
@@ -39,7 +39,7 @@ PDFの`android/`は`device-side/`、`server/`は`server-side/`に読み替えま
 
 初めて参加する場合は、[Git入門](docs/git-guide.md) → [環境構築・起動](docs/setup.md) → [担当と作業場所](docs/roles.md)の順に読んでください。
 
-## 現行FastAPIを起動する（サーバー改修前）
+## FastAPIを起動する
 
 Python 3.12とuvが必要です。以下はリポジトリ直下から実行します。
 
@@ -59,7 +59,7 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 料理詳細`GET /api/v1/recipes/{recipe_id}`を実装済みです。解析・推薦はPydantic型とJSON例を実装済みで、HTTPルートは未登録です。型は`/openapi.json`の`components.schemas`から確認でき、未登録ルートは共通JSONの404を返します。
 
-`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると9テーブルのDBを新規作成できます。初期CSV seedは空で、既存DBは上書きしません。食品・材料・価格の専用取込後、`uv run --locked python scripts/rebuild_recipes.py --require-complete`で標準料理11品の栄養・材料費を生成します。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル統合・画像解析・推薦は後続です。[サーバーの手順](server-side/README.md)を参照してください。
+`server-side/`で`uv run --locked python scripts/init_db.py`を実行するとversion 2・8テーブルのDBを新規作成できます。初期CSV seedは空で、既存DBは上書きしません。食品・材料の専用取込後、`uv run --locked python scripts/rebuild_recipes.py`で標準料理11品の栄養を生成します。価格資料は不要です。旧DBは`scripts/migrate_db.py --db <既存DB>`で明示移行します。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル統合・画像解析・推薦は後続です。[サーバーの手順](server-side/README.md)を参照してください。
 
 ## Androidをビルドする
 

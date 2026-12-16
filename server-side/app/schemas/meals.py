@@ -5,7 +5,7 @@ from typing import Self
 from pydantic import Field, model_validator
 
 from app.schemas.common import (
-    CalculationStatus, Confidence, ContractModel, Grams, NonEmptyString, Nutrition, Yen,
+    CalculationStatus, Confidence, ContractModel, Grams, NonEmptyString, Nutrition,
 )
 
 
@@ -14,7 +14,6 @@ class AnalyzedIngredient(ContractModel):
     name: NonEmptyString
     estimated_weight_g: Grams
     confidence: Confidence
-    estimated_price_yen: Yen | None
 
 
 class MealAnalysisResponse(ContractModel):
@@ -27,8 +26,6 @@ class MealAnalysisResponse(ContractModel):
     ingredients: list[AnalyzedIngredient]
     nutrition: Nutrition
     nutrition_status: CalculationStatus
-    estimated_price_yen: Yen | None
-    price_status: CalculationStatus
     warnings: list[NonEmptyString] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -41,9 +38,10 @@ class MealAnalysisResponse(ContractModel):
         total = sum(item.estimated_weight_g for item in self.ingredients) + self.unidentified_weight_g
         if not math.isclose(self.estimated_total_weight_g, total, rel_tol=0, abs_tol=0.1):
             raise ValueError("総重量は材料重量合計とその他重量の和に一致させてください")
-        if (self.price_status == "unavailable") != (self.estimated_price_yen is None):
-            raise ValueError("価格のnullとprice_statusが一致しません")
         known = any(value is not None for value in self.nutrition.model_dump().values())
         if (self.nutrition_status == "unavailable") == known:
             raise ValueError("栄養値の有無とnutrition_statusが一致しません")
+        if self.nutrition_status == "estimated" and (
+                any(value is None for value in self.nutrition.model_dump().values()) or self.unidentified_weight_g > 0):
+            raise ValueError("欠損栄養またはその他重量がある結果はpartialにしてください")
         return self

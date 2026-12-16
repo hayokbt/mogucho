@@ -109,7 +109,7 @@ def import_catalog(connection, catalog: Catalog) -> None:
 def material_coverage(connection) -> list[dict]:
     return [dict(row) for row in connection.execute("""SELECT i.ingredient_id, i.name_ja,
         m.food_code, f.food_name, f.cooking_state, m.mapping_type,
-        i.remarks AS mapping_reason, p.price_yen, p.price_source, p.remarks AS price_details
+        i.remarks AS mapping_reason
         FROM ingredients i LEFT JOIN ingredient_food_mappings m USING(ingredient_id)
-        LEFT JOIN foods f USING(food_code) LEFT JOIN ingredient_prices p USING(ingredient_id)
+        LEFT JOIN foods f USING(food_code)
         WHERE i.is_model_supported=1 ORDER BY i.ingredient_id""")]

@@ -1,4 +1,4 @@
--- サーバー共通マスター version 1。利用者情報・画像・履歴は保存しない。
+-- サーバー共通マスター version 2。利用者情報・画像・履歴は保存しない。
 CREATE TABLE foods (
     food_code TEXT PRIMARY KEY NOT NULL CHECK (length(trim(food_code)) > 0),
     food_group_code TEXT NOT NULL CHECK (length(trim(food_group_code)) > 0),
@@ -53,32 +53,16 @@ CREATE TABLE ingredient_food_mappings (
 ) STRICT;
 CREATE INDEX idx_mappings_food ON ingredient_food_mappings(food_code);
 
-CREATE TABLE ingredient_prices (
-    ingredient_id TEXT PRIMARY KEY NOT NULL REFERENCES ingredients(ingredient_id) ON DELETE CASCADE,
-    price_yen INTEGER NOT NULL CHECK (price_yen BETWEEN 0 AND 2147483647),
-    unit_type TEXT NOT NULL CHECK (unit_type IN ('gram', 'piece')),
-    unit_quantity REAL NOT NULL CHECK (unit_quantity > 0),
-    unit_weight_g REAL CHECK (unit_weight_g > 0),
-    edible_ratio REAL NOT NULL CHECK (edible_ratio > 0 AND edible_ratio <= 1),
-    cooking_yield_ratio REAL NOT NULL CHECK (cooking_yield_ratio > 0),
-    price_source TEXT NOT NULL CHECK (length(trim(price_source)) > 0),
-    price_checked_at INTEGER NOT NULL CHECK (price_checked_at >= 0),
-    remarks TEXT,
-    CHECK (unit_type != 'piece' OR unit_weight_g IS NOT NULL)
-) STRICT;
-
 CREATE TABLE recipes (
     recipe_id TEXT PRIMARY KEY NOT NULL CHECK (length(trim(recipe_id)) > 0),
     name TEXT NOT NULL CHECK (length(trim(name)) > 0),
     serving_weight_g REAL NOT NULL CHECK (serving_weight_g >= 0),
-    price_yen INTEGER NOT NULL CHECK (price_yen BETWEEN 0 AND 2147483647),
     recipe_url TEXT NOT NULL CHECK (recipe_url LIKE 'http://%' OR recipe_url LIKE 'https://%'),
-    price_checked_at INTEGER CHECK (price_checked_at >= 0),
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     created_at INTEGER NOT NULL CHECK (created_at >= 0),
     updated_at INTEGER NOT NULL CHECK (updated_at >= 0)
 ) STRICT;
-CREATE INDEX idx_recipes_active_price ON recipes(is_active, price_yen);
+CREATE INDEX idx_recipes_active ON recipes(is_active, recipe_id);
 
 CREATE TABLE recipe_ingredients (
     recipe_id TEXT NOT NULL REFERENCES recipes(recipe_id) ON DELETE CASCADE,

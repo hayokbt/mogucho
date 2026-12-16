@@ -1,6 +1,6 @@
 # 環境構築と起動
 
-2026-12-15の[価格・予算廃止](price-budget-removal.md)はdocs→Android→サーバーの順に実装します。第2段階のAndroidは16画面・Room version 2・価格/予算なしへ更新済みです。以下のサーバー手順はまだ旧価格付きDB version 1・9テーブル用で、価格資料なしの取込/SQLite移行は第3段階で更新します。
+2026-12-15の[価格・予算廃止](price-budget-removal.md)はdocs→Android→サーバーの順に実装します。第2段階のAndroidは16画面・Room version 2・価格/予算なしへ更新済みです。サーバーも価格なしの契約・SQLite version 2・8テーブル、新規生成/旧DB移行へ対応済みです。
 
 原本の[環境構築ガイドv1.2](references/v1.2/food_app_environment_setup_v1.2_fixed.pdf)を、今回のパスと実装状況に合わせた手順です。コマンドは各節の開始時点でリポジトリ直下にいる想定です。
 
@@ -90,9 +90,9 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 PCのブラウザで<http://127.0.0.1:8000/docs>と<http://127.0.0.1:8000/api/v1/health>を開きます。停止はCtrl+C。モデル・DB不要で起動します。`scaffold`・`model_loaded: false`・`database_ready: false`が正しい初期状態です。
 
-C01/C02の型・DB初期化は実装済みです。`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると、空の9テーブルを新規生成します。既存DBは上書きしません。生成後のhealthは`degraded`・`database_ready: true`・`model_loaded: false`です。空DBの構造確認であり、実データやモデルの準備完了ではありません。初期化・CSV形式・環境変数・JSON例は[サーバーREADME](../server-side/README.md)へ。
+C01/C02の型・DB初期化は実装済みです。`server-side/`で`uv run --locked python scripts/init_db.py`を実行すると、空のversion 2・8テーブルを新規生成します。既存DBは上書きしません。生成後のhealthは`degraded`・`database_ready: true`・`model_loaded: false`です。空DBの構造確認であり、実データやモデルの準備完了ではありません。初期化・CSV形式・環境変数・JSON例は[サーバーREADME](../server-side/README.md)へ。
 
-C03〜C06の食品/材料/価格取込と標準料理11品の再計算も実装済みです。[サーバーREADME](../server-side/README.md)の順で取り込み、`uv run --locked python scripts/rebuild_recipes.py --require-complete`を実行すると、`GET /api/v1/recipes/rice_white`等を利用できます。食品・単価の再取込後も料理の再計算が必要です。モデル不要で詳細APIを利用でき、画像解析・推薦・AndroidのAPI接続は後続です。
+C03〜C06の食品/材料取込と標準料理11品の再計算も実装済みです。[サーバーREADME](../server-side/README.md)の順で取り込み、`uv run --locked python scripts/rebuild_recipes.py`を実行すると、`GET /api/v1/recipes/rice_white`等を利用できます。食品・材料の再取込後も料理の再計算が必要です。モデル不要で詳細APIを利用でき、画像解析・推薦・AndroidのAPI接続は後続です。
 
 `uv sync --locked`は共有ロックの整合性を確認して復元します。依存変更時は担当が`uv add`等で`pyproject.toml`と`uv.lock`を一緒に更新します。[uv公式: ロックと同期](https://docs.astral.sh/uv/concepts/projects/sync/)
 
@@ -106,7 +106,7 @@ uv run --locked python --version
 
 MLの現在の依存・CPU/CUDA設定は[MLのREADME](../ml/README.md)と`ml/pyproject.toml`・`ml/uv.lock`に従います。CのCPU復元用環境もBと合わせます。モデル定義・コードと依存環境が揃ってから[モデル受け渡し](contracts/ml.md)を進めます。
 
-Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。p.5のうち、食事摂取基準2025の取得・Android同梱用の加工はA、食品成分・価格・料理マスターはCが担当します。既存のデータ取得状況は[出典台帳](data-sources.md)を参照してください。小売物価統計/家計調査は廃止前の記録です。第3段階で取得CLIの必須資料から外します。今回はコード・資料JSON・学習・DBを変更していません。
+Nutrition5k・GT_Mensa_2025の取得は環境構築PDF p.4を参照します。p.5のうち、食事摂取基準2025の取得・Android同梱用の加工はA、食品成分・料理マスターはCが担当します。既存のデータ取得状況は[出典台帳](data-sources.md)を参照してください。小売物価統計/家計調査は廃止前の記録です。取得CLIは食品成分表と正誤表の2資料だけを扱います。学習・MLは変更していません。
 
 ## 同じPCのAVD / 自宅LANの実機
 
