@@ -32,9 +32,7 @@ def seeds(tmp_path):
         "food_nutrition": [{"food_code": "00123", "energy_kcal": "0", "protein_g": "", "value_flags_json": '{"energy_kcal":"trace"}'}],
         "ingredients": [{"ingredient_id": "test_ingredient", "name_en": "test food", "name_ja": "テスト材料", "is_model_supported": "1"}],
         "ingredient_food_mappings": [{"ingredient_id": "test_ingredient", "food_code": "00123", "mapping_type": "direct", "updated_at": "0"}],
-        "ingredient_prices": [{"ingredient_id": "test_ingredient", "price_yen": "100", "unit_type": "piece", "unit_quantity": "2",
-                               "unit_weight_g": "60", "edible_ratio": "0.8", "cooking_yield_ratio": "1.2", "price_source": "テスト出典", "price_checked_at": "0"}],
-        "recipes": [{"recipe_id": "test_recipe", "name": "テスト料理", "serving_weight_g": "100", "price_yen": "150",
+        "recipes": [{"recipe_id": "test_recipe", "name": "テスト料理", "serving_weight_g": "100",
                      "recipe_url": "https://example.com/recipe", "created_at": "0", "updated_at": "0"}],
         "recipe_ingredients": [{"recipe_id": "test_recipe", "ingredient_id": "test_ingredient", "weight_g": "100"}],
         "recipe_nutrition": [{"recipe_id": "test_recipe", "energy_kcal": "10", "nutrition_source": "テスト用計算値"}],
@@ -53,7 +51,7 @@ def database(tmp_path, seeds):
         yield connection
 
 
-def test_empty_database_has_only_nine_tables_and_no_fabricated_data(tmp_path):
+def test_empty_database_has_only_eight_tables_and_no_fabricated_data(tmp_path):
     path = tmp_path / "new/master.db"
     assert initialize_database(path) == dict.fromkeys(TABLES, 0)
     assert database_is_ready(path)
@@ -70,8 +68,6 @@ def test_seed_import_preserves_leading_zeros_nulls_flags_and_links(database):
     nutrient = repo.get_food_nutrition("00123")
     assert nutrient["energy_kcal"] == 0 and nutrient["protein_g"] is None
     assert json.loads(nutrient["value_flags_json"])["energy_kcal"] == "trace"
-    assert repo.get_ingredient_price("test_ingredient")["price_yen"] == 100
-    assert repo.get_recipe("test_recipe")["price_yen"] == 150
     assert repo.get_recipe_nutrition("test_recipe")["energy_kcal"] == 10
     assert len(repo.get_recipe_ingredients("test_recipe")) == 1
     assert len(repo.list_active_recipes()) == 1
@@ -86,23 +82,12 @@ def test_negative_food_nutrients_rejected(database, field):
 
 
 @pytest.mark.parametrize("sql", [
-    "UPDATE ingredient_prices SET price_yen = -1",
-    "UPDATE ingredient_prices SET price_yen = 2147483648",
-    "UPDATE ingredient_prices SET unit_type = 'kg'",
-    "UPDATE ingredient_prices SET unit_quantity = 0",
-    "UPDATE ingredient_prices SET unit_weight_g = NULL",
-    "UPDATE ingredient_prices SET edible_ratio = 0",
-    "UPDATE ingredient_prices SET edible_ratio = 1.1",
-    "UPDATE ingredient_prices SET cooking_yield_ratio = 0",
     "UPDATE ingredient_food_mappings SET mapping_type = 'guessed'",
     "UPDATE ingredient_food_mappings SET food_code = 'missing'",
     "UPDATE ingredients SET is_active = 2",
-    "UPDATE recipes SET price_yen = -1",
-    "UPDATE recipes SET price_yen = 2147483648",
     "UPDATE recipes SET recipe_url = 'file:///tmp/recipe'",
     "UPDATE recipe_ingredients SET weight_g = -1",
     "UPDATE recipe_nutrition SET energy_kcal = -1",
-    "UPDATE ingredient_prices SET price_yen = 1.5",
     "DELETE FROM foods WHERE food_code = '00123'",
     "DELETE FROM ingredients WHERE ingredient_id = 'test_ingredient'",
 ])
@@ -118,7 +103,6 @@ def test_cascades_remove_only_owned_children(database):
         assert MasterRepository(database).get_recipe_nutrition("test_recipe") is None
         database.execute("DELETE FROM ingredients WHERE ingredient_id = 'test_ingredient'")
         assert database.execute("SELECT COUNT(*) FROM ingredient_food_mappings").fetchone()[0] == 0
-        assert database.execute("SELECT COUNT(*) FROM ingredient_prices").fetchone()[0] == 0
         database.execute("DELETE FROM foods WHERE food_code = '00123'")
         assert database.execute("SELECT COUNT(*) FROM food_nutrition").fetchone()[0] == 0
 
@@ -127,7 +111,7 @@ def test_transaction_rolls_back_first_write_on_second_failure(database):
     with pytest.raises(sqlite3.IntegrityError):
         with transaction(database):
             database.execute("UPDATE recipes SET name = '変更後'")
-            database.execute("UPDATE recipes SET price_yen = -1")
+            database.execute("UPDATE recipes SET serving_weight_g = -1")
     assert MasterRepository(database).get_recipe("test_recipe")["name"] == "テスト料理"
 
 

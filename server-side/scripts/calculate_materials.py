@@ -1,4 +1,4 @@
-"""ML出力を使う栄養・価格計算の入口。"""
+"""ML出力を使う栄養計算の入口。"""
 from pathlib import Path
 import sys
 

@@ -8,7 +8,7 @@
 | A: 端末内処理 | `a_android/data/`・`domain/`・同梱assets | 栄養目標/集計、履歴/XP、Room v1→v2移行・設定保持 | Cへ集計済み栄養/目標/上限/部分値 |
 | B: 機械学習 | `ml/` | 既存55ID・重量/存在スコア・モデル復元/評価を維持。今回の変更なし | C/Aへ同一版のコード/モデル/ラベル |
 | C: サーバー | `server-side/` | 価格なしAPI・SQLite v2移行、食品/材料/料理の栄養、推論統合・栄養推薦 | Aへ契約・例・起動/生成手順 |
-| 共通資料 | `docs/`と各README | 方針・契約・出典・担当・検証記録 | 今回は文書のみ更新 |
+| 共通資料 | `docs/`と各README | 方針・契約・出典・担当・検証記録 | 実装/検証に合わせて更新 |
 
 `...`は`app/src/main/java/com/example/device_side`です。具体的な編集箇所は[Aメモ](owners/A-android.md)・[Cメモ](owners/C-internal.md)・[Android設計](android-design.md)を参照してください。
 
@@ -23,4 +23,4 @@ Aが個人別基準・履歴/栄養集計・育成保存を実装し、Cは算�
 | A | 旧端末DBから履歴/栄養/XPを保全、16画面/4タブ | [Android設計](android-design.md) |
 | C | 価格資料なしの取込・料理栄養、新旧DBの生成/移行 | [Cメモ](owners/C-internal.md) |
 
-第1段階はdocs、第2段階はdevice-side、第3段階はserver-sideの専用ブランチでコミット/プッシュします。コード改修と検証は後続であり、文書更新を機能廃止の完了とは扱いません。
+第1段階はdocs、第2段階はdevice-side、第3段階はserver-sideの専用ブランチでコミット/プッシュします。第2・第3段階のコード改修/DB移行に対応済みです。撮影・通信・実モデル・栄養推薦の結合は後続です。

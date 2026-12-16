@@ -23,14 +23,11 @@ def get_recipe_detail(database: Path, recipe_id: str) -> RecipeDetailResponse:
             if recipe is None or not recipe["is_active"]:
                 raise ApiError("RECIPE_NOT_FOUND", "料理が見つからないか、現在利用できません。")
             nutrition = repository.get_recipe_nutrition(recipe_id)
-            if nutrition is None:
+            if nutrition is None or not any(nutrition[field] is not None for field in Nutrition.model_fields):
                 raise ValueError("料理栄養がありません")
-            try:
-                source = json.loads(nutrition["nutrition_source"])
-            except (ValueError, TypeError):
-                source = {}  # C02の汎用CSVで投入した出典文字列も許容する。
+            source = json.loads(nutrition["nutrition_source"])
             if not isinstance(source, dict):
-                source = {}
+                raise ValueError("料理栄養の計算記録が不正です")
             components = repository.get_recipe_ingredients(recipe_id)
             if source.get("type") == SOURCE_KIND:
                 if source.get("input_signature") != input_signature(repository, components):
@@ -41,11 +38,11 @@ def get_recipe_detail(database: Path, recipe_id: str) -> RecipeDetailResponse:
                 ingredients = [RecipeIngredientResponse.model_validate({k: item[k] for k in
                     ("ingredient_id", "name", "weight_g", "weight_basis")}) for item in items]
             else:
-                ingredients = []
+                raise ValueError("料理栄養キャッシュの再計算が必要です")
             return RecipeDetailResponse(
-                **{field: recipe[field] for field in ("recipe_id", "name", "serving_weight_g", "price_yen", "recipe_url")},
+                **{field: recipe[field] for field in ("recipe_id", "name", "serving_weight_g", "recipe_url")},
                 nutrition=Nutrition(**{field: nutrition[field] for field in Nutrition.model_fields}),
-                ingredients=ingredients, calculation_note=source.get("source_note") if source.get("type") == SOURCE_KIND else None)
+                ingredients=ingredients, calculation_note=source.get("source_note"))
     except ApiError:
         raise
     except (OSError, sqlite3.Error, ValueError, KeyError, TypeError, ValidationError) as error:

@@ -1,65 +1,61 @@
-# 55材料の対応・価格状況
+# ML55材料の栄養対応
 
-この一覧は価格・予算廃止前の対応記録です。2026-12-15の[新方針](../../../docs/price-budget-removal.md)で、価格欄・価格未登録理由・後続価格調査は現行要件から外れます。今回は文書のみで、元のcatalog/prices JSONと一覧の測定値は変更しません。栄養用の食品対応・調理状態・未対応理由は引き続き参照し、第3段階で栄養のみのレポートへ更新します。
+2026-12-16更新。[catalog.json](catalog.json)の55ID/indexは維持しています。食品対応45件、未対応10件です。価格/購入区分/費用の一覧は廃止し、旧記録はGit履歴へ保持します。標準料理の内部16材料は[料理catalog](../recipes/catalog.json)で別管理し、同名のML材料へ配合を自動適用しません。
 
-2026-12-15取得資料。食品対応45件、価格44件（採用した代理換算の範囲で全額43・部分1）、未登録11件。MLの55材料IDは維持し、購入/加工材料はサーバー内部IDで管理します。
-
-100g入力の材料費は参考推定です。加工経路の仮定・統計分類の代理価格を含み、実費ではありません。原料の購入基準価格は[prices.json](prices.json)、根拠・後続作業は[README](README.md)を参照してください。
-
-| ML ID | 栄養食品 | 価格区分・購入材料 | さかのぼる加工経路 | 100g入力の推定費用 / 状態 |
+| ML ID | 日本語名 | 栄養用食品番号・名称 | 対応 | 状態・近似/未対応の理由 |
 | --- | --- | --- | --- | --- |
-| `egg_whites` | 12015 / ゆで | egg / `egg_whole_raw` | 卵白・ゆで → 全卵・ゆで → 鶏卵・殻つき購入 | 80円 / estimated |
-| `chicken` | 11288 / 焼き | poultry / `chicken_breast_raw` | 鶏むね・皮なし焼き → 鶏むね・皮なし生 | 184円 / estimated |
-| `scrambled_eggs` | 12022 / いり | 後続対応 | 卵・乳・油等の標準配合と歩留まりをC06で決定 | 未登録 |
-| `broccoli` | 06264 / ゆで | vegetable / `broccoli_raw` | ブロッコリー・ゆで → ブロッコリー　花序　生 | 123円 / estimated |
-| `cauliflower` | 06055 / ゆで | vegetable / `cauliflower_raw` | カリフラワー・ゆで → カリフラワー　花序　生 | 196円 / estimated |
-| `fish` | 未対応 | fish / `fish_other_cut_raw` | 他の鮮魚・切り身の代理・焼き → 他の鮮魚・切り身の代理・生 | 297円 / estimated |
-| `cheese_pizza` | 未対応 | 後続対応 | 生地・チーズ・ソース等の標準配合をC06で決定 | 未登録 |
-| `berries` | 07124 / 生 | fruit / `blueberry_raw` | ブルーベリー　生 | 127円 / estimated |
-| `carrot` | 06213 / ゆで | vegetable / `carrot_raw` | にんじん・皮つきゆで → （にんじん類）　にんじん　根　皮つき　生 | 52円 / estimated |
-| `salmon` | 10136 / 焼き | fish / `salmon_cut_raw` | さけ類切り身・焼き → さけ類切り身・生 | 366円 / estimated |
-| `sweet_potato` | 02046 / 蒸し | vegetable / `sweet_potato_raw` | さつまいも・皮つき蒸し → ＜いも類＞　（さつまいも類）　さつまいも　塊根　皮つき　生 | 71円 / estimated |
-| `caesar_salad` | 未対応 | 後続対応 | 野菜・ドレッシング・具材の標準配合をC06で決定 | 未登録 |
-| `cherry_tomatoes` | 06183 / 生 | vegetable / `cherry_tomato_raw` | （トマト類）　赤色ミニトマト　果実　生 | 109円 / estimated |
-| `beef` | 11268 / 焼き | beef / `beef_imported_rib_raw` | 輸入牛リブロース・焼き → 輸入牛リブロース・脂身つき生 | 571円 / estimated |
-| `pork` | 11124 / 焼き | pork / `pork_loin_raw` | 豚ロース・焼き → 豚ロース・脂身つき生 | 243円 / estimated |
-| `squash` | 06049 / ゆで | vegetable / `squash_raw` | 西洋かぼちゃ・ゆで → （かぼちゃ類）　西洋かぼちゃ　果実　生 | 76円 / estimated |
-| `pineapple` | 07097 / 生 | fruit / `pineapple_raw` | パインアップル　生 | 285円 / estimated |
-| `apple` | 07176 / 生 | fruit / `apple_raw` | りんご　皮つき　生 | 78円 / estimated |
-| `watermelon` | 07077 / 生 | fruit / `watermelon_raw` | すいか　赤肉種　生 | 191円 / estimated |
-| `mixed_greens` | 未対応 | 後続対応 | 葉菜の構成比をC06の複合材料として定義 | 未登録 |
-| `roasted_potatoes` | 未対応 | vegetable / `potato_peeled_raw` | ローストポテト・いも分のみ → じゃがいも・加熱 → じゃがいも・皮なし生 | 58円 / partial |
-| `brussels_sprouts` | 06284 / ゆで | vegetable / `brussels_sprouts_raw` | 芽キャベツ・ゆで → めキャベツ　結球葉　生 | 97円 / estimated |
-| `cantaloupe` | 07174 / 生 | fruit / `cantaloupe_raw` | メロン　露地メロン　赤肉種　生 | 200円 / estimated |
-| `arugula` | 06319 / 生 | vegetable / `arugula_raw` | ルッコラ　葉　生 | 99円 / estimated |
-| `grapes` | 07178 / 生 | fruit / `grapes_raw` | ぶどう　皮つき　生 | 227円 / estimated |
-| `spinach_raw` | 06267 / 生 | vegetable / `spinach_raw_raw` | ほうれんそう　葉　通年平均　生 | 169円 / estimated |
-| `sausage` | 11307 / 焼き | processed_meat / `sausage_purchased` | ウインナー・焼き → ＜畜肉類＞　ぶた　［ソーセージ類］　ウインナーソーセージ　ウインナーソーセージ | 223円 / estimated |
-| `chicken_thighs` | 11222 / 焼き | poultry / `chicken_thigh_raw` | 鶏もも・皮つき焼き → ＜鳥肉類＞　にわとり　［若どり・主品目］　もも　皮つき　生 | 266円 / estimated |
-| `corn_on_the_cob` | 06176 / ゆで | vegetable / `corn_raw` | とうもろこし・ゆで可食種子 → （とうもろこし類）　スイートコーン　未熟種子　生 | 146円 / estimated |
-| `olives` | 07038 / 加工品等（食品名参照） | 後続対応 | オリーブ塩漬けの購入価格・排液/種除去後重量の根拠を追加する | 未登録 |
-| `steak` | 11268 / 焼き | beef / `beef_imported_rib_raw` | 輸入牛リブロース・焼き → 輸入牛リブロース・脂身つき生 | 571円 / estimated |
-| `pizza` | 未対応 | 後続対応 | 生地・トッピング等の標準配合をC06で決定 | 未登録 |
-| `wheat_berry` | 未対応 | whole_grain / `wheat_grain_raw` | wheat_berry・調理後 → 小麦粒・乾燥 | 未登録 |
-| `white_rice` | 01088 / 炊飯 | rice / `rice_white_raw` | 精白米ごはん → こめ　［水稲穀粒］　精白米　うるち米 | 34円 / estimated |
-| `almonds` | 05040 / いり | nuts / `almond_purchased` | いりアーモンド・無塩購入 | 383円 / estimated |
-| `cucumbers` | 06065 / 生 | vegetable / `cucumbers_raw` | きゅうり　果実　生 | 90円 / estimated |
-| `green_beans` | 06011 / ゆで | vegetable / `green_beans_raw` | さやいんげん・ゆで → いんげんまめ　さやいんげん　若ざや　生 | 350円 / estimated |
-| `yam` | 未対応 | 後続対応 | ヤムの種・調理状態を特定して対応する購入材料と歩留まりを決める。日本のながいも等へ自動置換しない | 未登録 |
-| `tofu` | 04032 / 加工品等（食品名参照） | vegetable / `tofu_raw` | だいず　［豆腐・油揚げ類］　木綿豆腐 | 29円 / estimated |
-| `eggplant` | 06192 / ゆで | vegetable / `eggplant_raw` | なす・ゆで → （なす類）　なす　果実　生 | 96円 / estimated |
-| `quinoa` | 未対応 | whole_grain / `quinoa_raw` | quinoa・調理後 → キヌア・乾燥 | 未登録 |
-| `bacon` | 11315 / 焼き | processed_meat / `bacon_purchased` | ばらベーコン・焼き → ＜畜肉類＞　ぶた　［ベーコン類］　ばらベーコン　ばらベーコン | 440円 / estimated |
-| `bell_peppers` | 06247 / 生 | vegetable / `bell_pepper_red_raw` | （ピーマン類）　赤ピーマン　果実　生 | 107円 / estimated |
-| `mushroom` | 08032 / ゆで | vegetable / `mushroom_raw` | マッシュルーム・ゆで → マッシュルーム　生 | 181円 / estimated |
-| `lettuce` | 06312 / 生 | vegetable / `lettuce_raw` | （レタス類）　レタス　土耕栽培　結球葉　生 | 102円 / estimated |
-| `brown_rice` | 01085 / 炊飯 | rice / `rice_brown_raw` | 玄米ごはん → 玄米・乾燥 | 25円 / estimated |
-| `zucchini` | 06116 / 生 | vegetable / `zucchini_raw` | ズッキーニ　果実　生 | 84円 / estimated |
-| `kale` | 06080 / 生 | vegetable / `kale_raw` | ケール　葉　生 | 100円 / estimated |
-| `chard` | 06261 / 生 | vegetable / `chard_raw` | ふだんそう　葉　生 | 97円 / estimated |
-| `tomatoes` | 06182 / 生 | vegetable / `tomatoes_raw` | （トマト類）　赤色トマト　果実　生 | 111円 / estimated |
-| `mustard_greens` | 06052 / 生 | vegetable / `mustard_greens_raw` | からしな　葉　生 | 97円 / estimated |
-| `millet` | 未対応 | whole_grain / `millet_grain_raw` | millet・調理後 → きび・乾燥（ミレット代理） | 未登録 |
-| `radishes` | 06240 / 生 | vegetable / `radish_raw` | はつかだいこん　根　生 | 128円 / estimated |
-| `cabbage` | 06061 / 生 | vegetable / `cabbage_raw` | （キャベツ類）　キャベツ　結球葉　生 | 40円 / estimated |
-| `vinaigrette` | 17040 / 加工品等（食品名参照） | 後続対応 | 油・酢等の標準配合または密度付き購入品の根拠をC06で決定 | 未登録 |
+| `egg_whites` | 卵白 | 12015 / 鶏卵　卵白　ゆで | approximate | 加熱済み卵白を、油を使わないゆで卵白で代表。焼き等との差は未補正。 |
+| `chicken` | 鶏肉 | 11288 / ＜鳥肉類＞　にわとり　［若どり・主品目］　むね　皮なし　焼き | approximate | 部位・皮・調理法がMLから得られないため若どり胸・皮なし・焼きを仮定。 |
+| `scrambled_eggs` | スクランブルエッグ | 12022 / 鶏卵　全卵　いり | approximate | 鶏卵全卵いりで近似。牛乳・バター等の個別配合は不明。 |
+| `broccoli` | ブロッコリー | 06264 / ブロッコリー　花序　ゆで | approximate | 花序のゆでを仮定。生やローストとの差は未補正。 |
+| `cauliflower` | カリフラワー | 06055 / カリフラワー　花序　ゆで | approximate | 花序のゆでを仮定。生やローストとの差は未補正。 |
+| `fish` | 魚 | 未対応 | 未対応 | 魚種・部位・調理状態を特定できないため未対応。 |
+| `cheese_pizza` | チーズピザ | 未対応 | 未対応 | 配合・製品が不明でチーズだけへの置換も不適切なため未対応。 |
+| `berries` | ベリー類 | 07124 / ブルーベリー　生 | approximate | 複数種の総称をブルーベリー生で近似。いちご等との差は未補正。 |
+| `carrot` | にんじん | 06213 / （にんじん類）　にんじん　根　皮つき　ゆで | approximate | 皮つき・ゆでを仮定。皮なし・生等との差は未補正。 |
+| `salmon` | サーモン | 10136 / ＜魚類＞　（さけ・ます類）　しろさけ　焼き | approximate | 魚種が不明のためしろさけ・焼きで近似。養殖サーモン等との差は未補正。 |
+| `sweet_potato` | さつまいも | 02046 / ＜いも類＞　（さつまいも類）　さつまいも　塊根　皮つき　蒸し | approximate | 皮つき・蒸しを仮定。焼き等との差は未補正。 |
+| `caesar_salad` | シーザーサラダ | 未対応 | 未対応 | 野菜・ドレッシング・具材の構成比が不明なため未対応。 |
+| `cherry_tomatoes` | ミニトマト | 06183 / （トマト類）　赤色ミニトマト　果実　生 | approximate | 赤色ミニトマト・生を仮定。品種・調理状態の違いは未補正。 |
+| `beef` | 牛肉 | 11268 / ＜畜肉類＞　うし　［輸入牛肉］　リブロース　脂身つき　焼き | approximate | 部位・産地・調理法が不明のため輸入牛リブロース脂身つき焼きで近似。 |
+| `pork` | 豚肉 | 11124 / ＜畜肉類＞　ぶた　［大型種肉］　ロース　脂身つき　焼き | approximate | 部位・調理法が不明のため大型種ロース脂身つき焼きで近似。 |
+| `squash` | スクワッシュ | 06049 / （かぼちゃ類）　西洋かぼちゃ　果実　ゆで | approximate | 種別・調理法が不明のため西洋かぼちゃゆでで近似。夏かぼちゃ等との差は未補正。 |
+| `pineapple` | パイナップル | 07097 / パインアップル　生 | approximate | 生の果肉を仮定。加糖・缶詰・焼き等との差は未補正。 |
+| `apple` | りんご | 07176 / りんご　皮つき　生 | approximate | 皮つき・生を仮定。皮なし等との差は未補正。 |
+| `watermelon` | すいか | 07077 / すいか　赤肉種　生 | approximate | 赤肉種・生を仮定。品種差は未補正。 |
+| `mixed_greens` | ミックスリーフ | 未対応 | 未対応 | 葉菜の種類・混合比が不明なため未対応。 |
+| `roasted_potatoes` | ローストポテト | 未対応 | 未対応 | 採用版に適切なロースト成分がなく、蒸し・揚げへの自動置換はしない。 |
+| `brussels_sprouts` | 芽キャベツ | 06284 / めキャベツ　結球葉　ゆで | approximate | ゆでを仮定。ロースト等との差は未補正。 |
+| `cantaloupe` | カンタロープ | 07174 / メロン　露地メロン　赤肉種　生 | approximate | 露地メロン赤肉種・生で近似。品種差は未補正。 |
+| `arugula` | ルッコラ | 06319 / ルッコラ　葉　生 | approximate | 生の葉を仮定。加熱等との差は未補正。 |
+| `grapes` | ぶどう | 07178 / ぶどう　皮つき　生 | approximate | 皮つき・生を仮定。品種差は未補正。 |
+| `spinach_raw` | ほうれんそう（生） | 06267 / ほうれんそう　葉　通年平均　生 | direct | MLが明示する生の葉に対応。通年平均。 |
+| `sausage` | ソーセージ | 11307 / ＜畜肉類＞　ぶた　［ソーセージ類］　ウインナーソーセージ　焼き | approximate | 種類・調理法が不明のためウインナー・焼きで近似。 |
+| `chicken_thighs` | 鶏もも肉 | 11222 / ＜鳥肉類＞　にわとり　［若どり・主品目］　もも　皮つき　焼き | approximate | 若どり・皮つき・焼き・骨なしの可食部重量を仮定。 |
+| `corn_on_the_cob` | とうもろこし | 06176 / （とうもろこし類）　スイートコーン　未熟種子　ゆで | approximate | ゆでた可食種子のみの重量を仮定。穂軸重量は栄養計算に含めない。 |
+| `olives` | オリーブ | 07038 / オリーブ　塩漬　ブラックオリーブ | approximate | 塩漬ブラックオリーブで近似。種を含まない可食部重量を仮定。 |
+| `steak` | ステーキ | 11268 / ＜畜肉類＞　うし　［輸入牛肉］　リブロース　脂身つき　焼き | approximate | 輸入牛リブロース脂身つき焼きで近似。肉種・部位・焼き加減の違いは未補正。 |
+| `pizza` | ピザ | 未対応 | 未対応 | 製品・トッピング・配合が不明なため未対応。 |
+| `wheat_berry` | 小麦粒 | 未対応 | 未対応 | 調理済み小麦粒に適切な成分がなく、乾燥穀粒を直接適用しない。 |
+| `white_rice` | 白米ごはん | 01088 / こめ　［水稲めし］　精白米　うるち米 | approximate | 炊飯済みうるち精白米を仮定。長粒種等との差は未補正。 |
+| `almonds` | アーモンド | 05040 / アーモンド　いり　無塩 | approximate | いり・無塩を仮定。加塩・油調等との差は未補正。 |
+| `cucumbers` | きゅうり | 06065 / きゅうり　果実　生 | approximate | 生を仮定。漬物等との差は未補正。 |
+| `green_beans` | さやいんげん | 06011 / いんげんまめ　さやいんげん　若ざや　ゆで | approximate | ゆでを仮定。生・油いため等との差は未補正。 |
+| `yam` | ヤム | 未対応 | 未対応 | 種の同定がなく、日本のながいも・さつまいもに自動置換しない。 |
+| `tofu` | 豆腐 | 04032 / だいず　［豆腐・油揚げ類］　木綿豆腐 | approximate | 木綿豆腐・追加加熱なしを仮定。絹・揚げ・味付け等との差は未補正。 |
+| `eggplant` | なす | 06192 / （なす類）　なす　果実　ゆで | approximate | ゆでを仮定。油調等との差は未補正。 |
+| `quinoa` | キヌア | 未対応 | 未対応 | 成分表は玄穀のみ。MLの調理済み重量に乾燥穀粒を直接適用しない。 |
+| `bacon` | ベーコン | 11315 / ＜畜肉類＞　ぶた　［ベーコン類］　ばらベーコン　焼き | approximate | ばらベーコン・焼きを仮定。部位や焼き加減の違いは未補正。 |
+| `bell_peppers` | パプリカ | 06247 / （ピーマン類）　赤ピーマン　果実　生 | approximate | 赤ピーマン・生で近似。色・加熱等の違いは未補正。 |
+| `mushroom` | きのこ | 08032 / マッシュルーム　ゆで | approximate | 種・調理法が不明のためマッシュルーム・ゆでで近似。 |
+| `lettuce` | レタス | 06312 / （レタス類）　レタス　土耕栽培　結球葉　生 | approximate | 土耕栽培結球葉・生を仮定。品種差は未補正。 |
+| `brown_rice` | 玄米ごはん | 01085 / こめ　［水稲めし］　玄米 | approximate | 炊飯済み玄米を仮定。調理法の違いは未補正。 |
+| `zucchini` | ズッキーニ | 06116 / ズッキーニ　果実　生 | approximate | 採用表は生。生のサラダ用途を仮定し、加熱品との差は未補正。 |
+| `kale` | ケール | 06080 / ケール　葉　生 | approximate | 生の葉を仮定。加熱品との差は未補正。 |
+| `chard` | スイスチャード | 06261 / ふだんそう　葉　生 | approximate | ふだんそう・生の葉で近似。加熱品との差は未補正。 |
+| `tomatoes` | トマト | 06182 / （トマト類）　赤色トマト　果実　生 | approximate | 赤色トマト・生を仮定。加熱品との差は未補正。 |
+| `mustard_greens` | からし菜 | 06052 / からしな　葉　生 | approximate | 生の葉を仮定。加熱品との差は未補正。 |
+| `millet` | ミレット | 未対応 | 未対応 | 雑穀の種・炊飯条件が不明。乾燥きび等を直接適用しない。 |
+| `radishes` | ラディッシュ | 06240 / はつかだいこん　根　生 | approximate | はつかだいこん・生の根を仮定。葉や調理品との差は未補正。 |
+| `cabbage` | キャベツ | 06061 / （キャベツ類）　キャベツ　結球葉　生 | approximate | 生の結球葉を仮定。加熱品との差は未補正。 |
+| `vinaigrette` | ビネグレット | 17040 / ＜調味料類＞　（ドレッシング類）　分離液状ドレッシング　フレンチドレッシング　分離液状 | approximate | 分離液状フレンチドレッシングで近似。油・酢の配合差は未補正。 |

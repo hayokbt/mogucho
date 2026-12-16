@@ -40,3 +40,9 @@ def test_unimplemented_features_return_common_not_found(client, method, path):
     response = client.request(method, path)
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_openapi_contains_no_price_or_budget_properties(client):
+    schemas = client.get("/openapi.json").json()["components"]["schemas"]
+    for schema in schemas.values():
+        assert not any("price" in field or "budget" in field for field in schema.get("properties", {}))

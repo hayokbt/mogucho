@@ -3,12 +3,11 @@ from typing import Annotated, Self
 
 from pydantic import Field, model_validator
 
-from app.schemas.common import ContractModel, NutrientName, Nutrition, Yen
+from app.schemas.common import ContractModel, NutrientName, Nutrition
 from app.schemas.recipes import RecipeSummary
 
 
 class RecommendationRequest(ContractModel):
-    budget_yen: Yen
     max_dishes: Annotated[int, Field(ge=1, le=3)] = 3
     limit: Annotated[int, Field(ge=1, le=3)] = 3
     current_nutrition: Nutrition = Field(default_factory=Nutrition)
@@ -26,8 +25,6 @@ class RecommendationRequest(ContractModel):
 class RecommendationCandidate(ContractModel):
     rank: Annotated[int, Field(ge=1, le=3)]
     score: float
-    total_price_yen: Yen
-    remaining_budget_yen: Yen
     recipes: Annotated[list[RecipeSummary], Field(min_length=1, max_length=3)]
     total_nutrition: Nutrition
 
@@ -36,8 +33,6 @@ class RecommendationCandidate(ContractModel):
         ids = [recipe.recipe_id for recipe in self.recipes]
         if len(ids) != len(set(ids)):
             raise ValueError("同じ料理を重複して推薦できません")
-        if self.total_price_yen != sum(recipe.price_yen for recipe in self.recipes):
-            raise ValueError("合計価格と料理価格の合計が一致しません")
         return self
 
 

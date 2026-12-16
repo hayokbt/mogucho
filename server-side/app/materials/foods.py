@@ -161,7 +161,7 @@ def import_foods(connection, source_dir: Path) -> int:
     verified = verify_errata(foods, errata_path)
     upsert_rows(connection, "foods", [row.food for row in foods])
     upsert_rows(connection, "food_nutrition", [row.nutrition for row in foods])
-    # 価格だけでなく成分の更新でも、C06が再計算するまでは推薦に使わない。
+    # 成分の更新では、C06が再計算するまでは推薦に使わない。
     connection.execute("UPDATE recipes SET is_active=0")
     record_source(connection, "mext-foods", source, remarks=f"更新済み本表、19成分関連の訂正{verified}値を照合。再適用なし")
     record_source(connection, "mext-errata", errata)

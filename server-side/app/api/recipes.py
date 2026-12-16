@@ -1,4 +1,4 @@
-"""有効な1人前料理の栄養・推定材料費・外部URLを返す。"""
+"""有効な1人前料理の栄養・外部URLを返す。"""
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Request

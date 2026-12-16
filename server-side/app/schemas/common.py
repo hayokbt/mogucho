@@ -9,7 +9,6 @@ class ContractModel(BaseModel):
 
 
 NonEmptyString = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
-Yen = Annotated[int, Field(ge=0, le=2_147_483_647)]  # Androidの保存用Intと揃える。
 NonNegativeNumber = Annotated[float, Field(ge=0)]
 Grams = NonNegativeNumber
 Confidence = Annotated[float, Field(ge=0, le=1)]

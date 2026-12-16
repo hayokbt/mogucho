@@ -53,15 +53,15 @@ def test_missing_nutrition_is_null_and_known_zero_is_zero():
 ])
 def test_invalid_recommendation_inputs(change):
     with pytest.raises(ValidationError):
-        RecommendationRequest.model_validate({"budget_yen": 600, **change})
+        RecommendationRequest.model_validate(change)
 
 
 def test_partial_and_unknown_nutrition_remain_distinct():
-    result = RecommendationRequest(budget_yen=0, current_nutrition={"energy_kcal": 520},
+    result = RecommendationRequest(current_nutrition={"energy_kcal": 520},
                                    partial_nutrients=["energy_kcal"])
     assert result.current_nutrition.protein_g is None
     assert result.partial_nutrients == ["energy_kcal"]
-    assert result.budget_yen == 0
+    assert "budget_yen" not in result.model_dump()
 
 
 @pytest.mark.parametrize("change", [
@@ -84,21 +84,18 @@ def test_analysis_rejects_duplicate_ingredients(examples):
 
 def test_analysis_accepts_wholly_unknown_result(examples):
     result = MealAnalysisResponse.model_validate({**examples["analysis"], "nutrition": {},
-        "nutrition_status": "unavailable", "estimated_price_yen": None, "price_status": "unavailable"})
+        "nutrition_status": "unavailable"})
     assert result.nutrition.energy_kcal is None
 
 
-@pytest.mark.parametrize("kind", ["price", "rank", "duplicates"])
-def test_recommendations_validate_rank_and_price(examples, kind):
+@pytest.mark.parametrize("kind", ["rank", "duplicates"])
+def test_recommendations_validate_rank_and_duplicates(examples, kind):
     payload = examples["recommendation_response"]
     candidate = payload["recommendations"][0]
-    if kind == "price":
-        candidate["total_price_yen"] += 1
-    elif kind == "rank":
+    if kind == "rank":
         candidate["rank"] = 2
     else:
         candidate["recipes"].append(candidate["recipes"][0].copy())
-        candidate["total_price_yen"] *= 2
     with pytest.raises(ValidationError):
         RecommendationResponse.model_validate(payload)
 
@@ -130,3 +127,42 @@ def test_android_nutrients_and_ml_fields_match_contract():
 def test_health_does_not_claim_false_readiness(values):
     with pytest.raises(ValidationError):
         HealthResponse.model_validate(values)
+
+
+def test_price_free_contract_has_exact_keys_and_rejects_legacy_fields(examples):
+    from app.schemas.meals import AnalyzedIngredient
+    from app.schemas.recipes import RecipeSummary
+    from app.schemas.recommendations import RecommendationCandidate
+    expected = {
+        MealAnalysisResponse: {"analysis_id", "model_version", "dish_name", "dish_confidence",
+            "estimated_total_weight_g", "unidentified_weight_g", "ingredients", "nutrition", "nutrition_status", "warnings"},
+        AnalyzedIngredient: {"ingredient_id", "name", "estimated_weight_g", "confidence"},
+        RecipeSummary: {"recipe_id", "name", "serving_weight_g"},
+        RecommendationRequest: {"max_dishes", "limit", "current_nutrition", "target_nutrition", "nutrition_limits", "partial_nutrients"},
+        RecommendationCandidate: {"rank", "score", "recipes", "total_nutrition"},
+    }
+    for model, keys in expected.items():
+        assert set(model.model_fields) == keys
+    assert RecommendationRequest().max_dishes == 3
+    for model, payload, key in [
+        (MealAnalysisResponse, examples["analysis"], "estimated_price_yen"),
+        (AnalyzedIngredient, examples["analysis"]["ingredients"][0], "estimated_price_yen"),
+        (RecipeDetailResponse, examples["recipe"], "price_yen"),
+        (RecommendationRequest, examples["recommendation_request"], "budget_yen"),
+        (RecommendationCandidate, examples["recommendation_response"]["recommendations"][0], "total_price_yen"),
+        (RecommendationCandidate, examples["recommendation_response"]["recommendations"][0], "remaining_budget_yen"),
+    ]:
+        with pytest.raises(ValidationError):
+            model.model_validate({**payload, key: 0})
+
+
+@pytest.mark.parametrize("kind", ["missing", "other"])
+def test_estimated_analysis_requires_complete_nutrients_and_no_other_weight(examples, kind):
+    payload = examples["analysis"]
+    payload["nutrition_status"] = "estimated"
+    if kind == "other":
+        payload["nutrition"] = dict.fromkeys(Nutrition.model_fields, 0.)
+        payload["unidentified_weight_g"] = 1.
+        payload["estimated_total_weight_g"] += 1.
+    with pytest.raises(ValidationError):
+        MealAnalysisResponse.model_validate(payload)

@@ -1,6 +1,5 @@
 """合成値で1人前の再計算・更新・公開可否を検証。実レシピの分量ではない。"""
 from copy import deepcopy
-from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
@@ -19,8 +18,6 @@ from app.recipes.catalog import RecipeCatalog
 from app.recipes.rebuild import rebuild_recipe_database
 from app.schemas.common import Nutrition
 
-AS_OF = date(2026, 12, 15)
-
 
 @pytest.fixture
 def recipe_setup(tmp_path):
@@ -33,8 +30,6 @@ def recipe_setup(tmp_path):
             connection.execute("INSERT INTO foods VALUES(?,?,?,?,?,?)", (code, "00", name, "ゆで", 20., "試験"))
             fields = list(Nutrition.model_fields)
             connection.execute(f"INSERT INTO food_nutrition(food_code,{','.join(fields)}) VALUES({','.join('?' for _ in range(20))})", (code, *([100.] * 19)))
-            connection.execute("INSERT INTO ingredient_prices VALUES(?,?,?,?,?,?,?,?,?,?)", (ident, 300*(index+1), "gram", 1000., None, .8, .75,
-                "試験単価", int(datetime(2026,12,1,tzinfo=timezone.utc).timestamp()*1000), json.dumps({"edible_basis":"試験", "yield_basis":"試験"})))
             materials.append(dict(ingredient_id=ident, name=name, expected_material_name=name, food_code=code,
                                   expected_food_name=name, mapping_type="direct", notes="試験用状態対応"))
     definition = dict(recipe_id="test_recipe", name="合成料理", serving_weight_g=90., serving_weight_note="材料状態gの和を標準とした試験値",
@@ -49,7 +44,7 @@ def recipe_setup(tmp_path):
 
 def build(setup, **kwargs):
     database, catalog, _ = setup
-    return rebuild_recipe_database(database, catalog_path=catalog, as_of=AS_OF, **kwargs)
+    return rebuild_recipe_database(database, catalog_path=catalog, **kwargs)
 
 
 def snapshot(database):
@@ -67,8 +62,7 @@ def test_per_serving_rebuild_matches_hand_calculation_and_is_repeatable(recipe_s
     assert (result["recipes"], result["active"], result["deferred"]) == (1,1,0)
     with database_connection(database) as connection:
         recipe = dict(connection.execute("SELECT * FROM recipes").fetchone())
-        assert recipe["price_yen"] == 60 and recipe["serving_weight_g"] == 90
-        assert recipe["price_checked_at"] > 1_000_000_000_000
+        assert recipe["serving_weight_g"] == 90
         nutrition = dict(connection.execute("SELECT * FROM recipe_nutrition").fetchone())
         assert {field:nutrition[field] for field in Nutrition.model_fields} == dict.fromkeys(Nutrition.model_fields,90.)
         created = recipe["created_at"]
@@ -86,7 +80,7 @@ def test_detail_returns_contract_fields_materials_and_reference_url_without_ml(r
         response = client.get("/api/v1/recipes/test_recipe")
         assert response.status_code == 200
         result = response.json()
-        assert result["recipe_id"] == "test_recipe" and result["price_yen"] == 60
+        assert result["recipe_id"] == "test_recipe" and "price_yen" not in result
         assert len(result["nutrition"]) == 19 and result["nutrition"]["energy_kcal"] == 90
         assert result["recipe_url"] == "https://example.test/recipe"
         assert result["ingredients"][0]["weight_g"] == 60.0
@@ -126,16 +120,6 @@ def test_empty_valid_database_has_recipe_not_found(recipe_setup):
         assert response.status_code == 404 and response.json()["error"]["code"] == "RECIPE_NOT_FOUND"
 
 
-def test_price_update_requires_rebuild_and_is_reflected_afterward(recipe_setup):
-    database, _, _ = recipe_setup;build(recipe_setup)
-    with database_connection(database, read_only=False) as connection, transaction(connection):
-        connection.execute("UPDATE ingredient_prices SET price_yen=600 WHERE ingredient_id='price:test_a'")
-    with api(database) as client:
-        assert client.get("/api/v1/recipes/test_recipe").status_code == 503
-        build(recipe_setup)
-        assert client.get("/api/v1/recipes/test_recipe").json()["price_yen"] == 90
-
-
 def test_nutrition_partial_contributions_are_null_in_public_detail(recipe_setup):
     database, _, _ = recipe_setup
     with database_connection(database, read_only=False) as connection, transaction(connection):
@@ -151,46 +135,12 @@ def test_nutrition_partial_contributions_are_null_in_public_detail(recipe_setup)
         assert source["known_totals"]["protein_g"] == 30.
 
 
-def test_missing_price_does_not_create_zero_yen_recipe(recipe_setup):
-    database, _, _ = recipe_setup
-    with database_connection(database, read_only=False) as connection, transaction(connection):
-        connection.execute("DELETE FROM ingredient_prices WHERE ingredient_id='price:test_b'")
-    result = build(recipe_setup)
-    assert result["active"] == 0 and result["deferred"] == 1
-    with database_connection(database) as connection:
-        assert connection.execute("SELECT COUNT(*) FROM recipes").fetchone()[0] == 0
-        assert connection.execute("SELECT COUNT(*) FROM recipe_ingredients").fetchone()[0] == 0
-
-
-def test_partial_price_deactivates_existing_recipe_and_preserves_last_full_cache(recipe_setup):
-    database, _, _ = recipe_setup;build(recipe_setup)
-    with database_connection(database, read_only=False) as connection, transaction(connection):
-        connection.execute("UPDATE ingredient_prices SET price_yen=900,remarks=? WHERE ingredient_id='price:test_b'",
-                           (json.dumps({"cost_complete":False,"omitted_components":["oil"]}),))
-    result = build(recipe_setup)
-    assert result["results"][0]["price_status"] == "partial" and result["results"][0]["price_yen"] == 75
-    with database_connection(database) as connection:
-        row = connection.execute("SELECT price_yen,is_active FROM recipes").fetchone()
-        assert tuple(row) == (60,0)
-    with api(database) as client:assert client.get("/api/v1/recipes/test_recipe").status_code == 404
-
-
-def test_require_complete_rolls_back_all_writes(recipe_setup):
-    database, _, _ = recipe_setup
-    with database_connection(database, read_only=False) as connection, transaction(connection):
-        connection.execute("DELETE FROM ingredient_prices WHERE ingredient_id='price:test_b'")
-    before = snapshot(database)
-    with pytest.raises(ValueError,match="取り消"):
-        build(recipe_setup,require_complete=True)
-    assert snapshot(database) == before
-
-
 def test_removed_owned_recipe_is_retired_and_custom_recipe_is_preserved(recipe_setup):
     database, catalog, data = recipe_setup
     second = deepcopy(data["recipes"][0]);second["recipe_id"] = "second"
     data["recipes"].append(second);catalog.write_text(json.dumps(data));build(recipe_setup)
     with database_connection(database, read_only=False) as connection, transaction(connection):
-        connection.execute("INSERT INTO recipes VALUES('custom','独自',1,2,'https://example.test',0,1,0,0)")
+        connection.execute("INSERT INTO recipes VALUES('custom','独自',1,'https://example.test',1,0,0)")
     data["recipes"].pop();catalog.write_text(json.dumps(data));build(recipe_setup)
     with database_connection(database) as connection:
         assert connection.execute("SELECT is_active FROM recipes WHERE recipe_id='second'").fetchone()[0] == 0
@@ -200,23 +150,23 @@ def test_removed_owned_recipe_is_retired_and_custom_recipe_is_preserved(recipe_s
 def test_custom_recipe_id_collision_is_rejected_before_modification(recipe_setup):
     database, _, _ = recipe_setup
     with database_connection(database, read_only=False) as connection, transaction(connection):
-        connection.execute("INSERT INTO recipes VALUES('test_recipe','独自',1,2,'https://example.test',0,1,0,0)")
+        connection.execute("INSERT INTO recipes VALUES('test_recipe','独自',1,'https://example.test',1,0,0)")
     before = snapshot(database)
     with pytest.raises(ValueError,match="衝突"):build(recipe_setup)
     assert snapshot(database) == before
 
 
 def test_late_failure_rolls_back_preceding_recipe_writes(recipe_setup, monkeypatch):
-    from app.recipes import rebuild
+    from app.recipes import calculation
     database, catalog, data = recipe_setup;build(recipe_setup)
     second = deepcopy(data["recipes"][0]);second["recipe_id"] = "second"
     data["recipes"].append(second);data["recipes"][0]["name"] = "変更後"
     catalog.write_text(json.dumps(data));before = snapshot(database)
-    original = rebuild.upsert_rows
+    original = calculation.upsert_rows
     def fail_second(connection, table, rows):
         if table == "recipe_nutrition" and rows[0]["recipe_id"] == "second":raise sqlite3.IntegrityError("test failure")
         return original(connection,table,rows)
-    monkeypatch.setattr(rebuild,"upsert_rows",fail_second)
+    monkeypatch.setattr(calculation,"upsert_rows",fail_second)
     with pytest.raises(sqlite3.IntegrityError):build(recipe_setup)
     assert snapshot(database) == before
 
@@ -249,32 +199,24 @@ def test_raw_input_and_finished_serving_weights_are_independent(recipe_setup):
 def test_cli_can_run_from_another_working_directory(recipe_setup,tmp_path):
     database,catalog,_ = recipe_setup
     script = Path(__file__).resolve().parents[1] / "scripts/rebuild_recipes.py"
-    result = subprocess.run([sys.executable,str(script),"--db",str(database),"--catalog",str(catalog),
-                             "--as-of","2026-12-15","--require-complete"],cwd=tmp_path,capture_output=True,text=True)
+    result = subprocess.run([sys.executable,str(script),"--db",str(database),"--catalog",str(catalog)],cwd=tmp_path,capture_output=True,text=True)
     assert result.returncode == 0,result.stderr
     assert json.loads(result.stdout)["active"] == 1
     with database_connection(database) as connection:
         assert connection.execute("SELECT source_url FROM dataset_metadata WHERE dataset_id='recipe-catalog'").fetchone()[0] == catalog.as_uri()
 
 
-def test_wholly_unknown_nutrition_remains_null_with_a_known_price(recipe_setup):
+def test_wholly_unknown_nutrition_is_inactive_and_excluded(recipe_setup):
     database,_,_ = recipe_setup
     with database_connection(database,read_only=False) as connection, transaction(connection):
         fields = ','.join(f'{field}=NULL' for field in Nutrition.model_fields)
         connection.execute(f'UPDATE food_nutrition SET {fields}')
     report = build(recipe_setup)
-    assert report["active"] == 1 and report["results"][0]["nutrition_status"] == "unavailable"
+    assert report["active"] == 0 and report["results"][0]["nutrition_status"] == "unavailable"
     with api(database) as client:
-        result = client.get("/api/v1/recipes/test_recipe").json()
-        assert result["price_yen"] == 60 and all(v is None for v in result["nutrition"].values())
-
-
-def test_known_zero_price_is_active_and_distinct_from_missing_price(recipe_setup):
-    database,_,_ = recipe_setup
-    with database_connection(database,read_only=False) as connection, transaction(connection):
-        connection.execute('UPDATE ingredient_prices SET price_yen=0')
-    assert build(recipe_setup)["active"] == 1
-    with api(database) as client:assert client.get("/api/v1/recipes/test_recipe").json()["price_yen"] == 0
+        assert client.get("/api/v1/recipes/test_recipe").status_code == 404
+    with database_connection(database) as connection:
+        assert connection.execute("SELECT energy_kcal FROM recipe_nutrition").fetchone()[0] is None
 
 
 def test_incomplete_active_cache_returns_database_not_ready(recipe_setup):
@@ -291,3 +233,52 @@ def test_recipe_id_length_validation_uses_common_error_envelope(recipe_setup):
     with api(database) as client:
         response = client.get("/api/v1/recipes/"+'a'*129)
         assert response.status_code == 422 and response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.parametrize("change", [
+    "UPDATE food_nutrition SET energy_kcal=200 WHERE food_code='00000'",
+    "UPDATE foods SET cooking_state='生' WHERE food_code='00000'",
+    "UPDATE ingredients SET name_ja='表示更新' WHERE ingredient_id='price:test_a'",
+    "UPDATE recipe_ingredients SET weight_g=120 WHERE ingredient_id='price:test_a'",
+    "UPDATE ingredient_food_mappings SET mapping_type='approximate' WHERE ingredient_id='price:test_a'",
+])
+def test_nutrition_input_changes_require_rebuild(recipe_setup, change):
+    database, _, _ = recipe_setup;build(recipe_setup)
+    with database_connection(database, read_only=False) as connection, transaction(connection):
+        connection.execute(change)
+    with api(database) as client:
+        assert client.get('/api/v1/recipes/test_recipe').status_code == 503
+
+
+def test_internal_materials_are_created_without_pricing_and_custom_ids_are_protected(recipe_setup):
+    database, _, _ = recipe_setup
+    with database_connection(database, read_only=False) as connection, transaction(connection):
+        connection.execute('DELETE FROM ingredients')
+    assert build(recipe_setup)['active'] == 1
+    with database_connection(database, read_only=False) as connection, transaction(connection):
+        assert connection.execute("SELECT COUNT(*) FROM ingredients WHERE source_dataset='server-recipes' AND is_model_supported=0").fetchone()[0] == 2
+        connection.execute("UPDATE ingredients SET source_dataset='custom' WHERE ingredient_id='price:test_b'")
+    before = snapshot(database)
+    with pytest.raises(ValueError, match='衝突'):
+        build(recipe_setup)
+    assert snapshot(database) == before
+
+
+@pytest.mark.parametrize('flag', ['--as-of', '--require-complete'])
+def test_retired_price_cli_options_are_rejected(recipe_setup, flag):
+    database, catalog, _ = recipe_setup
+    script = Path(__file__).resolve().parents[1] / 'scripts/rebuild_recipes.py'
+    result = subprocess.run([sys.executable, str(script), '--db', str(database), '--catalog', str(catalog), flag],
+                            capture_output=True, text=True)
+    assert result.returncode == 2
+    assert 'unrecognized arguments' in result.stderr
+
+
+@pytest.mark.parametrize('source', ['legacy CSV source', '{"type":"mogucho-recipe-v1"}', '[]'])
+def test_legacy_or_unrecognized_cache_is_not_returned_as_ready(recipe_setup, source):
+    database, _, _ = recipe_setup;build(recipe_setup)
+    with database_connection(database, read_only=False) as connection, transaction(connection):
+        connection.execute('UPDATE recipe_nutrition SET nutrition_source=?', (source,))
+    with api(database) as client:
+        result = client.get('/api/v1/recipes/test_recipe')
+        assert result.status_code == 503 and result.json()['error']['code'] == 'DATABASE_NOT_READY'

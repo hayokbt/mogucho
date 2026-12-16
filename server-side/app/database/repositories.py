@@ -19,9 +19,6 @@ class MasterRepository:
     def get_food_nutrition(self, food_code: str) -> dict | None:
         return self._one("SELECT * FROM food_nutrition WHERE food_code = ?", food_code)
 
-    def get_ingredient_price(self, ingredient_id: str) -> dict | None:
-        return self._one("SELECT * FROM ingredient_prices WHERE ingredient_id = ?", ingredient_id)
-
     def get_recipe(self, recipe_id: str) -> dict | None:
         return self._one("SELECT * FROM recipes WHERE recipe_id = ?", recipe_id)
 
@@ -34,7 +31,7 @@ class MasterRepository:
 
     def list_active_recipes(self) -> list[dict]:
         return [dict(row) for row in self.connection.execute(
-            "SELECT * FROM recipes WHERE is_active = 1 ORDER BY price_yen, recipe_id")]
+            "SELECT * FROM recipes WHERE is_active = 1 ORDER BY recipe_id")]
 
     def counts(self) -> dict[str, int]:
         return {table: self.connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]

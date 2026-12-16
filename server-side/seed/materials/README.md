@@ -1,19 +1,18 @@
 # 食品・材料の栄養マスター
 
-2026-12-15の[価格・予算廃止](../../../docs/price-budget-removal.md)により、今後は食品成分と材料の状態/栄養対応を管理します。今回はMarkdownだけの更新です。`prices.json`・`sources.json`・取込コードはまだ価格付きで、第3段階に改修します。
+2026-12-15の[価格・予算廃止](../../../docs/price-budget-removal.md)により、今後は食品成分と材料の状態/栄養対応を管理します。第3段階で価格JSON/コードを削除し、食品取込・ML55材料の食品対応・栄養計算を独立させました。
 
 | ファイル | 現在と変更方針 |
 | --- | --- |
-| [sources.json](sources.json) | 現在は公式6資料。食品成分表/正誤表/説明資料を維持し、価格統計/分類資料を実行時の必須取得から外す |
+| [sources.json](sources.json) | 訂正済み食品成分表と正誤表の公式2資料・固定版/SHA-256/条件 |
 | [catalog.json](catalog.json) | ML55ID/index/元IDと食品対応/理由を維持 |
-| [prices.json](prices.json) | 旧購入52/加工27区分・ML価格対応。価格用途は廃止。料理の栄養に必要な16材料を別登録へ分離してから整理 |
-| [coverage.md](coverage.md) | 廃止前の栄養/価格対応記録。第3段階で栄養レポートへ更新 |
+| [coverage.md](coverage.md) | 栄養用の食品対応・状態・近似/未対応理由 |
 
 原資料は`data/sources/`、生成DBは`data/`に置きGit対象外です。取得版・確認日・ハッシュ・利用条件を記録し、取込時に検証します。材料入力をAndroidへ求める方式には変えません。
 
 ## 食品成分とML材料
 
-出典表示: **日本食品標準成分表（八訂）増補2023年から出典**。文科省の[利用・引用条件](https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm)に従い、本プロジェクトで19項目の抽出・材料対応・価格換算を行っています。
+出典表示: **日本食品標準成分表（八訂）増補2023年から出典**。文科省の[利用・引用条件](https://www.mext.go.jp/a_menu/syokuhinseibun/index.htm)に従い、本プロジェクトで19項目の抽出・材料対応を行っています。
 
 [公式配布ページ](https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html)の2026-03-27訂正済み本表・正誤表・電子書籍を取得しました。`表全体`2,538食品を読み、19成分に関係する訂正114値を照合します。訂正済み本表へ二重に正誤表を適用しません。原ファイルのSHA-256が変わった場合は取込を止め、改版を確認します。
 
@@ -26,7 +25,7 @@
 
 ## 料理の内部材料と更新
 
-標準11品の栄養用に、C06で内部16材料と食品成分を照合しました。現コードでは価格取込が内部材料を作りますが、価格なし版ではその依存を除きます。塩・なたね油・バター等も栄養材料として維持し、既存の`price:*`IDを価格廃止だけで消しません。ML対象は55IDのままです。[料理の構成](../recipes/README.md)を参照してください。
+標準11品の栄養用に、C06で内部16材料と食品成分を照合しました。料理再計算が内部16材料を独立登録し、価格取込へ依存しません。塩・なたね油・バター等も栄養材料として維持し、既存の`price:*`IDを価格廃止だけで消しません。ML対象は55IDのままです。[料理の構成](../recipes/README.md)を参照してください。
 
 食品対応のdirect/approximate・状態/種類・係数の根拠は栄養用途として確認します。価格のために選んだ代表食品を、そのまま栄養へ流用しません。原料投入時と食べる状態のgを区別し、栄養に必要な状態/重量情報は保持します。購入重量・単価への逆算は廃止します。
 
@@ -42,6 +41,6 @@
 - [家計調査・同月第4-1表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040539058): 全国・二人以上世帯の公表平均価格。ML20材料で採用。
 - [家計の2025年分類表](https://www.stat.go.jp/data/kakei/9.html): 単位/品目範囲の照合。
 
-取得URL・版・SHA-256・加工内容は現行sources.json、購入区分/単位/代理換算は旧prices.jsonに残っています。[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)、[小売の説明](https://www.stat.go.jp/data/kouri/handbook/pdf/hanashi_2025.pdf)、[家計のQ&A](https://www.stat.go.jp/data/kakei/qa-1.html)は当時の出典記録です。今後の実行依存/更新作業には使いません。
+旧資料の取得URL・版・SHA-256・加工内容と旧prices.jsonはGit履歴（例: `git show 214aae6:server-side/seed/materials/sources.json`）に保持しています。[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)、[小売の説明](https://www.stat.go.jp/data/kouri/handbook/pdf/hanashi_2025.pdf)、[家計のQ&A](https://www.stat.go.jp/data/kakei/qa-1.html)は当時の出典記録です。今後の実行依存/更新作業には使いません。
 
-現行の生成コマンドは価格資料も必要です。[サーバーREADME](../../README.md)の「現行DBの生成手順」は改修前用です。価格なしの取込/生成/移行手順は第3段階で実装・検証して更新します。
+価格なしの食品2資料だけで生成/移行する手順は[サーバーREADME](../../README.md)を参照してください。

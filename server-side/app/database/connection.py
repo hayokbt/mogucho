@@ -5,11 +5,11 @@ from pathlib import Path
 import sqlite3
 from typing import Iterator
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 APPLICATION_ID = 0x4D4F4755  # MOGU
 TABLES = (
     "foods", "food_nutrition", "ingredients", "ingredient_food_mappings",
-    "ingredient_prices", "recipes", "recipe_ingredients", "recipe_nutrition", "dataset_metadata",
+    "recipes", "recipe_ingredients", "recipe_nutrition", "dataset_metadata",
 )
 
 
@@ -57,7 +57,7 @@ def validate_database(connection: sqlite3.Connection) -> None:
     names = {row[0] for row in connection.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
     if names != set(TABLES):
-        raise ValueError("共通マスターの9テーブルが揃っていません")
+        raise ValueError("共通マスターの8テーブルが揃っていません")
     # 各テーブルを実際に読み、破損や参照不能を準備済みとしない。
     for table in TABLES:
         columns = [(row["name"], row["type"], row["notnull"], row["pk"])
