@@ -93,7 +93,9 @@ class LocalViewModel(application: Application) : AndroidViewModel(application) {
         onSaved()
     }
     fun deleteMeal(id: Long, onDeleted: () -> Unit) = action {
+        val path = state.value.meals.firstOrNull { it.meal.mealId == id }?.meal?.imagePath
         repository.deleteMeal(id)
+        withContext(Dispatchers.IO) { com.example.device_side.a_android.camera.MealPhotos(getApplication()).delete(path) }
         _message.value = "記録を削除し、この食事の経験値を取り消しました。"
         onDeleted()
     }

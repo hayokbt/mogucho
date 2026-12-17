@@ -23,6 +23,6 @@
 
 ## 接続と受入条件
 
-`camera/MealCamera.kt`・`network/ApiClient.kt`・`links/RecipeLink.kt`は現状未接続です。第2段階では価格なしの明示サンプルで確認しました。第3段階でサーバー型/DBは対応済みですが、通信の結合は未完了です。撮影/通信/外部URLの実接続は従来の残作業です。
+2026-12-18、`a/android-camera-api`でCameraX・4 API・実応答の保存・栄養推薦/料理詳細・外部ブラウザを接続しました。通常導線でサンプルへ自動切替しません。Debug/Release・Lint・単体6件・端末35件、AVDでの撮影と実サーバーhealth/未準備エラー表示を確認しました。実モデル/実料理データによる成功系の通し確認とUSB実機・minSdk端末の検証は未実施です。現在の動作と手順は[画面設計](../android-design.md)・[Android README](../../device-side/README.md)を参照してください。
 
 Debugビルド、栄養/XP等の単体テスト、保存/編集/削除/再オープン、旧DBからのMigrationを検証します。移行前後で食事ID・栄養値・XP合計/重複防止/FKが維持され、価格/予算UI・DAO・入力が不要であることを確認します。APK・操作手順・結果を[テスト記録](../testing.md)へ反映してコミット/プッシュします。第3段階のサーバーとは同じ契約で結合確認します。

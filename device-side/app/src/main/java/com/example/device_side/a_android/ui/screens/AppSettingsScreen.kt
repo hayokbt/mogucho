@@ -23,7 +23,8 @@ import java.time.LocalDate
 
 @Composable
 internal fun AppSettingsScreen(initial: com.example.device_side.a_android.data.settings.SettingsState,
-    onBack: () -> Unit, onSave: (String, String) -> Unit) {
+    onBack: () -> Unit, onSave: (String, String) -> Unit,
+    onCheck: (String) -> Unit = {}, connection: String? = null) {
     var url by rememberSaveable { mutableStateOf(initial.apiBaseUrl) }
     var theme by rememberSaveable { mutableStateOf(initial.themeMode) }
     val valid = runCatching { com.example.device_side.a_android.data.settings.AppSettings.normalizeBaseUrl(url) }.isSuccess
@@ -32,7 +33,9 @@ internal fun AppSettingsScreen(initial: com.example.device_side.a_android.data.s
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             OutlinedTextField(url, { url = it }, label = { Text("API接続先（任意）") }, placeholder = { Text("http://192.168.1.10:8000/") },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, isError = !valid)
-            Label("接続先は保存のみ行います。今回の実装では通信しません。")
+            Label("写真の送信先です。エミュレーターからPCへは http://10.0.2.2:8000/ を指定します。HTTPはDebug版のみ対応しています。")
+            OutlinedButton(onClick = { onCheck(url) }, enabled = valid && url.isNotBlank()) { Text("接続を確認") }
+            connection?.let { DesignNotice(it) }
             Text("テーマ", fontWeight = FontWeight.Bold)
             listOf("light" to "ライト", "dark" to "ダーク", "system" to "端末に合わせる").forEach { (value, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {

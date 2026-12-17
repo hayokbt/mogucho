@@ -1,5 +1,8 @@
 package com.example.device_side.a_android.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,14 +12,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.device_side.a_android.state.LocalViewModel
+import com.example.device_side.a_android.state.*
 import com.example.device_side.a_android.ui.screens.*
-import kotlinx.coroutines.delay
-import java.util.UUID
 
 internal enum class MealPage {
     Home, Camera, Confirm, Loading, Result, Failure,
@@ -24,48 +25,64 @@ internal enum class MealPage {
     Growth, Profile, Nutrition, MealEdit, Settings,
 }
 
-private fun pageName(page: MealPage): String = when (page) {
-    MealPage.Home -> "ホーム"; MealPage.Camera -> "撮影（デモ）"
-    MealPage.Confirm -> "写真確認（デモ）"; MealPage.Loading -> "解析中（デモ）"
-    MealPage.Result -> "解析結果（サンプル）"; MealPage.Failure -> "解析失敗（デモ）"
-    MealPage.History -> "食事履歴"; MealPage.MealDetail -> "食事詳細"
-    MealPage.Recommendations -> "推薦（サンプル）"
-    MealPage.RecipeDetail -> "料理詳細"
-    MealPage.RecommendationsEmpty -> "推薦候補なし（デモ）"; MealPage.Growth -> "育成"
-    MealPage.Profile -> "プロフィール"; MealPage.Nutrition -> "今日の栄養"
-    MealPage.MealEdit -> "記録編集"; MealPage.Settings -> "アプリ設定"
-}
-
-/** 保存データと画面をつなぐ。API・撮影は未接続で、解析結果は明示したサンプルのみ。 */
 @Composable
-internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel = viewModel()) {
+internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel = viewModel(),
+    remote: RemoteViewModel = viewModel()) {
+    val context = LocalContext.current
     val state by model.state.collectAsStateWithLifecycle()
     val busy by model.busy.collectAsStateWithLifecycle()
     val message by model.message.collectAsStateWithLifecycle()
+    val photo by remote.photo.collectAsStateWithLifecycle()
+    val analysis by remote.analysis.collectAsStateWithLifecycle()
+    val recommendations by remote.recommendations.collectAsStateWithLifecycle()
+    val recipe by remote.recipe.collectAsStateWithLifecycle()
+    val health by remote.health.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(MealPage.Home) }
     var showPages by rememberSaveable { mutableStateOf(false) }
     var selectedMealId by rememberSaveable { mutableStateOf(0L) }
-    var selectedRecipeId by rememberSaveable { mutableStateOf("chicken") }
-    var analysisId by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
+    var selectedRecipeId by rememberSaveable { mutableStateOf("") }
+    var dishes by rememberSaveable { mutableIntStateOf(3) }
+    var candidateLimit by rememberSaveable { mutableIntStateOf(3) }
+    var nutritionLimits by rememberSaveable { mutableStateOf(hashMapOf<String, Double>()) }
+    val networkAction = rememberNetworkAction { model.notify("LANへのアクセスが許可されませんでした。端末のアプリ設定から許可して再試行してください。") }
+    var settingsReturn by rememberSaveable { mutableStateOf(MealPage.Profile) }
+    val settings: () -> Unit = { if (page != MealPage.Settings) settingsReturn = page; page = MealPage.Settings }
+    val recommend: () -> Unit = { networkAction(state.settings.apiBaseUrl) { remote.recommend(state.settings.apiBaseUrl, state, dishes, candidateLimit, nutritionLimits) } }
+    val loadRecipe: () -> Unit = { networkAction(state.settings.apiBaseUrl) { remote.recipe(state.settings.apiBaseUrl, selectedRecipeId) } }
+    val analyze: () -> Unit = {
+        if (state.settings.apiBaseUrl.isBlank()) { model.notify("アプリ設定でAPI接続先を登録してください。"); settings() }
+        else networkAction(state.settings.apiBaseUrl) { page = MealPage.Loading; remote.analyze(state.settings.apiBaseUrl) }
+    }
     val onGrowth = { page = MealPage.Growth }
     val onNavigate: (MealPage) -> Unit = { page = it }
+    val onCapture: () -> Unit = {
+        if (state.profile == null) { page = MealPage.Profile; model.notify("先にプロフィールを登録してください。") }
+        else page = if (photo != null) MealPage.Confirm else MealPage.Camera
+    }
     val onBack: () -> Unit = {
-        page = when (page) {
-            MealPage.MealEdit -> MealPage.MealDetail
-            MealPage.Settings -> MealPage.Profile
-            MealPage.MealDetail -> MealPage.History
-            MealPage.RecipeDetail -> MealPage.Recommendations
-            MealPage.Confirm -> MealPage.Camera
-            MealPage.Loading, MealPage.Result, MealPage.Failure -> MealPage.Confirm
-            else -> MealPage.Home
+        when (page) {
+            MealPage.Loading -> { remote.cancelAnalysis(); page = MealPage.Confirm }
+            MealPage.Confirm -> { remote.discardPhoto(); page = MealPage.Camera }
+            MealPage.Result, MealPage.Failure -> page = MealPage.Confirm
+            MealPage.MealEdit -> page = MealPage.MealDetail
+            MealPage.Settings -> page = settingsReturn
+            MealPage.MealDetail -> page = MealPage.History
+            MealPage.RecipeDetail -> { remote.cancelRecipe(); page = MealPage.Recommendations }
+            else -> { remote.cancelRecommendations(); page = MealPage.Home }
         }
     }
-    val onSample: () -> Unit = {
-        if (state.profile == null) { page = MealPage.Profile; model.notify("先にプロフィールを登録してください。") }
-        else { analysisId = UUID.randomUUID().toString(); page = MealPage.Result }
-    }
     BackHandler(page != MealPage.Home && !busy, onBack)
-    LaunchedEffect(page) { if (page == MealPage.Loading) { delay(1200); analysisId = UUID.randomUUID().toString(); page = MealPage.Result } }
+    LaunchedEffect(page, analysis.data, analysis.error) {
+        if (page == MealPage.Loading && !analysis.loading) {
+            page = when { analysis.data != null -> MealPage.Result; analysis.error != null -> MealPage.Failure; else -> MealPage.Confirm }
+        }
+    }
+    LaunchedEffect(page, state.settings.apiBaseUrl, state.today, state.profile, state.meals, state.targets) {
+        if (page == MealPage.Recommendations) recommend()
+    }
+    LaunchedEffect(page, selectedRecipeId, state.settings.apiBaseUrl) {
+        if (page == MealPage.RecipeDetail && selectedRecipeId.isNotEmpty()) loadRecipe()
+    }
     MealDesignTheme(mode = state.settings.themeMode) {
         Surface(modifier.fillMaxSize(), color = Cream, contentColor = MaterialTheme.colorScheme.onBackground) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -75,16 +92,27 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                         Text(state.loadError!!)
                         TextButton(onClick = model::retry) { Text("再読み込み") }
                     } else when (page) {
-                        MealPage.Home -> HomeScreen(onSample, { showPages = true }, { page = MealPage.Profile }, onNavigate,
+                        MealPage.Home -> HomeScreen(onCapture, { showPages = true }, { page = MealPage.Profile }, onNavigate,
                             { state.todayMeals.firstOrNull()?.let { selectedMealId = it.meal.mealId; page = MealPage.MealDetail } }, state)
-                        MealPage.Camera -> CameraScreen({ page = MealPage.Home }, { page = MealPage.Confirm })
-                        MealPage.Confirm -> ConfirmScreen({ page = MealPage.Camera }, { page = MealPage.Loading })
-                        MealPage.Loading -> AnalysisLoadingScreen { page = MealPage.Confirm }
-                        MealPage.Result -> AnalysisResultScreen(onBack, { type, timestamp ->
-                            model.saveMeal(sampleDraft(analysisId, type, timestamp)) { selectedMealId = it; page = MealPage.History }
-                        })
-                        MealPage.Failure -> AnalysisFailureScreen({ page = MealPage.Camera }, { page = MealPage.Home })
-                        MealPage.History -> MealHistoryScreen({ selectedMealId = it; page = MealPage.MealDetail }, onSample, onNavigate, onGrowth, state)
+                        MealPage.Camera -> CameraCaptureScreen(onBack) { path -> remote.captured(path); page = MealPage.Confirm }
+                        MealPage.Confirm -> PhotoConfirmScreen(photo, onBack, analyze)
+                        MealPage.Loading -> Column {
+                            PageHeader("食事を解析", onBack)
+                            RemoteContent(analysis, analyze, onBack, settings) {}
+                        }
+                        MealPage.Result -> analysis.data?.let { result ->
+                            AnalyzedMealScreen(result, photo, onBack) { type, timestamp, keep ->
+                                model.saveMeal(result.draft(type, timestamp, if (keep) photo else null)) {
+                                    selectedMealId = it; remote.markSaved(keep); page = MealPage.History
+                                }
+                            }
+                        } ?: PhotoConfirmScreen(photo, onBack, analyze)
+                        MealPage.Failure -> Column {
+                            PageHeader("解析できませんでした", onBack)
+                            RemoteContent(analysis, analyze, onBack, settings) {}
+                            TextButton(onClick = { remote.discardPhoto(); page = MealPage.Camera }) { Text("撮り直す") }
+                        }
+                        MealPage.History -> MealHistoryScreen({ selectedMealId = it; page = MealPage.MealDetail }, onCapture, onNavigate, onGrowth, state)
                         MealPage.MealDetail -> {
                             val meal = state.meals.firstOrNull { it.meal.mealId == selectedMealId }
                             if (meal == null) { Text("記録が見つかりません。"); TextButton(onClick = { page = MealPage.History }) { Text("履歴へ") } }
@@ -97,14 +125,18 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                             }
                         }
                         MealPage.Growth -> GrowthScreen(onNavigate, state.growth)
-                        MealPage.Profile -> ProfileScreen(onBack, model::saveProfile, state.profile, state.reference) { page = MealPage.Settings }
+                        MealPage.Profile -> ProfileScreen(onBack, model::saveProfile, state.profile, state.reference, settings)
                         MealPage.Nutrition -> NutritionScreen(onBack, state)
-                        MealPage.Settings -> AppSettingsScreen(state.settings, onBack, model::saveSettings)
-                        MealPage.Recommendations -> RecommendationScreen(
-                            { selectedRecipeId = it; page = MealPage.RecipeDetail }, { page = MealPage.Nutrition }, onNavigate, onGrowth)
-                        MealPage.RecipeDetail -> RecipeDetailScreen(DemoRecipes.first { it.id == selectedRecipeId }, onBack,
-                            { model.notify("推薦とレシピはサンプル表示です。バックエンド接続後に使用できます。") })
-                        MealPage.RecommendationsEmpty -> RecommendationsEmptyScreen({ page = MealPage.Nutrition }, onNavigate, onGrowth)
+                        MealPage.Settings -> AppSettingsScreen(state.settings, onBack, model::saveSettings,
+                            { url -> networkAction(url) { remote.health(url) } },
+                            if (health.loading) "接続確認中…" else health.error ?: health.data?.let {
+                                "接続済み · ${it.status}\n解析モデル: ${if (it.modelLoaded) "準備済み" else "未準備"} / DB: ${if (it.databaseReady) "準備済み" else "未準備"}"
+                            })
+                        MealPage.Recommendations, MealPage.RecommendationsEmpty -> NutritionRecommendationsScreen(recommendations, dishes, candidateLimit,
+                            { d, l -> dishes = d; candidateLimit = l }, recommend, remote::cancelRecommendations, settings,
+                            { selectedRecipeId = it; page = MealPage.RecipeDetail }, { page = MealPage.Nutrition }, onNavigate,
+                            { limits -> nutritionLimits = HashMap(limits); networkAction(state.settings.apiBaseUrl) { remote.recommend(state.settings.apiBaseUrl, state, dishes, candidateLimit, limits) } }, nutritionLimits)
+                        MealPage.RecipeDetail -> RemoteRecipeScreen(recipe, onBack, loadRecipe, remote::cancelRecipe, settings, model::notify)
                     }
                 }
                 if (busy) Surface(onClick = {}, modifier = Modifier.fillMaxSize(), color = Cream.copy(alpha = .8f)) {
@@ -112,14 +144,19 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                 }
             }
         }
-        if (showPages) AlertDialog(onDismissRequest = { showPages = false }, title = { Text("画面を選択") },
+        if (showPages) AlertDialog(onDismissRequest = { showPages = false }, title = { Text("メニュー") },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-                Label("撮影・解析・推薦はサンプル。保存ボタンは実データを変更します。")
-                MealPage.entries.filter { it !in listOf(MealPage.MealDetail, MealPage.MealEdit, MealPage.RecipeDetail) }.forEach { target ->
-                    TextButton(onClick = { page = target; showPages = false }) { Text(pageName(target), fontSize = 12.sp) }
+                listOf("食事を撮影" to MealPage.Camera, "ホーム" to MealPage.Home, "履歴" to MealPage.History,
+                    "メニュー推薦" to MealPage.Recommendations, "育成" to MealPage.Growth, "今日の栄養" to MealPage.Nutrition,
+                    "プロフィール" to MealPage.Profile, "アプリ設定" to MealPage.Settings).forEach { (title, target) ->
+                    TextButton(onClick = { if (target == MealPage.Camera) onCapture() else if (target == MealPage.Settings) settings() else page = target; showPages = false }) { Text(title) }
                 }
             } }, confirmButton = { TextButton(onClick = { showPages = false }) { Text("閉じる") } })
         message?.let { value -> AlertDialog(onDismissRequest = model::dismissMessage, title = { Text("もぐもぐぱん") },
-            text = { Text(value) }, confirmButton = { TextButton(onClick = model::dismissMessage) { Text("閉じる") } }) }
+            text = { Text(value) }, confirmButton = { TextButton(onClick = model::dismissMessage) { Text("閉じる") } },
+            dismissButton = { if (value.contains("LAN")) TextButton(onClick = {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                model.dismissMessage()
+            }) { Text("端末のアプリ設定") } }) }
     }
 }

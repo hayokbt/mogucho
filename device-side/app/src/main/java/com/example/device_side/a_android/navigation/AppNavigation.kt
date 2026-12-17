@@ -1,7 +1,6 @@
 package com.example.device_side.a_android.navigation
 
 /**
- * 担当A: 実装予定。
- * ホーム・撮影解析・結果記録・栄養・履歴・プロフィール・推薦・育成の遷移を作る。
- * 機能コードはまだ実装しない。
+ * 画面遷移・戻る操作は ui/MealDesignApp.kt の MealPage で管理する。
+ * Room/DataStore は LocalViewModel、撮影待ち画像/API状態は RemoteViewModel が保持する。
  */
