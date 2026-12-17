@@ -41,7 +41,7 @@ internal fun HomeScreen(
                     Text("も", Modifier.padding(10.dp), color = Color.White, fontWeight = FontWeight.Black)
                 }
                 Text("もぐもぐぱん", Modifier.weight(1f).padding(start = 10.dp), fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                TextButton(onClick = onDemo, contentPadding = PaddingValues(8.dp)) { Text("デモ", fontSize = 11.sp) }
+                TextButton(onClick = onDemo, contentPadding = PaddingValues(8.dp)) { Text("メニュー", fontSize = 11.sp) }
                 Surface(shape = CircleShape, color = Mint, modifier = Modifier.size(36.dp).clickable(onClick = onFeature)) {
                     Box(contentAlignment = Alignment.Center) { Text("A", color = Green, fontWeight = FontWeight.Bold) }
                 }
@@ -74,7 +74,7 @@ internal fun HomeScreen(
                 MetricCard("今日の記録", "${state.todayMeals.size} 食", "保存した食事", MaterialTheme.colorScheme.surface, Modifier.weight(1f))
                 MetricCard("たんぱく質", nutrientTotalText(state.nutrition["protein_g"]) + " g", "保存した食事の推定値", Mint, Modifier.weight(1f))
             }
-            PrimaryAction("＋  サンプル解析結果を記録", onCapture)
+            PrimaryAction("＋  食事を撮影", onCapture)
             Surface(onClick = { onNavigate(MealPage.Growth) }, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Line)) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(shape = CircleShape, color = Mint) { EggCharacter(growth.level, Modifier.size(58.dp)) }

@@ -27,6 +27,7 @@ internal fun MealDetailScreen(meal: StoredMeal, onBack: () -> Unit, onEdit: () -
         PageHeader("食事詳細", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             DesignHeading(meal.meal.mealDate + " · " + meal.mealTypeText + " " + meal.timeText, meal.displayName, "保存した食事")
+            meal.meal.imagePath?.let { PhotoImage(it, Modifier.fillMaxWidth().aspectRatio(1.4f)) }
             if (meal.isSample) DesignNotice("保存確認用のサンプルです。実際の食事の解析結果ではありません。", true)
             DesignCard {
                 Text("材料", fontWeight = FontWeight.Bold)

@@ -66,7 +66,7 @@ internal fun MealHistoryScreen(onMeal: (Long) -> Unit, onCapture: () -> Unit,
                     }
                 }
             }
-            PrimaryAction("＋  サンプル解析結果を記録", onCapture)
+            PrimaryAction("＋  食事を撮影", onCapture)
         }
         MealBottomBar(MealPage.History, onNavigate, onGrowth)
     }

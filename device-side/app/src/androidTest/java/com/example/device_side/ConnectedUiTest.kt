@@ -1,0 +1,53 @@
+package com.example.device_side
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.device_side.a_android.network.*
+import com.example.device_side.a_android.state.RemoteState
+import com.example.device_side.a_android.ui.*
+import com.example.device_side.a_android.ui.screens.*
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ConnectedUiTest {
+    @get:Rule val compose = createComposeRule()
+    @Test fun realAnalysisCanBeSavedWithoutKeepingPhoto() {
+        val result = ApiCodec.analysis(JSONObject("""{"analysis_id":"ui-analysis","model_version":"actual-test","dish_name":null,"dish_confidence":null,
+            "estimated_total_weight_g":100,"unidentified_weight_g":0,"ingredients":[{"ingredient_id":"rice","name":"テストごはん","estimated_weight_g":100,"confidence":0.9}],
+            "nutrition":{"energy_kcal":156},"nutrition_status":"partial","warnings":[]}"""))
+        var kept: Boolean? = null
+        var savedType: String? = null
+        compose.setContent { MealDesignTheme { AnalyzedMealScreen(result, null, {}) { type, _, keep -> kept = keep; savedType = type } } }
+        compose.onNodeWithText("テストごはん").assertIsDisplayed()
+        compose.onNodeWithText("写真を端末内の記録に残す").performScrollTo()
+        compose.onNode(isToggleable()).performClick()
+        compose.onNodeWithText("食事を記録").performClick()
+        compose.runOnIdle { assertEquals(false, kept); assertEquals("昼食", savedType) }
+    }
+    @Test fun unavailableModelOffersRetryAndSettings() {
+        var retried = false
+        var settings = false
+        compose.setContent { MealDesignTheme {
+            RemoteContent(RemoteState<Analysis>(error = "解析モデルが準備できていません。"), { retried = true }, {}, { settings = true }) {}
+        } }
+        compose.onNodeWithText("再試行").performClick()
+        compose.onNodeWithText("接続先・アプリ設定").performClick()
+        compose.runOnIdle { assertTrue(retried); assertTrue(settings) }
+    }
+    @Test fun nutritionConstraintsAreSentOnFirstRefresh() {
+        var sent: Map<String, Double>? = null
+        compose.setContent { MealDesignTheme {
+            NutritionRecommendationsScreen(RemoteState(data = emptyList()), 3, 3, { _, _ -> }, {}, {}, {}, {}, {}, {},
+                { sent = it })
+        } }
+        compose.onNodeWithText("栄養の上限（任意）").performClick()
+        compose.onNodeWithText("食塩相当量 (g)").performScrollTo().performTextInput("7.5")
+        compose.onNodeWithText("現在の栄養で推薦を更新").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(7.5, sent!!["salt_equivalent_g"]!!, 0.0) }
+    }
+}
