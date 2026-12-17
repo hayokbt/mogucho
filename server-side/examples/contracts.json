@@ -9,16 +9,14 @@
   "analysis": {
     "analysis_id": "example-analysis",
     "model_version": "example-only",
-    "dish_name": null,
-    "dish_confidence": null,
+    "dish_name": "食事",
     "estimated_total_weight_g": 180,
     "unidentified_weight_g": 0,
     "ingredients": [
       {
         "ingredient_id": "example_ingredient",
         "name": "契約確認用材料",
-        "estimated_weight_g": 180,
-        "confidence": 0.95
+        "estimated_weight_g": 180
       }
     ],
     "nutrition": {

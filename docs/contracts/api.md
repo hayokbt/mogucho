@@ -1,6 +1,6 @@
 # A ↔ C: API契約（価格・予算廃止後の仕様）
 
-更新日: 2026-12-17。[廃止方針と3段階の作業](../price-budget-removal.md)に基づく変更後の契約です。Pydantic型・OpenAPI・[JSON例](../../server-side/examples/contracts.json)・料理詳細APIを第3段階で更新済みです。解析/推薦HTTPルートと任意のCPUモデル読込を実装済みです。Androidは2026-12-18に撮影・4 API・Room保存・推薦/料理詳細・外部ブラウザを接続しました。通信の契約テストと実サーバーの未準備エラー表示を検証済みで、実モデルと実料理データによる成功系の結合確認は未実施です。
+更新日: 2026-12-18。[廃止方針と3段階の作業](../price-budget-removal.md)に基づく変更後の契約です。Pydantic型・OpenAPI・[JSON例](../../server-side/examples/contracts.json)・料理詳細APIを第3段階で更新済みです。解析/推薦HTTPルートと任意のCPUモデル読込を実装済みです。Androidは2026-12-18に撮影・4 API・Room保存・推薦/料理詳細・外部ブラウザを接続しました。通信の契約テストと実サーバーの未準備エラー表示を検証済みで、実モデルと実料理データによる成功系の結合確認は未実施です。
 
 ## ルートと送信内容
 
@@ -13,7 +13,7 @@
 
 パスは継続しますが、金額項目の削除は破壊的変更です。Androidの保存モデルとサーバーの型は価格なしで揃いました。Androidの通信は接続済みです。通常導線でサンプルへ自動切替せず、実モデル/実料理データでの成功系の結合確認は後続です。廃止項目を0/nullで残しません。
 
-UTF-8 JSON、重量g、存在スコア0〜1、重量/栄養は非負の有限値です。未知キー・数値文字列・数値としてのbooleanは拒否します。欠損nullと既知0を区別します。共通19栄養項目と単位は[データ契約](data.md)を参照してください。
+UTF-8 JSON、重量g、重量/栄養は非負の有限値です。存在スコアはML内部だけで使用します。未知キー・数値文字列・数値としてのbooleanは拒否します。欠損nullと既知0を区別します。共通19栄養項目と単位は[データ契約](data.md)を参照してください。
 
 ## health（継続）
 
@@ -32,14 +32,14 @@ JPEG/PNGを`multipart/form-data`の`image`で受信します。上限は画像�
 | 応答項目 | 意味 |
 | --- | --- |
 | `analysis_id` / `model_version` | 一時解析ID / モデル版 |
-| `dish_name` / `dish_confidence` | 料理名とスコア。推定不可は両方null |
+| `dish_name` | 初期名「食事」。利用者が端末で編集。信頼度は応答しない |
 | `estimated_total_weight_g` / `unidentified_weight_g` | 総重量 / その他重量 |
-| `ingredients[]` | `ingredient_id`, `name`, `estimated_weight_g`, `confidence` |
+| `ingredients[]` | `ingredient_id`, `name`, `estimated_weight_g` |
 | `nutrition` | 共通19項目。nullable |
 | `nutrition_status` | `estimated` / `partial` / `unavailable` |
 | `warnings` | 未対応材料・成分欠損・状態の近似など、栄養/材料に関する警告 |
 
-総重量＝出力材料重量合計＋その他重量、丸めの許容差0.1g、材料IDの重複禁止を継続します。料理名/スコアは両方指定か両方nullです。ML実装は現在、料理名を推定せず両方nullを返します。
+総重量＝出力材料重量合計＋その他重量、丸めの許容差0.1g、材料IDの重複禁止を継続します。ML内部は現在、料理名/スコアを両方nullで返します。公開APIではそれを初期名「食事」へ置き換え、スコアは返しません。
 
 栄養は全項目不明なら`unavailable`、欠損寄与や正のその他重量があれば`partial`、それ以外は`estimated`です。解析の部分値は既知分の合計であることを状態/警告で伝えます。`estimated`は材料認識や重量の正確さの保証ではありません。Androidは価格入力なしで記録でき、画像・プロフィール・履歴をサーバーへ永続保存しません。
 
@@ -49,11 +49,10 @@ JPEG/PNGを`multipart/form-data`の`image`で受信します。上限は画像�
 {
   "analysis_id": "example-analysis",
   "model_version": "example-only",
-  "dish_name": null,
-  "dish_confidence": null,
+  "dish_name": "食事",
   "estimated_total_weight_g": 150.0,
   "unidentified_weight_g": 0.0,
-  "ingredients": [{"ingredient_id":"white_rice","name":"白米ごはん","estimated_weight_g":150.0,"confidence":0.9}],
+  "ingredients": [{"ingredient_id":"white_rice","name":"白米ごはん","estimated_weight_g":150.0}],
   "nutrition": {"energy_kcal":234.0},
   "nutrition_status": "partial",
   "warnings": ["契約確認用の仮データです。実推論結果ではありません。"]
@@ -71,7 +70,7 @@ JPEG/PNGを`multipart/form-data`の`image`で受信します。上限は画像�
 | `max_dishes` | 重複なし1〜3品、既定3 |
 | `limit` | 最大1〜3候補、既定3 |
 
-例: `current_nutrition: {"energy_kcal":520}`と`partial_nutrients: ["energy_kcal"]`は520が既知分だけであることを示します。未知を0に補完しません。プロフィール・履歴全件は送らず、目標/集計は端末で算出します。現在の個人別参考値はエネルギーとたんぱく質だけで、他の目標を0で埋めません。
+例: `current_nutrition: {"energy_kcal":520}`と`partial_nutrients: ["energy_kcal"]`は520が既知分だけであることを示します。未知を0に補完しません。プロフィール・履歴全件は送らず、目標/集計は端末で算出します。Androidの個人別参考値は別のAブランチで19項目へ拡充します。上限だけの食塩等を摂取目標にせず、未設定項目を0で埋めません。
 
 ```json
 {
@@ -137,3 +136,7 @@ IDは1〜128文字です。有効料理は200、未登録/無効は404 `RECIPE_N
 項目ごとの改善量は `abs(C/T - 1) - abs(C/T + A/T - 1)`、scoreはSでの単純平均です（全項目等重み）。目標超過も同じ尺度で減点します。scoreが正の候補のみ返し、改善なし/悪化は除外します。小数12桁で丸めたscoreの降順、同点は品数の昇順、さらに料理IDを昇順に並べたタプルの辞書順で決定します。rankは1から連番、`limit`件までです。比率・合計が有限値にならない候補は除外します。
 
 有効料理のキャッシュが欠落・旧式・入力変更後なら503 `DATABASE_NOT_READY`とし、HTTP処理では再計算しません。探索対象の取得・鮮度検査は同一の読取スナップショットで行います。このスコアは組合せの比較用で、個人の医学的な栄養基準を定めるものではありません。
+
+## 2026-12-18: ハッカソン向け解析応答
+
+`dish_confidence`と`ingredients[].confidence`を公開応答から削除しました。ML内部の存在スコア・B→C契約は維持し、サーバーで信頼度を取り除きます。`dish_name`は常に初期名「食事」で、利用者が端末で変更できます。[対応・検証](../hackathon-server.md)を参照してください。

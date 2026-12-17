@@ -1,5 +1,5 @@
 {
-  "version": "ingredients-v1/2026-12-15",
+  "version": "nutrition-hackathon-v2",
   "ml_labels_sha256": "0f3a76a4caf1c400b5a6e7566edf758d5357c49b0f71577ec974e55da166b659",
   "ingredients": [
     {
@@ -69,10 +69,10 @@
       "name_ja": "魚",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000049",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "魚種・部位・調理状態を特定できないため未対応。"
+      "food_code": "10206",
+      "mapping_type": "approximate",
+      "expected_food_name": "＜魚類＞　（たら類）　まだら　焼き",
+      "notes": "ハッカソン用概算。魚は焼きまだらの成分を代表値として使用。魚種・部位差は未補正。"
     },
     {
       "index": 6,
@@ -81,10 +81,27 @@
       "name_ja": "チーズピザ",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000011",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "配合・製品が不明でチーズだけへの置換も不適切なため未対応。"
+      "food_code": "hackathon:cheese_pizza",
+      "mapping_type": "approximate",
+      "expected_food_name": "チーズピザ（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "01076",
+          "expected_food_name": "こむぎ　［その他］　ピザ生地",
+          "grams_per_100g": 65
+        },
+        {
+          "food_code": "13040",
+          "expected_food_name": "＜牛乳及び乳製品＞　（チーズ類）　プロセスチーズ",
+          "grams_per_100g": 25
+        },
+        {
+          "food_code": "17037",
+          "expected_food_name": "＜調味料類＞　（トマト加工品類）　トマトソース",
+          "grams_per_100g": 10
+        }
+      ]
     },
     {
       "index": 7,
@@ -141,10 +158,32 @@
       "name_ja": "シーザーサラダ",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000006",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "野菜・ドレッシング・具材の構成比が不明なため未対応。"
+      "food_code": "hackathon:caesar_salad",
+      "mapping_type": "approximate",
+      "expected_food_name": "シーザーサラダ（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "06316",
+          "expected_food_name": "（レタス類）　コスレタス　葉　生",
+          "grams_per_100g": 75
+        },
+        {
+          "food_code": "17042",
+          "expected_food_name": "＜調味料類＞　（ドレッシング類）　半固体状ドレッシング　マヨネーズ　全卵型",
+          "grams_per_100g": 15
+        },
+        {
+          "food_code": "13038",
+          "expected_food_name": "＜牛乳及び乳製品＞　（チーズ類）　ナチュラルチーズ　パルメザン",
+          "grams_per_100g": 5
+        },
+        {
+          "food_code": "01026",
+          "expected_food_name": "こむぎ　［パン類］　角形食パン　食パン",
+          "grams_per_100g": 5
+        }
+      ]
     },
     {
       "index": 12,
@@ -237,10 +276,10 @@
       "name_ja": "ミックスリーフ",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000029",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "葉菜の種類・混合比が不明なため未対応。"
+      "food_code": "06314",
+      "mapping_type": "approximate",
+      "expected_food_name": "（レタス類）　リーフレタス　葉　生",
+      "notes": "ハッカソン用概算。ミックスリーフはリーフレタス生を代表値として使用。混合比は固定せず葉菜の概算。"
     },
     {
       "index": 20,
@@ -249,10 +288,22 @@
       "name_ja": "ローストポテト",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000433",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "採用版に適切なロースト成分がなく、蒸し・揚げへの自動置換はしない。"
+      "food_code": "hackathon:roasted_potatoes",
+      "mapping_type": "approximate",
+      "expected_food_name": "ローストポテト（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "02018",
+          "expected_food_name": "＜いも類＞　じゃがいも　塊茎　皮なし　蒸し",
+          "grams_per_100g": 95
+        },
+        {
+          "food_code": "14008",
+          "expected_food_name": "（植物油脂類）　なたね油",
+          "grams_per_100g": 5
+        }
+      ]
     },
     {
       "index": 21,
@@ -381,10 +432,27 @@
       "name_ja": "ピザ",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000380",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "製品・トッピング・配合が不明なため未対応。"
+      "food_code": "hackathon:pizza",
+      "mapping_type": "approximate",
+      "expected_food_name": "ピザ（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "01076",
+          "expected_food_name": "こむぎ　［その他］　ピザ生地",
+          "grams_per_100g": 65
+        },
+        {
+          "food_code": "13040",
+          "expected_food_name": "＜牛乳及び乳製品＞　（チーズ類）　プロセスチーズ",
+          "grams_per_100g": 20
+        },
+        {
+          "food_code": "17037",
+          "expected_food_name": "＜調味料類＞　（トマト加工品類）　トマトソース",
+          "grams_per_100g": 15
+        }
+      ]
     },
     {
       "index": 32,
@@ -393,10 +461,17 @@
       "name_ja": "小麦粒",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000514",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "調理済み小麦粒に適切な成分がなく、乾燥穀粒を直接適用しない。"
+      "food_code": "hackathon:wheat_berry",
+      "mapping_type": "approximate",
+      "expected_food_name": "小麦粒（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "01012",
+          "expected_food_name": "こむぎ　［玄穀］　国産　普通",
+          "grams_per_100g": 35
+        }
+      ]
     },
     {
       "index": 33,
@@ -453,10 +528,10 @@
       "name_ja": "ヤム",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000192",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "種の同定がなく、日本のながいも・さつまいもに自動置換しない。"
+      "food_code": "02024",
+      "mapping_type": "approximate",
+      "expected_food_name": "＜いも類＞　（やまのいも類）　ながいも　ながいも　塊根　水煮",
+      "notes": "ハッカソン用概算。ヤムは水煮ながいもを代表値として使用。品種差は未補正。"
     },
     {
       "index": 38,
@@ -489,10 +564,17 @@
       "name_ja": "キヌア",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000377",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "成分表は玄穀のみ。MLの調理済み重量に乾燥穀粒を直接適用しない。"
+      "food_code": "hackathon:quinoa",
+      "mapping_type": "approximate",
+      "expected_food_name": "キヌア（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "01167",
+          "expected_food_name": "キヌア　玄穀",
+          "grams_per_100g": 35
+        }
+      ]
     },
     {
       "index": 41,
@@ -621,10 +703,17 @@
       "name_ja": "ミレット",
       "source_dataset": "nutrition5k",
       "source_ingredient_id": "ingr_0000000513",
-      "food_code": null,
-      "mapping_type": null,
-      "expected_food_name": null,
-      "notes": "雑穀の種・炊飯条件が不明。乾燥きび等を直接適用しない。"
+      "food_code": "hackathon:millet",
+      "mapping_type": "approximate",
+      "expected_food_name": "ミレット（標準配合・概算）",
+      "notes": "ハッカソン用の完成品100g固定配合。魚種・製品・配合や調理損失の差は未補正。配合合計が100g未満の場合、残量は吸水分として扱う。",
+      "components": [
+        {
+          "food_code": "01011",
+          "expected_food_name": "きび　精白粒",
+          "grams_per_100g": 35
+        }
+      ]
     },
     {
       "index": 52,

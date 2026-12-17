@@ -43,10 +43,11 @@ def calculate_analysis(repository: MasterRepository, prediction: dict | ModelPre
         ingredients = []
         for item in prediction.ingredients:
             master = repository.get_ingredient(item.ingredient_id)
-            ingredients.append(AnalyzedIngredient(**item.model_dump(),
+            ingredients.append(AnalyzedIngredient(**item.model_dump(exclude={"confidence"}),
                 name=master["name_ja"] if master else item.ingredient_id))
         return MealAnalysisResponse(
-            **prediction.model_dump(exclude={"ingredients"}), analysis_id=analysis_id,
+            **prediction.model_dump(exclude={"ingredients", "dish_name", "dish_confidence"}),
+            dish_name="食事", analysis_id=analysis_id,
             ingredients=ingredients, nutrition=nutrition.nutrition, nutrition_status=nutrition.status,
             warnings=unique_warnings(nutrition.warnings))
     finally:
