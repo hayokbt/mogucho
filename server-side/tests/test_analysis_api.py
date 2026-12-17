@@ -54,7 +54,9 @@ def test_analysis_infers_rgb_calculates_nutrition_and_does_not_save(analysis_api
         result = response.json()
         ids.append(result['analysis_id'])
         assert result['model_version'] == 'test-model'
-        assert result['dish_name'] is result['dish_confidence'] is None
+        assert result['dish_name'] == '食事'
+        assert 'dish_confidence' not in result
+        assert all('confidence' not in item for item in result['ingredients'])
         assert result['estimated_total_weight_g'] == 150
         assert result['ingredients'][0]['name'] == '白米ごはん'
         assert set(result['nutrition'].values()) == {150.}

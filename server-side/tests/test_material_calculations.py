@@ -87,7 +87,7 @@ def test_ml_other_weight_propagates_partial_without_rescaling_known_materials(ma
     assert response.unidentified_weight_g == 40.0 and response.ingredients[0].estimated_weight_g == 60.0
     assert response.nutrition_status == "partial"
     assert response.nutrition.energy_kcal == 60.0
-    assert response.model_version == "1.1.0" and response.dish_name is None
+    assert response.model_version == "1.1.0" and response.dish_name == "食事"
     assert not masters.connection.in_transaction
 
 

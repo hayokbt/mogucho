@@ -1,5 +1,7 @@
 # FastAPI・サーバー側（C）
 
+2026-12-18: 解析APIから表示用信頼度を削除し、料理名は「食事」を初期値にしました。栄養対応は代表食品/固定配合で55/55材料です。[変更・検証・更新手順](../docs/hackathon-server.md)。MLコードは変更していません。
+
 2026-12-16、第3段階`c/remove-price-budget`で[価格・予算機能の廃止](../docs/price-budget-removal.md)に対応しました。解析/推薦/料理の型・JSON例・OpenAPIから金額/予算を削除し、食品・材料・料理の栄養計算を継続します。MLコード・55ID・推論の6項目は変更していません。
 
 公開APIはhealth・`POST /api/v1/meals/analyze`・`POST /api/v1/recommendations`・`GET /api/v1/recipes/{recipe_id}`です。2026-12-17にCPUモデルの任意読込、画像解析、栄養に基づく料理推薦を実装しました。AndroidのAPI通信も未接続です。[API契約](../docs/contracts/api.md)・[データ契約](../docs/contracts/data.md)を参照してください。

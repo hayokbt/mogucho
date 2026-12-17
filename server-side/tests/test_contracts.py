@@ -65,7 +65,7 @@ def test_partial_and_unknown_nutrition_remain_distinct():
 
 
 @pytest.mark.parametrize("change", [
-    {"estimated_total_weight_g": 300}, {"dish_name": "ごはん"},
+    {"estimated_total_weight_g": 300}, {"dish_name": ""},
     {"price_status": "unavailable"}, {"estimated_price_yen": None},
     {"nutrition_status": "unavailable"}, {"nutrition": {}},
 ])
@@ -117,7 +117,7 @@ def test_android_nutrients_and_ml_fields_match_contract():
     assert fields == set(Nutrition.model_fields)
     module = ast.parse((root / "ml/src/food_ml/contracts.py").read_text())
     prediction = next(item for item in module.body if isinstance(item, ast.ClassDef) and item.name == "PredictionResult")
-    assert {node.target.id for node in prediction.body if isinstance(node, ast.AnnAssign)} <= MealAnalysisResponse.model_fields.keys()
+    assert {node.target.id for node in prediction.body if isinstance(node, ast.AnnAssign)} == {"model_version", "dish_name", "dish_confidence", "estimated_total_weight_g", "unidentified_weight_g", "ingredients"}
 
 
 @pytest.mark.parametrize("values", [
@@ -134,9 +134,9 @@ def test_price_free_contract_has_exact_keys_and_rejects_legacy_fields(examples):
     from app.schemas.recipes import RecipeSummary
     from app.schemas.recommendations import RecommendationCandidate
     expected = {
-        MealAnalysisResponse: {"analysis_id", "model_version", "dish_name", "dish_confidence",
+        MealAnalysisResponse: {"analysis_id", "model_version", "dish_name",
             "estimated_total_weight_g", "unidentified_weight_g", "ingredients", "nutrition", "nutrition_status", "warnings"},
-        AnalyzedIngredient: {"ingredient_id", "name", "estimated_weight_g", "confidence"},
+        AnalyzedIngredient: {"ingredient_id", "name", "estimated_weight_g"},
         RecipeSummary: {"recipe_id", "name", "serving_weight_g"},
         RecommendationRequest: {"max_dishes", "limit", "current_nutrition", "target_nutrition", "nutrition_limits", "partial_nutrients"},
         RecommendationCandidate: {"rank", "score", "recipes", "total_nutrition"},

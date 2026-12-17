@@ -10,9 +10,15 @@ from pydantic import Field, model_validator
 
 from app.config import SERVER_ROOT
 from app.materials.foods import upsert_rows
-from app.schemas.common import ContractModel, NonEmptyString
+from app.schemas.common import ContractModel, NonEmptyString, Nutrition
 
 CATALOG_DIR = SERVER_ROOT / "seed/materials"
+
+
+class FoodComponent(ContractModel):
+    food_code: NonEmptyString
+    expected_food_name: NonEmptyString
+    grams_per_100g: float = Field(gt=0, le=100, allow_inf_nan=False)
 
 
 class CatalogIngredient(ContractModel):
@@ -26,11 +32,16 @@ class CatalogIngredient(ContractModel):
     mapping_type: Literal["direct", "approximate"] | None
     expected_food_name: NonEmptyString | None
     notes: NonEmptyString
+    components: list[FoodComponent] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def mapping_complete(self) -> Self:
         if len({self.food_code is None, self.mapping_type is None, self.expected_food_name is None}) != 1:
             raise ValueError("未対応には食品番号・対応区分・食品名をすべてnullにしてください")
+        if self.components and (self.mapping_type != "approximate" or
+                self.food_code != f"hackathon:{self.ingredient_id}" or
+                sum(c.grams_per_100g for c in self.components) > 100.000001):
+            raise ValueError("概算配合は専用ID・approximate・合計100g以下で指定してください")
         return self
 
 
@@ -81,6 +92,8 @@ def import_catalog(connection, catalog: Catalog) -> None:
     now = int(datetime.now(timezone.utc).timestamp() * 1000)
     ingredients, mappings = [], []
     for item in catalog.ingredients:
+        if item.components:
+            _import_approximation(connection, item)
         ingredients.append({"ingredient_id": item.ingredient_id, "name_en": item.name_en,
                             "name_ja": item.name_ja, "source_dataset": item.source_dataset,
                             "source_ingredient_id": item.source_ingredient_id, "is_active": 1,
@@ -104,6 +117,28 @@ def import_catalog(connection, catalog: Catalog) -> None:
          now, json.dumps({"ml_labels_sha256": catalog.ml_labels_sha256,
                           "catalog_sha256": hashlib.sha256(catalog.model_dump_json().encode()).hexdigest(),
                           "mapped": len(mappings), "unmapped": 55-len(mappings)}, ensure_ascii=False)))
+
+
+def _import_approximation(connection, item: CatalogIngredient) -> None:
+    """完成品100gの固定配合。残りは吸水分。原食品の欠損は補完しない。"""
+    rows = []
+    for component in item.components:
+        food = connection.execute("SELECT food_name FROM foods WHERE food_code=?", (component.food_code,)).fetchone()
+        nutrition = connection.execute("SELECT * FROM food_nutrition WHERE food_code=?", (component.food_code,)).fetchone()
+        if food is None or food[0] != component.expected_food_name or nutrition is None:
+            raise ValueError(f"{item.ingredient_id}: 配合食品番号/食品名・栄養が採用表と一致しません")
+        rows.append((component, nutrition))
+    values = {}
+    for field in Nutrition.model_fields:
+        values[field] = (None if any(row[field] is None for _, row in rows) else
+                         sum(row[field] * component.grams_per_100g / 100 for component, row in rows))
+    upsert_rows(connection, "foods", [{"food_code": item.food_code, "food_group_code": "hackathon",
+        "food_name": item.expected_food_name, "cooking_state": "標準配合による概算・完成品100g",
+        "refuse_percent": 0., "remarks": item.notes}])
+    upsert_rows(connection, "food_nutrition", [{"food_code": item.food_code, **values,
+        "value_flags_json": json.dumps({field: {"estimated": True, "missing": value is None,
+            "annotation": "ハッカソン用固定配合。日本食品標準成分表（八訂）増補2023年から算出"}
+            for field, value in values.items()}, ensure_ascii=False)}])
 
 
 def material_coverage(connection) -> list[dict]:

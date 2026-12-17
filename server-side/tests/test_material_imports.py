@@ -40,11 +40,9 @@ def test_checked_catalog_matches_all_55_actual_ml_labels_and_indices():
     catalog = read_catalog()
     validate_ml_labels(catalog, Path(__file__).resolve().parents[2] / "ml/labels/ingredients_v1.csv")
     assert len(catalog.ingredients) == 55
-    assert sum(item.food_code is not None for item in catalog.ingredients) == 45
+    assert sum(item.food_code is not None for item in catalog.ingredients) == 55
     assert all(item.notes for item in catalog.ingredients)
-    assert {row.ingredient_id for row in catalog.ingredients if row.food_code is None} == {
-        "fish", "cheese_pizza", "caesar_salad", "mixed_greens", "roasted_potatoes",
-        "pizza", "wheat_berry", "yam", "quinoa", "millet"}
+    assert sum(bool(item.components) for item in catalog.ingredients) == 7
 
 
 def test_exported_model_label_json_detects_changed_ids_duplicates_and_order(tmp_path):
@@ -65,7 +63,10 @@ def workbook_sources(tmp_path, monkeypatch):
     """食品名/IDは採用表と同じ、成分はすべて試験用の合成値。"""
     folder = tmp_path / "sources";folder.mkdir()
     catalog = read_catalog()
-    codes = {row.food_code: (row.expected_food_name, 0.0) for row in catalog.ingredients if row.food_code}
+    codes = {row.food_code: (row.expected_food_name, 0.0) for row in catalog.ingredients if row.food_code and not row.components}
+    for item in catalog.ingredients:
+        for component in item.components:
+            codes[component.food_code] = (component.expected_food_name, 0.0)
     from app.recipes.catalog import read_recipe_catalog
     for item in read_recipe_catalog().materials:
         codes[item.food_code] = (item.expected_food_name, 0.0)
@@ -110,7 +111,7 @@ def test_full_offline_import_is_repeatable_without_price_sources(tmp_path, workb
     path = tmp_path / "master.db";initialize_database(path)
     assert import_food_database(path, folder) == {"foods": 2538}
     result = import_material_database(path)
-    assert (result["ingredients"], result["mapped"]) == (55, 45)
+    assert (result["ingredients"], result["mapped"]) == (55, 55)
     assert all(not any("price" in key for key in row) for row in result["coverage"])
     with database_connection(path, read_only=False) as connection, transaction(connection):
         assert connection.execute("SELECT food_code FROM foods WHERE food_code='01088'").fetchone()[0] == "01088"
@@ -203,7 +204,7 @@ def test_standard_eleven_recipes_need_only_nutrition_sources(tmp_path, workbook_
     assert report['recipes'] == report['active'] == 11
     with database_connection(path) as connection:
         assert connection.execute('SELECT COUNT(*) FROM ingredients').fetchone()[0] == 71
-        assert connection.execute('SELECT COUNT(*) FROM ingredient_food_mappings').fetchone()[0] == 61
+        assert connection.execute('SELECT COUNT(*) FROM ingredient_food_mappings').fetchone()[0] == 71
         assert connection.execute('PRAGMA foreign_key_check').fetchone() is None
     for recipe in read_recipe_catalog().recipes:
         detail = get_recipe_detail(path, recipe.recipe_id)

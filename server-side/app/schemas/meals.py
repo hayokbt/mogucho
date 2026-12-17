@@ -5,7 +5,7 @@ from typing import Self
 from pydantic import Field, model_validator
 
 from app.schemas.common import (
-    CalculationStatus, Confidence, ContractModel, Grams, NonEmptyString, Nutrition,
+    CalculationStatus, ContractModel, Grams, NonEmptyString, Nutrition,
 )
 
 
@@ -13,14 +13,12 @@ class AnalyzedIngredient(ContractModel):
     ingredient_id: NonEmptyString
     name: NonEmptyString
     estimated_weight_g: Grams
-    confidence: Confidence
 
 
 class MealAnalysisResponse(ContractModel):
     analysis_id: NonEmptyString
     model_version: NonEmptyString
-    dish_name: NonEmptyString | None
-    dish_confidence: Confidence | None
+    dish_name: NonEmptyString
     estimated_total_weight_g: Grams
     unidentified_weight_g: Grams
     ingredients: list[AnalyzedIngredient]
@@ -30,8 +28,6 @@ class MealAnalysisResponse(ContractModel):
 
     @model_validator(mode="after")
     def consistent_result(self) -> Self:
-        if (self.dish_name is None) != (self.dish_confidence is None):
-            raise ValueError("料理名とスコアは両方null、または両方指定してください")
         ids = [item.ingredient_id for item in self.ingredients]
         if len(ids) != len(set(ids)):
             raise ValueError("材料IDが重複しています")
