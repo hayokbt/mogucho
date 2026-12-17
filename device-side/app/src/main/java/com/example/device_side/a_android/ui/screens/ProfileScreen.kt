@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.device_side.a_android.ui.*
+import com.example.device_side.a_android.domain.DietaryReference
 
 @Composable
 internal fun ProfileScreen(onBack: () -> Unit, onSave: (com.example.device_side.a_android.data.local.entity.ProfileEntity) -> Unit,
@@ -28,12 +29,17 @@ internal fun ProfileScreen(onBack: () -> Unit, onSave: (com.example.device_side.
     var weight by rememberSaveable { mutableStateOf(initial?.weightKg?.toString() ?: "") }
     val activities = listOf("低い（レベル I）", "ふつう（レベル II）", "高い（レベル III）")
     var activity by rememberSaveable { mutableStateOf(activities[(initial?.activityLevel ?: 2) - 1]) }
-    var special by rememberSaveable { mutableStateOf(initial?.referenceEligible == false) }
+    var stage by rememberSaveable { mutableStateOf(initial?.lifeStage ?: "none") }
+    var menstruating by rememberSaveable { mutableStateOf(initial?.menstruating ?: false) }
+    var useWeight by rememberSaveable { mutableStateOf(initial?.useWeightEnergy ?: false) }
     val valid = age.toIntOrNull() in 1..120 &&
-        (height.toFloatOrNull() ?: 0f) > 0f && (weight.toFloatOrNull() ?: 0f) > 0f
+        (height.toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true) &&
+        (weight.toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true) &&
+        (stage in listOf("none", "unspecified") || (sex == "女性" && age.toIntOrNull() in 12..59))
     val draft = if (valid) com.example.device_side.a_android.data.local.entity.ProfileEntity(
         age = age.toInt(), sex = sex, heightCm = height.toDouble(), weightKg = weight.toDouble(),
-        activityLevel = activities.indexOf(activity) + 1, referenceEligible = !special) else null
+        activityLevel = activities.indexOf(activity) + 1, referenceEligible = stage != "unspecified",
+        lifeStage = stage, menstruating = sex == "女性" && menstruating, useWeightEnergy = useWeight) else null
     val targets = reference.targets(draft)
     Column(Modifier.fillMaxSize().imePadding()) {
         PageHeader("プロフィール", onBack)
@@ -42,7 +48,7 @@ internal fun ProfileScreen(onBack: () -> Unit, onSave: (com.example.device_side.
             DesignHeading("個人別の栄養基準", "プロフィール", "基準の算出に使う情報を登録します。")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProfileNumberField("年齢", age, "歳", Modifier.weight(1f)) { age = it }
-                FormChoice("性別（基準算出用）", sex, listOf("男性", "女性"), Modifier.weight(1f)) { sex = it }
+                FormChoice("性別（基準算出用）", sex, listOf("男性", "女性"), Modifier.weight(1f)) { sex = it; if (it == "男性") { stage = "none"; menstruating = false } }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProfileNumberField("身長", height, "cm", Modifier.weight(1f), decimal = true) { height = it }
@@ -51,18 +57,30 @@ internal fun ProfileScreen(onBack: () -> Unit, onSave: (com.example.device_side.
             FormChoice("身体活動レベル", activity,
                 listOf("低い（レベル I）", "ふつう（レベル II）", "高い（レベル III）"),
                 Modifier.fillMaxWidth()) { activity = it }
+            if (sex == "女性") {
+                FormChoice("妊娠・授乳の状態", DietaryReference.stageLabels.getValue(stage),
+                    DietaryReference.stageLabels.values.toList(), Modifier.fillMaxWidth()) { label ->
+                    stage = DietaryReference.stageLabels.entries.first { it.value == label }.key
+                }
+                if (stage == "none") Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Checkbox(menstruating, { menstruating = it })
+                    Text("月経あり（鉄の参考値に反映）", fontSize = 11.sp)
+                }
+            }
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Checkbox(checked = special, onCheckedChange = { special = it })
-                Text("妊娠中・授乳中（参考値を表示しない）", fontSize = 11.sp)
+                Checkbox(useWeight, { useWeight = it })
+                Text("体重をエネルギーの概算に反映（成人）", fontSize = 11.sp)
             }
             DesignCard(color = Mint) {
                 Text("1日の参考値", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                DataRow("エネルギー / たんぱく質", "${number(targets.energy)} kcal / ${number(targets.protein)} g")
+                nutrientLabels.forEach { (key, label) -> DataRow(label.first, referenceText(targets.references[key]) + " " + label.second) }
             }
-            Label("日本人の食事摂取基準（2025年版）を参照する想定です。\n診断や治療を目的とするものではありません。")
-            Label("参考値は18歳以上の参照体位の表から選びます。身長・体重で補正した個人の必要量ではありません。")
+            Label(targets.note)
+            Label("1歳以上の2025年版基準を参照。妊娠期・授乳期は付加量を反映します。1〜5歳の活動量は普通を使用します。")
+            Label("体重による概算は、BMI 18.5〜24.9の成人・妊娠授乳以外が対象です。対象外は参照体位の表を使います。")
+            Label("出典：日本人の食事摂取基準（2025年版）。参考情報であり、診断や治療を目的としません。")
             TextButton(onClick = onSettings) { Text("アプリ設定（テーマ・接続先）") }
-            if (!valid) Text("年齢は1〜120歳、身長・体重は0より大きい数値を入力してください。",
+            if (!valid) Text("年齢は1〜120歳、身長・体重は正の有限数を入力してください。妊娠・授乳の選択は12〜59歳の女性が対象です。",
                 color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
         }
         Box(Modifier.padding(20.dp)) { PrimaryAction("✓  プロフィールを保存", { onSave(draft!!) }, enabled = valid) }

@@ -1,0 +1,596 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "70800532b74d9dd23dfd044573654aa4",
+    "entities": [
+      {
+        "tableName": "user_profiles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`user_id` INTEGER NOT NULL, `age` INTEGER NOT NULL, `sex` TEXT NOT NULL, `height_cm` REAL NOT NULL, `weight_kg` REAL NOT NULL, `activity_level` INTEGER NOT NULL, `life_stage` TEXT NOT NULL DEFAULT 'none', `menstruating` INTEGER NOT NULL DEFAULT 0, `use_weight_energy` INTEGER NOT NULL DEFAULT 0, `reference_eligible` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`user_id`))",
+        "fields": [
+          {
+            "fieldPath": "userId",
+            "columnName": "user_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "age",
+            "columnName": "age",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sex",
+            "columnName": "sex",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "heightCm",
+            "columnName": "height_cm",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "weightKg",
+            "columnName": "weight_kg",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activityLevel",
+            "columnName": "activity_level",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lifeStage",
+            "columnName": "life_stage",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'none'"
+          },
+          {
+            "fieldPath": "menstruating",
+            "columnName": "menstruating",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "useWeightEnergy",
+            "columnName": "use_weight_energy",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "referenceEligible",
+            "columnName": "reference_eligible",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "user_id"
+          ]
+        }
+      },
+      {
+        "tableName": "meals",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`meal_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` INTEGER NOT NULL, `analysis_id` TEXT, `dish_name` TEXT, `meal_type` TEXT NOT NULL, `eaten_at` INTEGER NOT NULL, `meal_date` TEXT NOT NULL, `estimated_total_weight_g` REAL NOT NULL, `unidentified_weight_g` REAL NOT NULL, `nutrition_status` TEXT NOT NULL, `model_version` TEXT NOT NULL, `warnings_json` TEXT NOT NULL, `image_path` TEXT, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, FOREIGN KEY(`user_id`) REFERENCES `user_profiles`(`user_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "mealId",
+            "columnName": "meal_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "user_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analysisId",
+            "columnName": "analysis_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dishName",
+            "columnName": "dish_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "mealType",
+            "columnName": "meal_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eatenAt",
+            "columnName": "eaten_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mealDate",
+            "columnName": "meal_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalWeightG",
+            "columnName": "estimated_total_weight_g",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unidentifiedWeightG",
+            "columnName": "unidentified_weight_g",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nutritionStatus",
+            "columnName": "nutrition_status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modelVersion",
+            "columnName": "model_version",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "warningsJson",
+            "columnName": "warnings_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "imagePath",
+            "columnName": "image_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "meal_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_meals_analysis_id",
+            "unique": true,
+            "columnNames": [
+              "analysis_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_meals_analysis_id` ON `${TABLE_NAME}` (`analysis_id`)"
+          },
+          {
+            "name": "index_meals_user_id_meal_date",
+            "unique": false,
+            "columnNames": [
+              "user_id",
+              "meal_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_meals_user_id_meal_date` ON `${TABLE_NAME}` (`user_id`, `meal_date`)"
+          },
+          {
+            "name": "index_meals_user_id_eaten_at",
+            "unique": false,
+            "columnNames": [
+              "user_id",
+              "eaten_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_meals_user_id_eaten_at` ON `${TABLE_NAME}` (`user_id`, `eaten_at`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "user_profiles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "user_id"
+            ],
+            "referencedColumns": [
+              "user_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "meal_ingredients",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`meal_id` INTEGER NOT NULL, `ingredient_id` TEXT NOT NULL, `name` TEXT NOT NULL, `estimated_weight_g` REAL NOT NULL, PRIMARY KEY(`meal_id`, `ingredient_id`), FOREIGN KEY(`meal_id`) REFERENCES `meals`(`meal_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "mealId",
+            "columnName": "meal_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ingredientId",
+            "columnName": "ingredient_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "weightG",
+            "columnName": "estimated_weight_g",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "meal_id",
+            "ingredient_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "meals",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "meal_id"
+            ],
+            "referencedColumns": [
+              "meal_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "meal_nutrition",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`meal_id` INTEGER NOT NULL, `energy_kcal` REAL, `protein_g` REAL, `fat_g` REAL, `carbohydrate_g` REAL, `fiber_g` REAL, `salt_equivalent_g` REAL, `calcium_mg` REAL, `iron_mg` REAL, `potassium_mg` REAL, `magnesium_mg` REAL, `zinc_mg` REAL, `vitamin_a_ug` REAL, `vitamin_b1_mg` REAL, `vitamin_b2_mg` REAL, `vitamin_b6_mg` REAL, `vitamin_b12_ug` REAL, `vitamin_c_mg` REAL, `vitamin_d_ug` REAL, `vitamin_e_mg` REAL, PRIMARY KEY(`meal_id`), FOREIGN KEY(`meal_id`) REFERENCES `meals`(`meal_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "mealId",
+            "columnName": "meal_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "values.energy_kcal",
+            "columnName": "energy_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.protein_g",
+            "columnName": "protein_g",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.fat_g",
+            "columnName": "fat_g",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.carbohydrate_g",
+            "columnName": "carbohydrate_g",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.fiber_g",
+            "columnName": "fiber_g",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.salt_equivalent_g",
+            "columnName": "salt_equivalent_g",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.calcium_mg",
+            "columnName": "calcium_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.iron_mg",
+            "columnName": "iron_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.potassium_mg",
+            "columnName": "potassium_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.magnesium_mg",
+            "columnName": "magnesium_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.zinc_mg",
+            "columnName": "zinc_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_a_ug",
+            "columnName": "vitamin_a_ug",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_b1_mg",
+            "columnName": "vitamin_b1_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_b2_mg",
+            "columnName": "vitamin_b2_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_b6_mg",
+            "columnName": "vitamin_b6_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_b12_ug",
+            "columnName": "vitamin_b12_ug",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_c_mg",
+            "columnName": "vitamin_c_mg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_d_ug",
+            "columnName": "vitamin_d_ug",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "values.vitamin_e_mg",
+            "columnName": "vitamin_e_mg",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "meal_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "meals",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "meal_id"
+            ],
+            "referencedColumns": [
+              "meal_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "characters",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`character_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` INTEGER NOT NULL, `character_type` TEXT NOT NULL, `name` TEXT, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, FOREIGN KEY(`user_id`) REFERENCES `user_profiles`(`user_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "characterId",
+            "columnName": "character_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "user_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "characterType",
+            "columnName": "character_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "character_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_characters_user_id",
+            "unique": true,
+            "columnNames": [
+              "user_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_characters_user_id` ON `${TABLE_NAME}` (`user_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "user_profiles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "user_id"
+            ],
+            "referencedColumns": [
+              "user_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "experience_logs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`log_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `character_id` INTEGER NOT NULL, `meal_id` INTEGER, `event_key` TEXT NOT NULL, `event_type` TEXT NOT NULL, `experience_delta` INTEGER NOT NULL, `earned_at` INTEGER NOT NULL, FOREIGN KEY(`character_id`) REFERENCES `characters`(`character_id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`meal_id`) REFERENCES `meals`(`meal_id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "logId",
+            "columnName": "log_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "characterId",
+            "columnName": "character_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mealId",
+            "columnName": "meal_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "eventKey",
+            "columnName": "event_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eventType",
+            "columnName": "event_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "delta",
+            "columnName": "experience_delta",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "earnedAt",
+            "columnName": "earned_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "log_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_experience_logs_event_key",
+            "unique": true,
+            "columnNames": [
+              "event_key"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_experience_logs_event_key` ON `${TABLE_NAME}` (`event_key`)"
+          },
+          {
+            "name": "index_experience_logs_character_id",
+            "unique": false,
+            "columnNames": [
+              "character_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_experience_logs_character_id` ON `${TABLE_NAME}` (`character_id`)"
+          },
+          {
+            "name": "index_experience_logs_meal_id",
+            "unique": false,
+            "columnNames": [
+              "meal_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_experience_logs_meal_id` ON `${TABLE_NAME}` (`meal_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "characters",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "character_id"
+            ],
+            "referencedColumns": [
+              "character_id"
+            ]
+          },
+          {
+            "table": "meals",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "meal_id"
+            ],
+            "referencedColumns": [
+              "meal_id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '70800532b74d9dd23dfd044573654aa4')"
+    ]
+  }
+}

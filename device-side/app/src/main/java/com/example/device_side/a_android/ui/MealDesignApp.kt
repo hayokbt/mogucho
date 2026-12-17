@@ -101,8 +101,8 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                             RemoteContent(analysis, analyze, onBack, settings) {}
                         }
                         MealPage.Result -> analysis.data?.let { result ->
-                            AnalyzedMealScreen(result, photo, onBack) { type, timestamp, keep ->
-                                model.saveMeal(result.draft(type, timestamp, if (keep) photo else null)) {
+                            AnalyzedMealScreen(result, photo, onBack) { name, type, timestamp, keep ->
+                                model.saveMeal(result.draft(type, timestamp, if (keep) photo else null, name)) {
                                     selectedMealId = it; remote.markSaved(keep); page = MealPage.History
                                 }
                             }

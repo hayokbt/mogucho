@@ -9,6 +9,9 @@ data class ProfileEntity(
     @ColumnInfo(name = "height_cm") val heightCm: Double,
     @ColumnInfo(name = "weight_kg") val weightKg: Double,
     @ColumnInfo(name = "activity_level") val activityLevel: Int,
+    @ColumnInfo(name = "life_stage", defaultValue = "'none'") val lifeStage: String = "none",
+    @ColumnInfo(name = "menstruating", defaultValue = "0") val menstruating: Boolean = false,
+    @ColumnInfo(name = "use_weight_energy", defaultValue = "0") val useWeightEnergy: Boolean = false,
     @ColumnInfo(name = "reference_eligible") val referenceEligible: Boolean = true,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
     @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis(),
@@ -22,7 +25,6 @@ data class MealEntity(
     @ColumnInfo(name = "user_id") val userId: Long = 1,
     @ColumnInfo(name = "analysis_id") val analysisId: String?,
     @ColumnInfo(name = "dish_name") val dishName: String?,
-    @ColumnInfo(name = "dish_confidence") val dishConfidence: Double? = null,
     @ColumnInfo(name = "meal_type") val mealType: String,
     @ColumnInfo(name = "eaten_at") val eatenAt: Long,
     @ColumnInfo(name = "meal_date") val mealDate: String,
@@ -43,7 +45,6 @@ data class IngredientEntity(
     @ColumnInfo(name = "ingredient_id") val ingredientId: String,
     val name: String,
     @ColumnInfo(name = "estimated_weight_g") val weightG: Double,
-    val confidence: Double,
 )
 
 /** APIと同名・同単位。未測定はnull、既知のゼロは0。 */

@@ -22,12 +22,22 @@ class ConnectedUiTest {
             "nutrition":{"energy_kcal":156},"nutrition_status":"partial","warnings":[]}"""))
         var kept: Boolean? = null
         var savedType: String? = null
-        compose.setContent { MealDesignTheme { AnalyzedMealScreen(result, null, {}) { type, _, keep -> kept = keep; savedType = type } } }
-        compose.onNodeWithText("テストごはん").assertIsDisplayed()
+        var savedName: String? = null
+        compose.setContent { MealDesignTheme { AnalyzedMealScreen(result, null, {}) { name, type, _, keep -> kept = keep; savedType = type; savedName = name } } }
+        compose.onNodeWithText("料理名").performTextReplacement("手作りカレー")
+        compose.onNodeWithText("テストごはん").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("写真を端末内の記録に残す").performScrollTo()
         compose.onNode(isToggleable()).performClick()
         compose.onNodeWithText("食事を記録").performClick()
-        compose.runOnIdle { assertEquals(false, kept); assertEquals("昼食", savedType) }
+        compose.runOnIdle { assertEquals(false, kept); assertEquals("昼食", savedType); assertEquals("手作りカレー", savedName) }
+    }
+    @Test fun trendPeriodSelectionShowsMissingDaysWithoutInventedZero() {
+        compose.setContent { MealDesignTheme { NutritionScreen({}) } }
+        compose.onNodeWithText("7日", substring = false).performClick()
+        compose.onNodeWithText("7日間の傾向").assertIsDisplayed()
+        compose.onNodeWithText("記録 0/7 日。", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("30日", substring = false).performClick()
+        compose.onNodeWithText("30日間の傾向").assertIsDisplayed()
     }
     @Test fun unavailableModelOffersRetryAndSettings() {
         var retried = false
