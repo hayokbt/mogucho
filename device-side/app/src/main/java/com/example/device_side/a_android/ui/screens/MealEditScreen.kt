@@ -23,7 +23,7 @@ import java.time.LocalDate
 
 @Composable
 internal fun MealEditScreen(meal: StoredMeal, onBack: () -> Unit, onSave: (String, String, Long) -> Unit) {
-    var name by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.meal.dishName.orEmpty()) }
+    var name by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.displayName) }
     var type by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.mealTypeText) }
     var date by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.meal.mealDate) }
     var time by rememberSaveable(meal.meal.mealId) { mutableStateOf(meal.timeText) }
@@ -32,7 +32,7 @@ internal fun MealEditScreen(meal: StoredMeal, onBack: () -> Unit, onSave: (Strin
     Column(Modifier.fillMaxSize().imePadding()) {
         PageHeader("記録を編集", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            OutlinedTextField(name, { if (it.length <= 100) name = it }, label = { Text("料理名（任意）") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(name, { if (it.length <= 100) name = it }, label = { Text("料理名") }, modifier = Modifier.fillMaxWidth())
             Row {
                 com.example.device_side.a_android.data.repository.MealRepository.mealTypes.forEach { item ->
                     FilterChip(selected = type == item, onClick = { type = item }, label = { Text(item) })

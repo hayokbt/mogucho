@@ -25,9 +25,9 @@ class ApiIntegrationTest {
     private lateinit var server: MockWebServer
     private lateinit var image: File
     private val api = ApiClient()
-    private val analysisJson = """{"analysis_id":"real-test","model_version":"model-test","dish_name":null,"dish_confidence":null,
+    private val analysisJson = """{"analysis_id":"real-test","model_version":"model-test","dish_name":"食事",
         "estimated_total_weight_g":150,"unidentified_weight_g":0,
-        "ingredients":[{"ingredient_id":"rice","name":"白米","estimated_weight_g":150,"confidence":0.9}],
+        "ingredients":[{"ingredient_id":"rice","name":"白米","estimated_weight_g":150}],
         "nutrition":{"energy_kcal":234,"salt_equivalent_g":0},"nutrition_status":"partial","warnings":["推定値"]}"""
 
     @Before fun setup() {
@@ -60,6 +60,7 @@ class ApiIntegrationTest {
             val stored = repo.snapshot.first()!!
             assertEquals(first.id, stored.meals.single().meal.mealId)
             assertEquals("model-test", stored.meals.single().meal.modelVersion)
+            assertEquals("食事", stored.meals.single().meal.dishName)
             assertEquals(0.0, stored.meals.single().nutrition!!.values.salt_equivalent_g!!, 0.0)
             assertNull(stored.meals.single().nutrition!!.values.protein_g)
             assertEquals(10, stored.character!!.logs.sumOf { it.delta })

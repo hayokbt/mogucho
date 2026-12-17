@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.device_side.a_android.data.local.MIGRATION_1_2
+import com.example.device_side.a_android.data.local.MIGRATION_2_3
 import com.example.device_side.a_android.data.local.MealDatabase
 import com.example.device_side.a_android.data.local.entity.NutritionValues
 import com.example.device_side.a_android.data.local.entity.ProfileEntity
@@ -72,7 +73,7 @@ class MealMigrationTest {
     }
 
     private fun open(name: String): MealDatabase =
-        Room.databaseBuilder(context, MealDatabase::class.java, name).addMigrations(MIGRATION_1_2).build()
+        Room.databaseBuilder(context, MealDatabase::class.java, name).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
     @Test fun migrationKeepsMealsNutrientsExperienceIdsAndConstraints() = runBlocking {
         val name = "migration-${UUID.randomUUID()}.db"
@@ -87,14 +88,14 @@ class MealMigrationTest {
             val meal = saved.meals.first { it.meal.mealId == 42L }
             assertEquals("legacy-analysis", meal.meal.analysisId)
             assertEquals("移行前の食事", meal.meal.dishName)
-            assertEquals(0.75, meal.meal.dishConfidence!!, 0.0)
+
             assertEquals("local/test/meal.jpg", meal.meal.imagePath)
             assertEquals(111L, meal.meal.createdAt)
             assertEquals(222L, meal.meal.updatedAt)
             assertEquals("partial", meal.meal.nutritionStatus)
             assertEquals(10.0, meal.meal.unidentifiedWeightG, 0.0)
             assertEquals(90.0, meal.ingredients.single().weightG, 0.0)
-            assertEquals(0.85, meal.ingredients.single().confidence, 0.0)
+
             meal.nutrition!!.values.asMap().entries.forEachIndexed { index, (key, value) ->
                 when (key) { "energy_kcal" -> assertEquals(0.0, value!!, 0.0); "protein_g" -> assertNull(value)
                     else -> assertEquals(index.toDouble(), value!!, 0.0) }

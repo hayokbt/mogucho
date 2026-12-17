@@ -16,7 +16,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-internal fun AnalyzedMealScreen(result: Analysis, photo: String?, onBack: () -> Unit, onSave: (String, Long, Boolean) -> Unit) {
+internal fun AnalyzedMealScreen(result: Analysis, photo: String?, onBack: () -> Unit, onSave: (String, String, Long, Boolean) -> Unit) {
+    var name by rememberSaveable(result.id) { mutableStateOf(result.name) }
     var type by rememberSaveable(result.id) { mutableStateOf("昼食") }
     var date by rememberSaveable(result.id) { mutableStateOf(JapaneseTime.today().toString()) }
     var time by rememberSaveable(result.id) { mutableStateOf(LocalTime.now(JapaneseTime.zone).format(DateTimeFormatter.ofPattern("HH:mm"))) }
@@ -27,7 +28,9 @@ internal fun AnalyzedMealScreen(result: Analysis, photo: String?, onBack: () -> 
         PageHeader("解析結果", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PhotoImage(photo, Modifier.fillMaxWidth().aspectRatio(1.4f))
-            DesignHeading("食事の推定結果", result.name ?: "料理名未推定", "材料・重量・栄養は推定値です。")
+            DesignHeading("食事の推定結果", name.ifBlank { "食事" }, "材料・重量・栄養は推定値です。")
+            OutlinedTextField(name, { if (it.length <= 100) name = it }, label = { Text("料理名") },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
             DesignCard {
                 result.ingredients.forEach { DataRow(it.name, number(it.weightG) + " g") }
                 DataRow("総重量 / その他", number(result.weight) + " / " + number(result.unidentified) + " g")
@@ -52,6 +55,6 @@ internal fun AnalyzedMealScreen(result: Analysis, photo: String?, onBack: () -> 
                 Text("写真を端末内の記録に残す")
             }
         }
-        Box(Modifier.padding(20.dp)) { PrimaryAction("食事を記録", { onSave(type, timestamp!!, keep) }, timestamp != null) }
+        Box(Modifier.padding(20.dp)) { PrimaryAction("食事を記録", { onSave(name, type, timestamp!!, keep) }, timestamp != null) }
     }
 }

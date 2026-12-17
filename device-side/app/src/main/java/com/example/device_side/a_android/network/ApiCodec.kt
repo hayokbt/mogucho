@@ -41,15 +41,14 @@ object ApiCodec {
         val ingredients = o.getJSONArray("ingredients").objects().map {
             it.keysOnly("ingredient_id", "name", "estimated_weight_g", "confidence")
             IngredientEntity(ingredientId = it.text("ingredient_id"), name = it.text("name"),
-                weightG = it.num("estimated_weight_g"), confidence = it.num("confidence").also { n -> require(n <= 1) })
+                weightG = it.num("estimated_weight_g"))
         }
         require(ingredients.map { it.ingredientId }.distinct().size == ingredients.size)
         val weight = o.num("estimated_total_weight_g")
         val unidentified = o.num("unidentified_weight_g")
         require(abs(weight - unidentified - ingredients.sumOf { it.weightG }) <= .1 + 1e-8)
-        val name = o.optionalText("dish_name")
-        val confidence = o.optionalNum("dish_confidence")
-        require((name == null) == (confidence == null) && (confidence == null || confidence <= 1))
+        // 古いサーバーの信頼度は受信できるが、表示・保存・判定には使用しない。
+        val name = com.example.device_side.a_android.data.repository.MealRepository.mealName(o.optionalText("dish_name"))
         val nutrients = nutrition(o.getJSONObject("nutrition"))
         val values = nutrients.asMap().values
         val status = o.text("nutrition_status")
@@ -59,7 +58,7 @@ object ApiCodec {
             "partial" -> values.any { it != null }
             else -> false
         })
-        return Analysis(o.text("analysis_id"), o.text("model_version"), name, confidence, weight, unidentified,
+        return Analysis(o.text("analysis_id"), o.text("model_version"), name, weight, unidentified,
             ingredients, nutrients, status, o.getJSONArray("warnings").strings())
     }
     fun recommendations(o: JSONObject): List<Recommendation> {
@@ -95,8 +94,8 @@ object ApiCodec {
             current.put(key, total.knownTotal ?: JSONObject.NULL)
             if (state.todayMeals.isNotEmpty() && !total.complete) partial.put(key)
         }
-        val targets = JSONObject().put("energy_kcal", state.targets.energy ?: JSONObject.NULL)
-            .put("protein_g", state.targets.protein ?: JSONObject.NULL)
+        val targets = JSONObject()
+        state.targets.asMap().forEach { (key, value) -> targets.put(key, value ?: JSONObject.NULL) }
         return JSONObject().put("current_nutrition", current).put("target_nutrition", targets)
             .put("nutrition_limits", JSONObject(limits)).put("partial_nutrients", partial)
             .put("max_dishes", maxDishes).put("limit", limit)

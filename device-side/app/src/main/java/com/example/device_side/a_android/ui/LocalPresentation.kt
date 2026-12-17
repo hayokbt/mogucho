@@ -10,7 +10,7 @@ import java.util.Locale
 
 internal fun number(value: Double?): String = value?.let { String.format(Locale.JAPAN, "%.1f", it).removeSuffix(".0") } ?: "—"
 internal val StoredMeal.mealTypeText get() = mapOf("breakfast" to "朝食", "lunch" to "昼食", "dinner" to "夕食", "snack" to "間食")[meal.mealType] ?: meal.mealType
-internal val StoredMeal.displayName get() = meal.dishName ?: "料理名未推定"
+internal val StoredMeal.displayName get() = com.example.device_side.a_android.data.repository.MealRepository.mealName(meal.dishName)
 internal val StoredMeal.isSample get() = meal.modelVersion.startsWith("sample")
 internal val StoredMeal.timeText get() = Instant.ofEpochMilli(meal.eatenAt).atZone(JapaneseTime.zone).format(DateTimeFormatter.ofPattern("HH:mm"))
 internal fun StoredMeal.nutrient(key: String, unit: String): String = number(nutrition?.values?.asMap()?.get(key)) + " " + unit
@@ -34,8 +34,18 @@ internal fun sampleDraft(id: String, type: String, eatenAt: Long): MealDraft = M
         totalWeightG = 360.0, unidentifiedWeightG = 0.0, nutritionStatus = "partial",
         modelVersion = "sample-v1",
         warningsJson = "[\"保存確認用のサンプル解析結果です。実際の食事の推定値ではありません。\"]"),
-    listOf(IngredientEntity(ingredientId = "sample_rice", name = "ごはん", weightG = 180.0, confidence = 1.0),
-        IngredientEntity(ingredientId = "sample_chicken", name = "鶏むね肉", weightG = 130.0, confidence = 1.0),
-        IngredientEntity(ingredientId = "sample_broccoli", name = "ブロッコリー", weightG = 50.0, confidence = 1.0)),
+    listOf(IngredientEntity(ingredientId = "sample_rice", name = "ごはん", weightG = 180.0),
+        IngredientEntity(ingredientId = "sample_chicken", name = "鶏むね肉", weightG = 130.0),
+        IngredientEntity(ingredientId = "sample_broccoli", name = "ブロッコリー", weightG = 50.0)),
     NutritionValues(energy_kcal = 520.0, protein_g = 38.0, fat_g = 8.2, carbohydrate_g = 70.0, salt_equivalent_g = 1.2),
 )
+
+internal fun referenceText(ref: com.example.device_side.a_android.domain.NutrientReference?): String = when {
+    ref == null -> "参考値なし"
+    ref.kind == "maximum" -> number(ref.upper) + " 未満（目標量）"
+    ref.kind == "minimum" -> number(ref.lower) + " 以上（目標量）"
+    ref.kind == "range" -> number(ref.lower) + "〜" + number(ref.upper) + "（目標範囲）"
+    ref.kind == "adequate" -> number(ref.lower) + "（目安量）"
+    ref.kind == "estimated_energy" -> number(ref.lower) + "（エネルギー参考値）"
+    else -> number(ref.lower) + "（推奨量）"
+}

@@ -56,16 +56,15 @@ class MealValidationTest {
         assertEquals(10, repository.snapshot.first()!!.character!!.logs.sumOf { it.delta })
     }
 
-    @Test fun dishNameAndConfidenceMustBeSpecifiedTogetherForNewAnalysis() = runBlocking {
+    @Test fun editableNamesNeedNoConfidenceAndBlankUsesDefault() = runBlocking {
         val sample = draft()
-        assertRejected(
-            sample.copy(meal = sample.meal.copy(dishName = "料理名")),
-            sample.copy(meal = sample.meal.copy(dishConfidence = 0.8)),
-            sample.copy(meal = sample.meal.copy(dishName = "", dishConfidence = 0.8)),
-            sample.copy(meal = sample.meal.copy(dishName = "料理名", dishConfidence = Double.NaN)),
-        )
-        repository.saveMeal(sample.copy(meal = sample.meal.copy(dishName = "料理名", dishConfidence = 0.0)))
-        assertEquals(0.0, repository.snapshot.first()!!.meals.single().meal.dishConfidence!!, 0.0)
+        assertRejected(sample.copy(meal = sample.meal.copy(dishName = "a".repeat(101))))
+        repository.saveMeal(sample.copy(meal = sample.meal.copy(dishName = "")))
+        val meal = repository.snapshot.first()!!.meals.single()
+        assertEquals("食事", meal.meal.dishName)
+        repository.editMeal(meal.meal.mealId, "  カレー  ", "昼食", meal.meal.eatenAt)
+        assertEquals("カレー", repository.snapshot.first()!!.meals.single().meal.dishName)
+        assertEquals(10, repository.snapshot.first()!!.character!!.logs.sumOf { it.delta })
     }
 
     @Test fun unavailableCannotContainKnownValuesAndUnknownCannotBeEstimated() = runBlocking {

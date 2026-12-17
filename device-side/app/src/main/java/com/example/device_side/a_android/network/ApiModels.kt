@@ -7,11 +7,11 @@ import com.example.device_side.a_android.domain.JapaneseTime
 import org.json.JSONArray
 
 data class Health(val status: String, val modelLoaded: Boolean, val databaseReady: Boolean)
-data class Analysis(val id: String, val version: String, val name: String?, val confidence: Double?,
+data class Analysis(val id: String, val version: String, val name: String,
     val weight: Double, val unidentified: Double, val ingredients: List<IngredientEntity>,
     val nutrition: NutritionValues, val status: String, val warnings: List<String>) {
-    fun draft(type: String, time: Long, image: String?) = MealDraft(
-        MealEntity(analysisId = id, dishName = name, dishConfidence = confidence,
+    fun draft(type: String, time: Long, image: String?, editedName: String = name) = MealDraft(
+        MealEntity(analysisId = id, dishName = MealRepository.mealName(editedName),
             mealType = MealRepository.mealTypeCode(type), eatenAt = time, mealDate = JapaneseTime.date(time).toString(),
             totalWeightG = weight, unidentifiedWeightG = unidentified, nutritionStatus = status,
             modelVersion = version, warningsJson = JSONArray(warnings).toString(), imagePath = image),
