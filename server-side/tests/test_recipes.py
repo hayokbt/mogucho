@@ -12,34 +12,10 @@ from pydantic import ValidationError
 
 from app.config import Settings
 from app.database.connection import TABLES, database_connection, transaction
-from app.database.initialization import initialize_database
 from app.main import create_app
 from app.recipes.catalog import RecipeCatalog
 from app.recipes.rebuild import rebuild_recipe_database
 from app.schemas.common import Nutrition
-
-
-@pytest.fixture
-def recipe_setup(tmp_path):
-    database = tmp_path / "recipes.db";initialize_database(database)
-    materials = []
-    with database_connection(database, read_only=False) as connection, transaction(connection):
-        for index, ident in enumerate(("price:test_a", "price:test_b")):
-            name = "合成材料" + str(index);code = f"0000{index}"
-            connection.execute("INSERT INTO ingredients VALUES(?,?,?,?,?,?,?,?)", (ident, ident, name, "server-pricing", ident, 1, 0, "試験"))
-            connection.execute("INSERT INTO foods VALUES(?,?,?,?,?,?)", (code, "00", name, "ゆで", 20., "試験"))
-            fields = list(Nutrition.model_fields)
-            connection.execute(f"INSERT INTO food_nutrition(food_code,{','.join(fields)}) VALUES({','.join('?' for _ in range(20))})", (code, *([100.] * 19)))
-            materials.append(dict(ingredient_id=ident, name=name, expected_material_name=name, food_code=code,
-                                  expected_food_name=name, mapping_type="direct", notes="試験用状態対応"))
-    definition = dict(recipe_id="test_recipe", name="合成料理", serving_weight_g=90., serving_weight_note="材料状態gの和を標準とした試験値",
-                      recipe_url="https://example.test/recipe", source_note="合成した試験用分量",
-                      ingredients=[dict(ingredient_id="price:test_a",weight_g=60.,weight_basis="prepared"),
-                                   dict(ingredient_id="price:test_b",weight_g=30.,weight_basis="prepared")])
-    data = dict(version="test-v1", checked_on="2026-12-15", notes="試験", materials=materials, recipes=[definition])
-    catalog = tmp_path / "catalog.json"
-    catalog.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    return database, catalog, data
 
 
 def build(setup, **kwargs):

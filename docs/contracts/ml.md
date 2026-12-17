@@ -62,7 +62,9 @@ result = food_ml.predict(image)  # PIL.Image.Image → PredictionResult
 
 Cが起動時に一度読み込み、`eval()`・`inference_mode()`・CPU復元を基本とします。ラベル数と出力次元、材料IDとDB、モデル版を照合してください。学習データ全体なしで復元可能にします。Aも最終結合時に自分のPCへ同じモデルとマスターを配置します。
 
-`ml/`とサーバーのパッケージ依存・インポート方法は、機能コード作成時にB/Cで確定します。ひな形サーバーはMLコードをインポートしないため、PyTorchなしで起動できます。
+2026-12-17: サーバーは任意の`inference` extraでCPU推論依存を導入し、`PYTHONPATH=../ml/src`でGit内のコードを参照します。モデル指定時のlifespanで`food_ml.inference.IngredientPredictor(..., device="cpu")`をアプリごとに1度生成し、グローバルな自動ロード経路を使いません。未指定時はMLをインポートせず、PyTorchなしで起動できます。配置不備・依存未導入・不整合・読込失敗でも起動を続け、healthはfalse/null、解析は503 `MODEL_NOT_READY`です。ダミーへの切替はありません。
+
+起動時に既存カタログの55ID/index・ラベル版v1・出力数・読込後モデル版とID、RGB・実ML前処理定数（サイズ/正規化）・重量単位を照合します。DBとのID照合は解析時に行い、不一致は503 `DATABASE_NOT_READY`です。MLは`eval()`・`inference_mode()`で推論し、サーバーは同時推論を直列化、出力の6項目・有限値・非負重量・材料重複・総重量・モデル版・材料IDを検証します。推論出力の契約違反は500です。画像はサーバーで構造/全画素を検査し、EXIF方向を適用したRGBを渡します。具体的な起動手順は[サーバーREADME](../../server-side/README.md#任意のcpuモデル接続)を参照してください。
 
 ## モデルの更新
 

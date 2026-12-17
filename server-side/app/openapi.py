@@ -1,4 +1,4 @@
-"""未公開の業務APIも、型定義はOpenAPI componentsから確認できる。"""
+"""HTTPルートと共通契約型をOpenAPI componentsへ公開する。"""
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from pydantic.json_schema import models_json_schema
