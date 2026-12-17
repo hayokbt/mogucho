@@ -4,7 +4,8 @@ import os
 from pathlib import Path
 
 SERVER_ROOT = Path(__file__).resolve().parent.parent
-MAX_IMAGE_BYTES = 10_000_000  # 10MB（十進）。実際の画像受信はC08で実装。
+MAX_IMAGE_BYTES = 10_000_000  # 10MB（十進）、multipartヘッダーは含めない。
+MAX_IMAGE_PIXELS = 25_000_000  # 圧縮率の高い巨大画像の展開を制限する。
 
 
 def _path(value: str) -> Path:

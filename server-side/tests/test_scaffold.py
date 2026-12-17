@@ -1,5 +1,4 @@
-"""DB/モデル未準備でも起動する。公開はhealthと料理詳細。"""
-import pytest
+"""DB/モデル未準備でも起動し、業務APIと契約を公開する。"""
 
 
 def test_health_reports_scaffold_without_model_or_database(client):
@@ -15,7 +14,8 @@ def test_documentation_and_contract_components_are_available(client):
     assert client.get("/docs").status_code == 200
     assert client.get("/redoc").status_code == 200
     schema = client.get("/openapi.json").json()
-    assert set(schema["paths"]) == {"/api/v1/health", "/api/v1/recipes/{recipe_id}"}
+    assert set(schema["paths"]) == {"/api/v1/health", "/api/v1/recipes/{recipe_id}",
+                                    "/api/v1/meals/analyze", "/api/v1/recommendations"}
     assert {"MealAnalysisResponse", "RecommendationRequest", "RecommendationResponse",
             "RecipeDetailResponse", "ErrorResponse", "Nutrition"} <= schema["components"]["schemas"].keys()
     # components内の参照をすべて辿れる（未公開ルートの型も含む）。
@@ -33,13 +33,11 @@ def test_documentation_and_contract_components_are_available(client):
     check(schema)
 
 
-@pytest.mark.parametrize(("method", "path"), [
-    ("POST", "/api/v1/meals/analyze"), ("POST", "/api/v1/recommendations"),
-])
-def test_unimplemented_features_return_common_not_found(client, method, path):
-    response = client.request(method, path)
-    assert response.status_code == 404
-    assert response.json()["error"]["code"] == "NOT_FOUND"
+def test_business_routes_validate_missing_bodies(client):
+    for path in ("/api/v1/meals/analyze", "/api/v1/recommendations"):
+        response = client.post(path)
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
 def test_openapi_contains_no_price_or_budget_properties(client):

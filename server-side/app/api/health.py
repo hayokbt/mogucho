@@ -11,5 +11,7 @@ router = APIRouter(tags=["health"])
 @router.get("/health", response_model=HealthResponse, responses={500: {"model": ErrorResponse}})
 def health(request: Request) -> HealthResponse:
     ready = database_is_ready(request.app.state.settings.database_path)
-    return HealthResponse(status="degraded" if ready else "scaffold",
-                          model_loaded=False, database_ready=ready, model_version=None)
+    version = request.app.state.inference.model_version
+    loaded = version is not None
+    status = "ok" if ready and loaded else "degraded" if ready or loaded else "scaffold"
+    return HealthResponse(status=status, model_loaded=loaded, database_ready=ready, model_version=version)

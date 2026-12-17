@@ -1,8 +1,32 @@
-"""C08から利用するML辞書→栄養付き応答の組立。HTTP・推論呼出しはC08/C07。"""
+"""画像→検証済みML出力→栄養付き応答。画像・解析結果を保存しない。"""
+from pathlib import Path
+import sqlite3
+from uuid import uuid4
+
+from app.database.connection import database_connection, validate_database
 from app.database.repositories import MasterRepository
+from app.schemas.errors import ApiError
 from app.schemas.meals import AnalyzedIngredient, MealAnalysisResponse
 from app.services.materials import ModelPrediction, unique_warnings
+from app.services.images import decode_image
+from app.services.inference import InferenceService
 from app.services.nutrition import calculate_nutrition
+
+
+def analyze_image(database: Path, inference: InferenceService, data: bytes | bytearray,
+                  image_format: str) -> MealAnalysisResponse:
+    with decode_image(data, image_format) as image:
+        inference.require_ready()
+        prediction = inference.predict(image)
+    try:
+        with database_connection(database) as connection:
+            connection.execute("BEGIN")
+            validate_database(connection)
+            repository = MasterRepository(connection)
+            inference.validate_master(repository)
+            return calculate_analysis(repository, prediction, analysis_id=str(uuid4()))
+    except (OSError, sqlite3.Error, ValueError) as error:
+        raise ApiError("DATABASE_NOT_READY", "栄養マスターの準備ができていません。") from error
 
 
 def calculate_analysis(repository: MasterRepository, prediction: dict | ModelPrediction, *,

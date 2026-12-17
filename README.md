@@ -2,7 +2,7 @@
 
 要件定義v0.2・基本設計v1.2・役割分担v1.2・環境構築v1.2に基づく開発用プロジェクトです。AはAndroid全般、Bは機械学習、CはPythonサーバー全般を担当します。
 
-2026-12-15に**価格推定・実費/食費・予算管理を廃止**する方針へ変更しました。栄養・食事記録・育成・栄養に基づく推薦は継続します。[変更範囲と3段階の作業](docs/price-budget-removal.md)を参照してください。Androidとサーバーは価格/予算なしの契約・DB version 2へ対応済みです。API通信と実モデル/推薦の結合は後続です。原本PDFと旧検証結果は履歴です。
+2026-12-15に**価格推定・実費/食費・予算管理を廃止**する方針へ変更しました。栄養・食事記録・育成・栄養に基づく推薦は継続します。[変更範囲と3段階の作業](docs/price-budget-removal.md)を参照してください。Androidとサーバーは価格/予算なしの契約・DB version 2へ対応済みです。サーバーの画像解析・栄養推薦・任意CPUモデル読込を実装済みで、Android通信と実モデルによる結合は後続です。原本PDFと旧検証結果は履歴です。
 
 **このREADMEと`docs/`のコマンド例は、基本的にLinux／Bash向けです。Windows（PowerShell・コマンドプロンプト）向けのコマンドや手順には、現時点では対応していません。**
 
@@ -57,9 +57,9 @@ uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 {"status":"scaffold","model_loaded":false,"database_ready":false,"model_version":null}
 ```
 
-料理詳細`GET /api/v1/recipes/{recipe_id}`を実装済みです。解析・推薦はPydantic型とJSON例を実装済みで、HTTPルートは未登録です。型は`/openapi.json`の`components.schemas`から確認でき、未登録ルートは共通JSONの404を返します。
+料理詳細`GET /api/v1/recipes/{recipe_id}`・画像解析`POST /api/v1/meals/analyze`・栄養推薦`POST /api/v1/recommendations`を公開しています。解析はJPEG/PNGを10MBまで受信し、画像/結果を保存しません。推薦は欠損・部分値・上限を考慮し、重複なし最大3品/3候補を返します。OpenAPIに各ルート・型・共通エラーを掲載しています。
 
-`server-side/`で`uv run --locked python scripts/init_db.py`を実行するとversion 2・8テーブルのDBを新規作成できます。初期CSV seedは空で、既存DBは上書きしません。食品・材料の専用取込後、`uv run --locked python scripts/rebuild_recipes.py`で標準料理11品の栄養を生成します。価格資料は不要です。旧DBは`scripts/migrate_db.py --db <既存DB>`で明示移行します。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。実モデル統合・画像解析・推薦は後続です。[サーバーの手順](server-side/README.md)を参照してください。
+`server-side/`で`uv run --locked python scripts/init_db.py`を実行するとversion 2・8テーブルのDBを新規作成できます。初期CSV seedは空で、既存DBは上書きしません。食品・材料の専用取込後、`uv run --locked python scripts/rebuild_recipes.py`で標準料理11品の栄養を生成します。価格資料は不要です。旧DBは`scripts/migrate_db.py --db <既存DB>`で明示移行します。DB構造が揃うとhealthは`degraded`・`database_ready: true`になります。モデルは`inference` extraと`MOGUCHO_MODEL_DIR`で任意にCPUへ読み込み、healthへ反映します。モデルなしでも推薦/詳細を利用でき、解析時は503 `MODEL_NOT_READY`です。[サーバーの手順](server-side/README.md)を参照してください。
 
 ## Androidをビルドする
 

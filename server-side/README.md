@@ -2,11 +2,11 @@
 
 2026-12-16、第3段階`c/remove-price-budget`で[価格・予算機能の廃止](../docs/price-budget-removal.md)に対応しました。解析/推薦/料理の型・JSON例・OpenAPIから金額/予算を削除し、食品・材料・料理の栄養計算を継続します。MLコード・55ID・推論の6項目は変更していません。
 
-公開APIはhealthと`GET /api/v1/recipes/{recipe_id}`です。解析・推薦は型とPythonの栄養計算/応答組立までで、HTTPルート・ML読込・推薦探索は未実装です。AndroidのAPI通信も未接続です。[API契約](../docs/contracts/api.md)・[データ契約](../docs/contracts/data.md)を参照してください。
+公開APIはhealth・`POST /api/v1/meals/analyze`・`POST /api/v1/recommendations`・`GET /api/v1/recipes/{recipe_id}`です。2026-12-17にCPUモデルの任意読込、画像解析、栄養に基づく料理推薦を実装しました。AndroidのAPI通信も未接続です。[API契約](../docs/contracts/api.md)・[データ契約](../docs/contracts/data.md)を参照してください。
 
 ## 起動
 
-Python 3.12・FastAPI・Pydantic v2・SQLite・openpyxlを使用します。リポジトリ直下から:
+Python 3.12・FastAPI・Pydantic v2・SQLite・openpyxl・Pillowを使用します。リポジトリ直下から:
 
 ```bash
 cd server-side
@@ -14,9 +14,33 @@ uv sync --locked
 uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
-healthは<http://127.0.0.1:8000/api/v1/health>、API文書は<http://127.0.0.1:8000/docs>です。DB/モデルなしでも起動します。`MOGUCHO_DB_PATH`の既定は`data/food_master.db`、相対値はserver-side基準です。`MOGUCHO_MODEL_DIR`は配置先の予約設定で、現コードはモデルを読みません。
+healthは<http://127.0.0.1:8000/api/v1/health>、API文書は<http://127.0.0.1:8000/docs>です。DB/モデルなしでも起動します。`MOGUCHO_DB_PATH`の既定は`data/food_master.db`、相対値はserver-side基準です。`MOGUCHO_MODEL_DIR`を指定すると起動時に1度だけCPUモデルを読みます。未指定ならMLをインポートせず、PyTorchなしで起動します。読込失敗時も起動を継続し、解析は503 `MODEL_NOT_READY`を返します。
 
 DB準備判定はapplication_id・version 2・8テーブル・列/FKです。空DBでも構造が揃えば`database_ready: true`、モデル未読込で`degraded`です。データ充足や推論準備の保証ではありません。旧version 1は明示移行まで未準備と扱います。接続は既存DBだけを開き、既定は読取専用です。
+
+## 任意のCPUモデル接続
+
+Bから受領した同一版の3ファイル（重み・設定・ラベル）を`models/ingredient_model/v1.1.0/`等に配置します。実ファイルはこのリポジトリに含みません。`server-side/`で:
+
+```bash
+uv sync --locked --extra inference
+PYTHONPATH=../ml/src MOGUCHO_MODEL_DIR=models/ingredient_model/v1.1.0 uv run --locked --extra inference uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+上記はbash用です。PowerShellでは`$env:PYTHONPATH="../ml/src"`、`$env:MOGUCHO_MODEL_DIR="models/ingredient_model/v1.1.0"`を設定して同じ`uv run --locked --extra inference ...`を実行します。`inference` extraはBと同じtorch/torchvision版を使用し、Linux/WindowsはCPU配布、macOSはPyPIから導入します。学習用依存は不要です。`PYTHONPATH`でGit内のMLコードを参照し、サーバーから`sys.path`を書き換えません。
+
+モデルはアプリ単位で`IngredientPredictor(..., device="cpu")`を保持します。ML実装が`eval()`・`inference_mode()`を適用し、同時推論は直列化します。起動時に55ラベルのID/index・label v1・出力数・モデル版・入力色/サイズ/正規化・重量単位を照合します。解析時は同じ読取スナップショット内でDBの有効なモデル材料55IDも照合し、不一致は503 `DATABASE_NOT_READY`です。healthの`model_loaded`はモデル単体の読込状態で、DBのデータ充足とは独立です。
+
+## 解析・推薦の呼出し
+
+```bash
+curl -F 'image=@meal.jpg;type=image/jpeg' http://127.0.0.1:8000/api/v1/meals/analyze
+curl -H 'Content-Type: application/json' -d '{"current_nutrition":{"energy_kcal":520,"protein_g":20},"target_nutrition":{"energy_kcal":2000,"protein_g":60},"max_dishes":3,"limit":3}' http://127.0.0.1:8000/api/v1/recommendations
+```
+
+解析画像はJPEG/PNGを1枚、画像本体10,000,000バイト以下・25,000,000画素以下・1フレームです。容量をストリーム受信時に検査し、実形式・破損・全画素デコードも検証してEXIF方向を適用します。画像や結果は一時ファイルも含めディスクへ保存しません。モデル未準備は503、DB未準備/モデル材料不一致は503、推論出力不正は500です。
+
+推薦はマスターから重複なし1〜3品の全組合せを評価し、最大3候補を返します。現在値と正の目標値が既知かつ非部分値の項目を等重みで比較し、目標距離の改善量が大きい順、同点は品数・料理ID順です。改善なしや比較項目なしは空配列です。比較項目の欠損候補、摂取済み分を含む上限を保証できない候補は除外します。欠損合計はnullのままです。[確定した評価式と同点順位](../docs/contracts/api.md#c09-推薦評価ルール2026-12-17確定)を参照してください。古い/欠落キャッシュは503とし、HTTP処理で再計算はしません。推薦はモデル不要です。
 
 ## 新規DBと栄養マスター
 
