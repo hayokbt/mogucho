@@ -16,6 +16,25 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ConnectedUiTest {
     @get:Rule val compose = createComposeRule()
+    @Test fun nonFoodScreenOffersRetakeWithoutRegistration() {
+        var retaken = false
+        compose.setContent { MealDesignTheme {
+            RejectedMealScreen(true, ApiClient.errorMessage("NOT_FOOD_IMAGE", 422), {}, { retaken = true })
+        } }
+        compose.onNodeWithText("料理の写真ではありません").assertIsDisplayed()
+        compose.onNodeWithText("この写真は食事として登録できません。食事・経験値は記録していません。").assertIsDisplayed()
+        compose.onNodeWithText("食事を記録").assertDoesNotExist()
+        compose.onNodeWithText("料理を撮り直す").performClick()
+        compose.runOnIdle { assertTrue(retaken) }
+    }
+    @Test fun unrecognizedAnalysisCannotBeSavedEvenWhenResultScreenIsShown() {
+        val result = Analysis("empty", "1.1.0", "食事", 50.0, 50.0, emptyList(),
+            com.example.device_side.a_android.data.local.entity.NutritionValues(), "unavailable", emptyList())
+        var saved = false
+        compose.setContent { MealDesignTheme { AnalyzedMealScreen(result, null, {}) { _, _, _, _ -> saved = true } } }
+        compose.onNodeWithText("食事を記録").assertIsNotEnabled()
+        compose.runOnIdle { assertFalse(saved) }
+    }
     @Test fun selectingLanServerSavesItsNameAndManualEditClearsIt() {
         var savedName: String? = null
         var savedUrl = ""

@@ -80,4 +80,8 @@ def model_bundle(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, 'food_ml.preprocessing', SimpleNamespace(
         IMAGE_SIZE=(288, 384), IMAGENET_MEAN=[.485, .456, .406], IMAGENET_STD=[.229, .224, .225], WEIGHT_SCALE_G=100.))
     monkeypatch.setitem(sys.modules, 'food_ml.inference', SimpleNamespace(IngredientPredictor=Predictor))
+    class AcceptedFood:
+        def __init__(self, directory): pass
+        def require_food(self, image): pass
+    monkeypatch.setattr('app.services.inference.FoodDetector', AcceptedFood)
     return directory, config, rows, calls, prediction

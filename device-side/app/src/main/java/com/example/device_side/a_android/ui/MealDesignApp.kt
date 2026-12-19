@@ -108,7 +108,11 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                                 }
                             }
                         } ?: PhotoConfirmScreen(photo, onBack, analyze)
-                        MealPage.Failure -> Column {
+                        MealPage.Failure -> if (analysis.errorCode in setOf("NOT_FOOD_IMAGE", "FOOD_NOT_RECOGNIZED")) {
+                            RejectedMealScreen(analysis.errorCode == "NOT_FOOD_IMAGE", analysis.error.orEmpty(), onBack) {
+                                remote.discardPhoto(); page = MealPage.Camera
+                            }
+                        } else Column {
                             PageHeader("解析できませんでした", onBack)
                             RemoteContent(analysis, analyze, onBack, settings) {}
                             TextButton(onClick = { remote.discardPhoto(); page = MealPage.Camera }) { Text("撮り直す") }

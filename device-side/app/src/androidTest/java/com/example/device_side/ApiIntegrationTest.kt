@@ -72,6 +72,30 @@ class ApiIntegrationTest {
         assertEquals("MODEL_NOT_READY", error.code)
         assertFalse(error.message.contains("internal path"))
     }
+    @Test fun nonFoodResponseDoesNotSaveMealOrAwardExperience() = runBlocking {
+        respond("""{"error":{"code":"NOT_FOOD_IMAGE","message":"server details"}}""", 422)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, MealDatabase::class.java).build()
+        try {
+            val repo = MealRepository(db)
+            repo.saveProfile(ProfileEntity(age = 25, sex = "男性", heightCm = 170.0, weightKg = 60.0, activityLevel = 2))
+            val error = runCatching {
+                val result = api.analyze(base(), image)
+                repo.saveMeal(result.draft("昼食", JapaneseTime.timestamp("2026-12-19", "12:00"), null))
+            }.exceptionOrNull() as ApiException
+            assertEquals("NOT_FOOD_IMAGE", error.code)
+            assertTrue(error.message.contains("料理・食べ物の写真ではない"))
+            val stored = repo.snapshot.first()!!
+            assertTrue(stored.meals.isEmpty())
+            assertTrue(stored.character!!.logs.isEmpty())
+        } finally { db.close() }
+    }
+    @Test fun oldServerResultWithNoIdentifiedIngredientsCannotBeRegistered() = runBlocking {
+        val result = JSONObject(analysisJson).put("ingredients", org.json.JSONArray()).put("unidentified_weight_g", 150)
+        respond(result.toString())
+        val error = runCatching { api.analyze(base(), image) }.exceptionOrNull() as ApiException
+        assertEquals("FOOD_NOT_RECOGNIZED", error.code)
+    }
     @Test fun serverClosingKeepAliveDoesNotBreakNextRecommendation() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(200).setBody(
             """{"status":"ok","model_loaded":true,"database_ready":true,"model_version":"1.1.0"}""")

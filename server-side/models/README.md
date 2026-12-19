@@ -1,5 +1,7 @@
 # 推論用モデル一式（B → A / C）
 
+画像解析には以下の材料モデルに加え、料理判定モデルも必要です。`server-side/`で`uv run --locked --extra inference python scripts/download_food_detector.py`を実行すると、`models/food_detector/csatv2-v2/`へ固定版を取得・検証します。LAN環境では`--extra lan`も付けます。新しいモデルもGit対象外です。[出典・導入・拒否動作](../../docs/non-food-rejection.md)を参照してください。
+
 受領した同一版の3ファイルをまとめて配置し、`MOGUCHO_MODEL_DIR`で指定します。
 
 ```text

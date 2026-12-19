@@ -10,6 +10,7 @@ data class Health(val status: String, val modelLoaded: Boolean, val databaseRead
 data class Analysis(val id: String, val version: String, val name: String,
     val weight: Double, val unidentified: Double, val ingredients: List<IngredientEntity>,
     val nutrition: NutritionValues, val status: String, val warnings: List<String>) {
+    val canRegister get() = ingredients.any { it.weightG.isFinite() && it.weightG > 0 }
     fun draft(type: String, time: Long, image: String?, editedName: String = name) = MealDraft(
         MealEntity(analysisId = id, dishName = MealRepository.mealName(editedName),
             mealType = MealRepository.mealTypeCode(type), eatenAt = time, mealDate = JapaneseTime.date(time).toString(),

@@ -29,6 +29,7 @@ internal fun AnalyzedMealScreen(result: Analysis, photo: String?, onBack: () -> 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             PhotoImage(photo, Modifier.fillMaxWidth().aspectRatio(1.4f))
             DesignHeading("食事の推定結果", name.ifBlank { "食事" }, "材料・重量・栄養は推定値です。")
+            if (!result.canRegister) DesignNotice("料理の材料を確認できないため、この写真は記録できません。料理を撮り直してください。", true)
             OutlinedTextField(name, { if (it.length <= 100) name = it }, label = { Text("料理名") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             DesignCard {
@@ -55,6 +56,6 @@ internal fun AnalyzedMealScreen(result: Analysis, photo: String?, onBack: () -> 
                 Text("写真を端末内の記録に残す")
             }
         }
-        Box(Modifier.padding(20.dp)) { PrimaryAction("食事を記録", { onSave(name, type, timestamp!!, keep) }, timestamp != null) }
+        Box(Modifier.padding(20.dp)) { PrimaryAction("食事を記録", { onSave(name, type, timestamp!!, keep) }, timestamp != null && result.canRegister) }
     }
 }

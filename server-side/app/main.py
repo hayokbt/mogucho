@@ -18,7 +18,8 @@ from app.services.lan import LanAdvertisement
 def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        await run_in_threadpool(app.state.inference.load, app.state.settings.model_directory)
+        await run_in_threadpool(app.state.inference.load, app.state.settings.model_directory,
+                                app.state.settings.food_model_directory)
         advertisement = None
         try:
             if app.state.settings.lan_port is not None:

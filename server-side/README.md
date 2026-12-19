@@ -24,6 +24,8 @@ DB準備判定はapplication_id・version 2・8テーブル・列/FKです。空
 
 ## 任意のCPUモデル接続
 
+2026-12-19: 非料理画像の登録を防ぐ料理判定モデルを必須にしました。`inference` extraの同期後に、`uv run --locked --extra inference python scripts/download_food_detector.py`を一度実行してください。LAN起動の環境では`--extra lan`も付けます。モデル未配置ではhealthの`model_loaded`はfalse、解析は503となります。非料理の画像は422 `NOT_FOOD_IMAGE`です。[判定・配置・検証手順](../docs/non-food-rejection.md)を参照してください。
+
 同一LANでIPを手入力せずに使う場合は、`uv sync --locked --extra inference --extra lan`を実行し、下記の環境変数を設定したうえで`uv run --locked --extra inference --extra lan python scripts/run_lan.py`を使用します。AndroidのDebug版で「LAN内のサーバーを探す」から選択すると、以後のIP・ポート変更を自動で解決します。名前の指定・専用DB・接続手順は[LAN実機試験](../docs/lan-device-testing.md)を参照してください。
 
 Bから受領した同一版の3ファイル（重み・設定・ラベル）を`models/ingredient_model/v1.1.0/`等に配置します。実ファイルはこのリポジトリに含みません。`server-side/`で:

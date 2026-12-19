@@ -14,6 +14,8 @@ from app.main import create_app
 from app.materials.catalog import read_catalog
 from app.schemas.common import Nutrition
 from app.services.images import receive_image
+from app.schemas.errors import ApiError
+from app.services.food_detection import NOT_FOOD_MESSAGE
 
 
 def image_bytes(fmt='PNG', mode='RGB'):
@@ -78,6 +80,20 @@ def test_partial_and_unmapped_materials_remain_explicit(analysis_api):
     assert result['nutrition']['energy_kcal'] == 150.
     assert any('NUTRITION_UNMAPPED:broccoli' in item for item in result['warnings'])
     assert any('UNIDENTIFIED_WEIGHT' in item for item in result['warnings'])
+
+
+def test_non_food_returns_422_without_analysis_or_database_changes(analysis_api, monkeypatch):
+    client, database, calls, _ = analysis_api
+    before = database.read_bytes()
+    def reject(image):
+        raise ApiError("NOT_FOOD_IMAGE", NOT_FOOD_MESSAGE)
+    monkeypatch.setattr(client.app.state.inference._food_detector, "require_food", reject)
+    response = client.post('/api/v1/meals/analyze', files={'image': ('x', image_bytes(), 'image/png')})
+    assert response.status_code == 422
+    assert response.json() == {"error": {"code": "NOT_FOOD_IMAGE", "message": NOT_FOOD_MESSAGE}}
+    assert 'analysis_id' not in response.json()
+    assert not any(call[0] == 'predict' for call in calls)
+    assert database.read_bytes() == before
 
 
 @pytest.mark.parametrize(('payload', 'mime', 'status', 'code'), [
