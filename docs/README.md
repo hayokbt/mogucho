@@ -12,6 +12,8 @@
 | --- | --- |
 | [Git入門](git-guide.md) | 初回設定、clone、ブランチ、commit・push、PR、競合時の対応を知る |
 | [環境構築・起動](setup.md) | Android・FastAPI・MLの準備、エミュレーターのPATH設定・起動を行う |
+| [LAN実機試験](lan-device-testing.md) | モデルv1.1.0・試験用DBでPCを起動し、同一LANのAndroid実機から接続する |
+| [Pixel 5aの実機試験記録](device-test-2026-12-19.md) | 用意済み写真での通し動作、実サーバー通信、ポート変更の追従、見つかった通信不具合と修正を確認する |
 | [担当一覧](roles.md) | 誰がどのフォルダを実装するか確認する |
 | [開発・受け渡し](development.md) | 共有するファイルと担当間の受け渡し・結合条件を確認する |
 

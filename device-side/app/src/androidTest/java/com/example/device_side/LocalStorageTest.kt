@@ -104,4 +104,22 @@ class LocalStorageTest {
             assertEquals(2600.0, DietaryReference.load(context).targets(profile).energy!!, 0.0)
         } finally { job.cancelAndJoin(); file.delete() }
     }
+
+    @Test fun selectedLanServiceSurvivesRestartAndManualEditClearsIt() = runBlocking {
+        val file = File(context.cacheDir, "lan-settings-${java.util.UUID.randomUUID()}.preferences_pb")
+        var job = SupervisorJob()
+        var store = PreferenceDataStoreFactory.create(scope = CoroutineScope(job + Dispatchers.IO), produceFile = { file })
+        try {
+            AppSettings(context, store).save("http://192.168.1.2:8000", "dark", "mogucho-team-c")
+            job.cancelAndJoin()
+            job = SupervisorJob()
+            store = PreferenceDataStoreFactory.create(scope = CoroutineScope(job + Dispatchers.IO), produceFile = { file })
+            val settings = AppSettings(context, store)
+            assertEquals("mogucho-team-c", settings.flow.first().apiServiceName)
+            settings.save("http://10.0.2.2:8000", "light")
+            val manual = settings.flow.first()
+            assertNull(manual.apiServiceName)
+            assertEquals("http://10.0.2.2:8000/", manual.apiBaseUrl)
+        } finally { job.cancelAndJoin(); file.delete() }
+    }
 }

@@ -21,6 +21,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 実機で回帰テストをするときだけ別アプリにし、通常版の履歴を保護する。
+            if (providers.gradleProperty("moguchoDeviceTest").orNull == "true") {
+                applicationIdSuffix = ".devicetest"
+            }
+        }
         release {
             optimization {
                 enable = true

@@ -17,6 +17,8 @@ import org.json.JSONObject
 /** リダイレクト/自動再送をせず、取消を実際のHTTP呼出しへ伝える。 */
 class ApiClient(private val client: OkHttpClient = OkHttpClient.Builder()
     .connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS)
+    // 画面操作中にサーバーのkeep-aliveが切れるため、待機接続は次の操作へ持ち越さない。
+    .connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
     .callTimeout(150, TimeUnit.SECONDS).retryOnConnectionFailure(false)
     .followRedirects(false).followSslRedirects(false).build()) {
     private fun url(base: String, path: String): HttpUrl {

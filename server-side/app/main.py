@@ -12,15 +12,22 @@ from app.config import Settings
 from app.error_handlers import install_exception_handlers
 from app.openapi import install_contract_schema
 from app.services.inference import InferenceService
+from app.services.lan import LanAdvertisement
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         await run_in_threadpool(app.state.inference.load, app.state.settings.model_directory)
+        advertisement = None
         try:
+            if app.state.settings.lan_port is not None:
+                advertisement = LanAdvertisement(app.state.settings.lan_port, app.state.settings.lan_service_name)
+                advertisement.start()
             yield
         finally:
+            if advertisement is not None:
+                await run_in_threadpool(advertisement.close)
             app.state.inference.close()
 
     application = FastAPI(

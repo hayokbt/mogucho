@@ -78,8 +78,8 @@ class LocalViewModel(application: Application) : AndroidViewModel(application) {
         settings.completeOnboarding()
         _message.value = "プロフィールを保存しました。"
     }
-    fun saveSettings(url: String, theme: String) = action {
-        settings.save(url, theme)
+    fun saveSettings(url: String, theme: String, serviceName: String?) = action {
+        settings.save(url, theme, serviceName)
         _message.value = "アプリ設定を保存しました。"
     }
     fun saveMeal(draft: MealDraft, onSaved: (Long) -> Unit) = action {

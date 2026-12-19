@@ -37,6 +37,7 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
     val recommendations by remote.recommendations.collectAsStateWithLifecycle()
     val recipe by remote.recipe.collectAsStateWithLifecycle()
     val health by remote.health.collectAsStateWithLifecycle()
+    val servers by remote.servers.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(MealPage.Home) }
     var showPages by rememberSaveable { mutableStateOf(false) }
     var selectedMealId by rememberSaveable { mutableStateOf(0L) }
@@ -48,10 +49,10 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
     var settingsReturn by rememberSaveable { mutableStateOf(MealPage.Profile) }
     val settings: () -> Unit = { if (page != MealPage.Settings) settingsReturn = page; page = MealPage.Settings }
     val recommend: () -> Unit = { networkAction(state.settings.apiBaseUrl) { remote.recommend(state.settings.apiBaseUrl, state, dishes, candidateLimit, nutritionLimits) } }
-    val loadRecipe: () -> Unit = { networkAction(state.settings.apiBaseUrl) { remote.recipe(state.settings.apiBaseUrl, selectedRecipeId) } }
+    val loadRecipe: () -> Unit = { networkAction(state.settings.apiBaseUrl) { remote.recipe(state.settings.apiBaseUrl, selectedRecipeId, state.settings.apiServiceName) } }
     val analyze: () -> Unit = {
         if (state.settings.apiBaseUrl.isBlank()) { model.notify("アプリ設定でAPI接続先を登録してください。"); settings() }
-        else networkAction(state.settings.apiBaseUrl) { page = MealPage.Loading; remote.analyze(state.settings.apiBaseUrl) }
+        else networkAction(state.settings.apiBaseUrl) { page = MealPage.Loading; remote.analyze(state.settings.apiBaseUrl, state.settings.apiServiceName) }
     }
     val onGrowth = { page = MealPage.Growth }
     val onNavigate: (MealPage) -> Unit = { page = it }
@@ -77,10 +78,10 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
             page = when { analysis.data != null -> MealPage.Result; analysis.error != null -> MealPage.Failure; else -> MealPage.Confirm }
         }
     }
-    LaunchedEffect(page, state.settings.apiBaseUrl, state.today, state.profile, state.meals, state.targets) {
+    LaunchedEffect(page, state.settings.apiBaseUrl, state.settings.apiServiceName, state.today, state.profile, state.meals, state.targets) {
         if (page == MealPage.Recommendations) recommend()
     }
-    LaunchedEffect(page, selectedRecipeId, state.settings.apiBaseUrl) {
+    LaunchedEffect(page, selectedRecipeId, state.settings.apiBaseUrl, state.settings.apiServiceName) {
         if (page == MealPage.RecipeDetail && selectedRecipeId.isNotEmpty()) loadRecipe()
     }
     MealDesignTheme(mode = state.settings.themeMode) {
@@ -128,10 +129,10 @@ internal fun MealDesignApp(modifier: Modifier = Modifier, model: LocalViewModel 
                         MealPage.Profile -> ProfileScreen(onBack, model::saveProfile, state.profile, state.reference, settings)
                         MealPage.Nutrition -> NutritionScreen(onBack, state)
                         MealPage.Settings -> AppSettingsScreen(state.settings, onBack, model::saveSettings,
-                            { url -> networkAction(url) { remote.health(url) } },
+                            { url, name -> networkAction(url) { remote.health(url, name) } },
                             if (health.loading) "接続確認中…" else health.error ?: health.data?.let {
                                 "接続済み · ${it.status}\n解析モデル: ${if (it.modelLoaded) "準備済み" else "未準備"} / DB: ${if (it.databaseReady) "準備済み" else "未準備"}"
-                            })
+                            }, servers, { networkAction("LAN") { remote.discoverServers() } }, remote::stopDiscovery)
                         MealPage.Recommendations, MealPage.RecommendationsEmpty -> NutritionRecommendationsScreen(recommendations, dishes, candidateLimit,
                             { d, l -> dishes = d; candidateLimit = l }, recommend, remote::cancelRecommendations, settings,
                             { selectedRecipeId = it; page = MealPage.RecipeDetail }, { page = MealPage.Nutrition }, onNavigate,

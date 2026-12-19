@@ -17,6 +17,8 @@ def _path(value: str) -> Path:
 class Settings:
     database_path: Path = SERVER_ROOT / "data" / "food_master.db"
     model_directory: Path | None = None
+    lan_port: int | None = None
+    lan_service_name: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":

@@ -9,8 +9,10 @@ ingredient_model/v1.1.0/
 └── ingredient_labels.json
 ```
 
-これは配置例であり、モデルの実在や採用版を示しません。重み・設定・ラベルは現段階ではありません。このフォルダの中身はREADMEを除きGit対象外です。モデル定義・推論コードは`ml/`で共有します。
+このフォルダの中身はREADMEを除きGit対象外です。cloneだけではモデル一式は取得できません。モデル定義・推論コードは`ml/`で共有します。
+
+2026-12-19に、ユーザー指定の[共有Driveのv1.1.0フォルダ](https://drive.google.com/drive/folders/1-xBe5K0IDajypaHFK-_XvZ69lMM76PFe?usp=sharing)から上記3ファイルをこのPCへ取得しました。重みは259,569,411バイト、3モデルの平均・55材料です。CPU復元・実写真の推論・解析APIのHTTP 200を確認しました。別PCでも同じフォルダから取得してください。[LAN実機試験手順と検証結果](../../docs/lan-device-testing.md)を参照してください。
 
 CはCPU復元、ラベル数・材料ID・マスター版の整合性を確認し、Aも結合時に自分のPCへ同じ一式を配置します。詳細は[モデル契約](../../docs/contracts/ml.md)へ。
 
-サーバーの任意CPUロードは実装済みです。`inference` extraと`PYTHONPATH`を設定する[起動手順](../README.md#任意のcpuモデル接続)を参照してください。実重みでの確認は配置後に行います。
+サーバーの任意CPUロードは実装済みです。`inference` extraと`PYTHONPATH`を設定する[起動手順](../README.md#任意のcpuモデル接続)を参照してください。モデルは起動時に1回だけ読み込みます。
