@@ -1,0 +1,7 @@
+Use case: logo-brand.
+Asset type: an original Android launcher app icon candidate for a Japanese food photo logging, nutrition, and egg-character growth app.
+Deliver one square 1024x1024 standalone icon image, filling the entire canvas, NOT a presentation board, NOT a grid, NOT a phone mockup. This is one alternative candidate.
+Match the existing app palette: deep forest green #123E2D, green #28694E, mint #E5F2DD, warm ivory #FAF9F1; egg white and golden yolk accents are appropriate to the food subject.
+Keep the main recognizable silhouette centered within the central 65 percent of the image, with generous uncluttered margins so it works under Android circular and rounded-square masks and remains recognizable at 48px. Background should extend fully to all four edges. No pre-cut rounded-square tile, no outer frame, no text, no letters, no numbers, no watermarks. Clean, balanced, professional, welcoming, appetite-friendly design.
+Subject: one adorable ivory whole egg mascot with a tiny two-leaf green sprout resting on top. A very simple face: two dark green dot eyes, a little happy curved mouth, subtle warm cheeks. The egg is the entire visual focus.
+Style: beautifully simple flat editorial mascot illustration with bold smooth curves, thick forest-green contour, very limited flat colors. Background: solid pale mint. Use a strong unmistakable egg silhouette; no extra scenery or small decorative objects.

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 丸型ランチャーでも同じ原画を使用し、円形マスクはランチャー側へ委ねる。 -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_artwork"
+    android:gravity="fill"
+    android:filter="true" />
