@@ -4,6 +4,8 @@
 
 ## ルートと送信内容
 
+2026-12-19追記: [料理以外の画像の拒否](../non-food-rejection.md)を追加しました。解析前の料理判定で拒否した画像は422 `NOT_FOOD_IMAGE`、正の重量を持つ材料がない結果は422 `FOOD_NOT_RECOGNIZED`です。解析成功JSONの項目は継続し、拒否応答には解析IDを含めません。Androidは登録できない理由を表示し、食事・XPを保存しません。
+
 | メソッド | パス | Androidから送る情報 | 現在の実装 |
 | --- | --- | --- | --- |
 | GET | `/api/v1/health` | 本文なし | 公開済み |
@@ -24,6 +26,8 @@ UTF-8 JSON、重量g、重量/栄養は非負の有限値です。存在スコ�
 HTTP 200はプロセスの起動確認です。両方未準備は`scaffold`、一方だけなら`degraded`、両方なら`ok`。モデル版は読込時のみ非nullです。`MOGUCHO_MODEL_DIR`を指定した場合だけ起動時にCPUへ読み込みます。未指定・不整合・読込失敗ならfalse/nullのまま起動を継続します。ダミーへ自動切替しません。
 
 `database_ready`はスキーマの準備判定で、食品・料理・栄養の充足は保証しません。現コードはversion 2・8テーブルを確認し、旧DBは明示した移行まで未準備として扱います。価格マスターの有無は新しい準備条件に含めません。
+
+`model_loaded`には料理判定モデルの準備も必要です。`MOGUCHO_MODEL_DIR`を指定した解析用起動では、`MOGUCHO_FOOD_MODEL_DIR`（既定`models/food_detector/csatv2-v2`）の判定モデルも読み込みます。未配置・破損・読込失敗時は解析を省略して通さず、503 `MODEL_NOT_READY`です。
 
 ## 画像解析（実装済み）
 
@@ -119,6 +123,8 @@ IDは1〜128文字です。有効料理は200、未登録/無効は404 `RECIPE_N
 | 413 | `IMAGE_TOO_LARGE` | 容量超過 |
 | 415 | `UNSUPPORTED_IMAGE_TYPE` | 形式非対応 |
 | 422 | `VALIDATION_ERROR` | 入力不正 |
+| 422 | `NOT_FOOD_IMAGE` | 食べ物の画像と判定できない。解析ID・材料結果なし |
+| 422 | `FOOD_NOT_RECOGNIZED` | 正の重量を持つ材料を確認できない。解析ID・材料結果なし |
 | 500 | `INTERNAL_ERROR` | 内部エラー |
 | 503 | `MODEL_NOT_READY` / `DATABASE_NOT_READY` | モデル / DB未準備 |
 

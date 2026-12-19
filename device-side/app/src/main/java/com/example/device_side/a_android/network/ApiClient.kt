@@ -87,6 +87,8 @@ class ApiClient(private val client: OkHttpClient = OkHttpClient.Builder()
     }
     companion object {
         fun errorMessage(code: String, status: Int): String = when (code) {
+            "NOT_FOOD_IMAGE" -> "料理・食べ物の写真ではないと判定されました。料理がはっきり写るように撮り直してください。"
+            "FOOD_NOT_RECOGNIZED" -> "料理の材料を確認できなかったため記録できません。料理全体がはっきり写るように撮り直してください。"
             "MODEL_NOT_READY" -> "解析モデルが準備できていません。サーバーのモデル設定を確認してください。"
             "DATABASE_NOT_READY" -> "食品・料理データが準備できていません。サーバーで更新を確認してください。"
             "INVALID_IMAGE", "UNSUPPORTED_IMAGE_TYPE" -> "写真を読み取れませんでした。撮り直してください。"

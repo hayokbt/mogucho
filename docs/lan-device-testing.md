@@ -6,6 +6,8 @@
 
 リポジトリ直下から実行します。モデルとDBの準備は済んでいるため、再生成は不要です。
 
+料理以外の画像を拒否するため、材料モデルに加えて料理判定モデルも必要です。このPCには取得済みです。別PCでは下の初回準備に含まれる`download_food_detector.py`を実行してください。[判定の仕様](non-food-rejection.md)。
+
 ```bash
 cd server-side
 PYTHONPATH=../ml/src \
@@ -62,6 +64,7 @@ uv sync --locked
 ```bash
 cd server-side
 uv sync --locked --extra inference --extra lan
+uv run --locked --extra inference --extra lan python scripts/download_food_detector.py
 uv run --locked --extra inference --extra lan python scripts/init_db.py --db data/lan-test.db
 uv run --locked --extra inference --extra lan python scripts/download_material_sources.py
 uv run --locked --extra inference --extra lan python scripts/import_foods.py --db data/lan-test.db

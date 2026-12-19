@@ -12,7 +12,8 @@ import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-data class RemoteState<T>(val loading: Boolean = false, val data: T? = null, val error: String? = null)
+data class RemoteState<T>(val loading: Boolean = false, val data: T? = null, val error: String? = null,
+    val errorCode: String? = null)
 class RemoteViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val api = ApiClient()
     private val discovery = LanDiscovery(application)
@@ -62,7 +63,8 @@ class RemoteViewModel(application: Application, private val saved: SavedStateHan
         target.value = RemoteState(loading = true)
         try { target.value = RemoteState(data = block()) }
         catch (e: CancellationException) { throw e }
-        catch (e: Exception) { target.value = RemoteState(error = if (e is ApiException) e.message else "処理に失敗しました。設定やネットワークを確認して再試行してください。") }
+        catch (e: Exception) { target.value = RemoteState(error = if (e is ApiException) e.message else "処理に失敗しました。設定やネットワークを確認して再試行してください。",
+            errorCode = (e as? ApiException)?.code) }
     }
     fun analyze(base: String, serviceName: String? = null) {
         if (analysisJob?.isActive == true) return

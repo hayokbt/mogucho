@@ -65,7 +65,7 @@ class LocalViewModel(application: Application) : AndroidViewModel(application) {
             catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 _message.value = when (e.message) {
-                    "先にプロフィールを登録してください。", "記録が見つかりません。" -> e.message
+                    "先にプロフィールを登録してください。", "記録が見つかりません。", MealRepository.UNRECOGNIZED_MEAL_MESSAGE -> e.message
                     else -> if (e is IllegalArgumentException) "入力内容を確認してください。"
                         else "保存に失敗しました。もう一度お試しください。"
                 }

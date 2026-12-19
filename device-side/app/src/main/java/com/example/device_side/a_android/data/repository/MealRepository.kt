@@ -56,6 +56,7 @@ class MealRepository(private val db: MealDatabase) {
 
     private fun validate(draft: MealDraft) {
         val m = draft.meal
+        require(draft.ingredients.any { it.weightG.isFinite() && it.weightG > 0 }) { UNRECOGNIZED_MEAL_MESSAGE }
         require(m.userId == 1L)
         require(m.mealType in listOf("breakfast", "lunch", "dinner", "snack") && m.mealDate == JapaneseTime.date(m.eatenAt).toString())
         require(m.nutritionStatus in statuses)
@@ -76,6 +77,7 @@ class MealRepository(private val db: MealDatabase) {
     }
 
     companion object {
+        const val UNRECOGNIZED_MEAL_MESSAGE = "料理の材料を確認できないため、食事・経験値は記録できません。料理を撮り直してください。"
         const val DEFAULT_MEAL_NAME = "食事"
         val lifeStages = listOf("none", "pregnancy_early", "pregnancy_middle", "pregnancy_late", "breastfeeding", "unspecified")
         fun mealName(name: String?): String = name?.trim()?.takeIf { it.isNotEmpty() }?.also { require(it.length <= 100) } ?: DEFAULT_MEAL_NAME

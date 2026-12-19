@@ -55,6 +55,17 @@ class MealValidationTest {
         assertEquals(1, repository.snapshot.first()!!.meals.size)
         assertEquals(10, repository.snapshot.first()!!.character!!.logs.sumOf { it.delta })
     }
+    @Test fun noPositiveIngredientCannotCreateMealOrExperience() = runBlocking {
+        val sample = draft()
+        assertRejected(
+            sample.copy(ingredients = emptyList(), meal = sample.meal.copy(unidentifiedWeightG = sample.meal.totalWeightG)),
+            sample.copy(ingredients = sample.ingredients.map { it.copy(weightG = 0.0) },
+                meal = sample.meal.copy(unidentifiedWeightG = sample.meal.totalWeightG)),
+        )
+        repository.saveMeal(sample)
+        assertEquals(1, repository.snapshot.first()!!.meals.size)
+        assertEquals(10, repository.snapshot.first()!!.character!!.logs.sumOf { it.delta })
+    }
 
     @Test fun editableNamesNeedNoConfidenceAndBlankUsesDefault() = runBlocking {
         val sample = draft()

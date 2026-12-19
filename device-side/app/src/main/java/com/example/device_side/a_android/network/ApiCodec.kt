@@ -44,6 +44,9 @@ object ApiCodec {
                 weightG = it.num("estimated_weight_g"))
         }
         require(ingredients.map { it.ingredientId }.distinct().size == ingredients.size)
+        if (ingredients.none { it.weightG > 0 }) {
+            throw ApiException("FOOD_NOT_RECOGNIZED", ApiClient.errorMessage("FOOD_NOT_RECOGNIZED", 422))
+        }
         val weight = o.num("estimated_total_weight_g")
         val unidentified = o.num("unidentified_weight_g")
         require(abs(weight - unidentified - ingredients.sumOf { it.weightG }) <= .1 + 1e-8)

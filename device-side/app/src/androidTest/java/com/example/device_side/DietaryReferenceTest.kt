@@ -54,7 +54,7 @@ class DietaryReferenceTest {
     }
     @Test fun legacyConfidenceIsIgnoredAndMissingNameGetsEditableDefault() {
         val value = JSONObject("""{"analysis_id":"legacy","model_version":"test","dish_name":null,"dish_confidence":null,
-            "estimated_total_weight_g":0,"unidentified_weight_g":0,"ingredients":[],"nutrition":{},"nutrition_status":"unavailable","warnings":[]}""")
+            "estimated_total_weight_g":150,"unidentified_weight_g":0,"ingredients":[{"ingredient_id":"white_rice","name":"テスト米","estimated_weight_g":150}],"nutrition":{},"nutrition_status":"unavailable","warnings":[]}""")
         assertEquals("食事", ApiCodec.analysis(value).name)
     }
 }
