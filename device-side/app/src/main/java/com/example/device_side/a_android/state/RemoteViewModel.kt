@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.*
 data class RemoteState<T>(val loading: Boolean = false, val data: T? = null, val error: String? = null)
 class RemoteViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val api = ApiClient()
+    private val discovery = LanDiscovery(application)
+    private val endpoints = LanEndpointResolver(discovery)
     private val photos = MealPhotos(application)
     private val repository = MealRepository(MealDatabase.get(application))
     val photo = saved.getStateFlow<String?>("pending_photo", null)
@@ -26,6 +28,9 @@ class RemoteViewModel(application: Application, private val saved: SavedStateHan
     val recipe = _recipe.asStateFlow()
     private val _health = MutableStateFlow(RemoteState<Health>())
     val health = _health.asStateFlow()
+    private val _servers = MutableStateFlow(RemoteState<List<LanServer>>())
+    val servers = _servers.asStateFlow()
+    private var discoveryJob: Job? = null
     private var analysisJob: Job? = null
     private var recommendationsJob: Job? = null
     private var recipeJob: Job? = null
@@ -59,25 +64,40 @@ class RemoteViewModel(application: Application, private val saved: SavedStateHan
         catch (e: CancellationException) { throw e }
         catch (e: Exception) { target.value = RemoteState(error = if (e is ApiException) e.message else "処理に失敗しました。設定やネットワークを確認して再試行してください。") }
     }
-    fun analyze(base: String) {
+    fun analyze(base: String, serviceName: String? = null) {
         if (analysisJob?.isActive == true) return
         val file = photo.value?.let(::File)
         if (file?.isFile != true) { _analysis.value = RemoteState(error = "写真が見つかりません。撮り直してください。"); return }
-        analysisJob = viewModelScope.launch { load(_analysis) { api.analyze(base, file) } }
+        analysisJob = viewModelScope.launch { load(_analysis) { api.analyze(endpoints.resolve(base, serviceName), file) } }
     }
     fun cancelAnalysis() { analysisJob?.cancel(); analysisJob = null; _analysis.value = _analysis.value.copy(loading = false) }
     fun recommend(base: String, state: LocalUiState, dishes: Int, limit: Int, limits: Map<String, Double> = emptyMap()) {
         recommendationsJob?.cancel()
-        recommendationsJob = viewModelScope.launch { load(_recommendations) { api.recommendations(base, ApiCodec.recommendationRequest(state, dishes, limit, limits)) } }
+        recommendationsJob = viewModelScope.launch { load(_recommendations) { api.recommendations(endpoints.resolve(base, state.settings.apiServiceName), ApiCodec.recommendationRequest(state, dishes, limit, limits)) } }
     }
     fun cancelRecommendations() { recommendationsJob?.cancel(); _recommendations.value = _recommendations.value.copy(loading = false) }
-    fun recipe(base: String, id: String) {
+    fun recipe(base: String, id: String, serviceName: String? = null) {
         recipeJob?.cancel()
-        recipeJob = viewModelScope.launch { load(_recipe) { api.recipe(base, id).also { require(it.id == id) } } }
+        recipeJob = viewModelScope.launch { load(_recipe) { api.recipe(endpoints.resolve(base, serviceName), id).also { require(it.id == id) } } }
     }
     fun cancelRecipe() { recipeJob?.cancel(); _recipe.value = _recipe.value.copy(loading = false) }
-    fun health(base: String) {
+    fun health(base: String, serviceName: String? = null) {
         healthJob?.cancel()
-        healthJob = viewModelScope.launch { load(_health) { api.health(base) } }
+        healthJob = viewModelScope.launch { load(_health) { api.health(endpoints.resolve(base, serviceName)) } }
     }
+    fun discoverServers() {
+        discoveryJob?.cancel()
+        discoveryJob = viewModelScope.launch {
+            _servers.value = RemoteState(loading = true, data = emptyList())
+            try {
+                withTimeoutOrNull(8_000) {
+                    discovery.servers().collect { _servers.value = RemoteState(loading = true, data = it) }
+                }
+                _servers.value = _servers.value.copy(loading = false, error =
+                    if (_servers.value.data.isNullOrEmpty()) "サーバーが見つかりません。同じLANでPCのLAN用サーバーを起動してください。" else null)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { _servers.value = RemoteState(error = "検索できませんでした。LANの許可とWi-Fi接続を確認して再試行してください。") }
+        }
+    }
+    fun stopDiscovery() { discoveryJob?.cancel(); _servers.value = _servers.value.copy(loading = false) }
 }

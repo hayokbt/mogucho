@@ -16,6 +16,21 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ConnectedUiTest {
     @get:Rule val compose = createComposeRule()
+    @Test fun selectingLanServerSavesItsNameAndManualEditClearsIt() {
+        var savedName: String? = null
+        var savedUrl = ""
+        compose.setContent { MealDesignTheme {
+            AppSettingsScreen(com.example.device_side.a_android.data.settings.SettingsState(), {},
+                { url, _, name -> savedUrl = url; savedName = name },
+                servers = RemoteState(data = listOf(LanServer("mogucho-team-c", "http://192.168.1.2:8000/"))))
+        } }
+        compose.onNodeWithText("mogucho-team-c", substring = false).performClick()
+        compose.onNodeWithText("設定を保存").performClick()
+        compose.runOnIdle { assertEquals("mogucho-team-c", savedName); assertEquals("http://192.168.1.2:8000/", savedUrl) }
+        compose.onNodeWithText("API接続先（任意）").performTextReplacement("http://10.0.2.2:8000/")
+        compose.onNodeWithText("設定を保存").performClick()
+        compose.runOnIdle { assertNull(savedName); assertEquals("http://10.0.2.2:8000/", savedUrl) }
+    }
     @Test fun realAnalysisCanBeSavedWithoutKeepingPhoto() {
         val result = ApiCodec.analysis(JSONObject("""{"analysis_id":"ui-analysis","model_version":"actual-test","dish_name":null,"dish_confidence":null,
             "estimated_total_weight_g":100,"unidentified_weight_g":0,"ingredients":[{"ingredient_id":"rice","name":"テストごはん","estimated_weight_g":100,"confidence":0.9}],
@@ -25,6 +40,7 @@ class ConnectedUiTest {
         var savedName: String? = null
         compose.setContent { MealDesignTheme { AnalyzedMealScreen(result, null, {}) { name, type, _, keep -> kept = keep; savedType = type; savedName = name } } }
         compose.onNodeWithText("料理名").performTextReplacement("手作りカレー")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
         compose.onNodeWithText("テストごはん").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("写真を端末内の記録に残す").performScrollTo()
         compose.onNode(isToggleable()).performClick()

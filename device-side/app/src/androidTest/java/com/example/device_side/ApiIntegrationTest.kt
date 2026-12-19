@@ -72,6 +72,23 @@ class ApiIntegrationTest {
         assertEquals("MODEL_NOT_READY", error.code)
         assertFalse(error.message.contains("internal path"))
     }
+    @Test fun serverClosingKeepAliveDoesNotBreakNextRecommendation() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(200).setBody(
+            """{"status":"ok","model_loaded":true,"database_ready":true,"model_version":"1.1.0"}""")
+            .setSocketPolicy(SocketPolicy.DISCONNECT_AT_END))
+        assertEquals("ok", api.health(base()).status)
+        respond("""{"recommendations":[]}""")
+        assertTrue(api.recommendations(base(), JSONObject()).isEmpty())
+        assertEquals("/api/v1/health", server.takeRequest(2, TimeUnit.SECONDS)!!.path)
+        assertEquals("/api/v1/recommendations", server.takeRequest(2, TimeUnit.SECONDS)!!.path)
+    }
+    @Test fun interruptedPhotoUploadIsNotAutomaticallyReplayed() = runBlocking {
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        val error = runCatching { api.analyze(base(), image) }.exceptionOrNull() as ApiException
+        assertEquals("NETWORK_ERROR", error.code)
+        assertEquals("/api/v1/meals/analyze", server.takeRequest(2, TimeUnit.SECONDS)!!.path)
+        assertEquals(1, server.requestCount)
+    }
     @Test fun invalidWeightAndOldPriceFieldsAreRejected() = runBlocking {
         respond(JSONObject(analysisJson).put("estimated_total_weight_g", 150.11).toString())
         assertEquals("INVALID_RESPONSE", (runCatching { api.analyze(base(), image) }.exceptionOrNull() as ApiException).code)

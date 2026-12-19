@@ -4,7 +4,9 @@
 
 2026-12-16、第3段階`c/remove-price-budget`で[価格・予算機能の廃止](../docs/price-budget-removal.md)に対応しました。解析/推薦/料理の型・JSON例・OpenAPIから金額/予算を削除し、食品・材料・料理の栄養計算を継続します。MLコード・55ID・推論の6項目は変更していません。
 
-公開APIはhealth・`POST /api/v1/meals/analyze`・`POST /api/v1/recommendations`・`GET /api/v1/recipes/{recipe_id}`です。2026-12-17にCPUモデルの任意読込、画像解析、栄養に基づく料理推薦を実装しました。AndroidのAPI通信も未接続です。[API契約](../docs/contracts/api.md)・[データ契約](../docs/contracts/data.md)を参照してください。
+公開APIはhealth・`POST /api/v1/meals/analyze`・`POST /api/v1/recommendations`・`GET /api/v1/recipes/{recipe_id}`です。2026-12-17にCPUモデルの任意読込、画像解析、栄養に基づく料理推薦を実装しました。AndroidのAPI通信も実装済みです。[API契約](../docs/contracts/api.md)・[データ契約](../docs/contracts/data.md)を参照してください。
+
+2026-12-19: このPCでモデルv1.1.0を取得し、専用のv2 DBと実写真で4 APIのHTTP 200を確認しました。Pixel 5a（Android 14）からのLAN検出・用意済み写真の解析・保存/編集/削除・推薦と、サーバーのポート変更への追従も成功しました。[起動・試験手順](../docs/lan-device-testing.md)・[実機試験記録](../docs/device-test-2026-12-19.md)を参照してください。
 
 ## 起動
 
@@ -21,6 +23,8 @@ healthは<http://127.0.0.1:8000/api/v1/health>、API文書は<http://127.0.0.1:8
 DB準備判定はapplication_id・version 2・8テーブル・列/FKです。空DBでも構造が揃えば`database_ready: true`、モデル未読込で`degraded`です。データ充足や推論準備の保証ではありません。旧version 1は明示移行まで未準備と扱います。接続は既存DBだけを開き、既定は読取専用です。
 
 ## 任意のCPUモデル接続
+
+同一LANでIPを手入力せずに使う場合は、`uv sync --locked --extra inference --extra lan`を実行し、下記の環境変数を設定したうえで`uv run --locked --extra inference --extra lan python scripts/run_lan.py`を使用します。AndroidのDebug版で「LAN内のサーバーを探す」から選択すると、以後のIP・ポート変更を自動で解決します。名前の指定・専用DB・接続手順は[LAN実機試験](../docs/lan-device-testing.md)を参照してください。
 
 Bから受領した同一版の3ファイル（重み・設定・ラベル）を`models/ingredient_model/v1.1.0/`等に配置します。実ファイルはこのリポジトリに含みません。`server-side/`で:
 
